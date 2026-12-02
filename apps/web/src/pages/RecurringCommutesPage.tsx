@@ -355,9 +355,10 @@ export const RecurringCommutesPage: React.FC = () => {
         action={
           <Button
             variant={activeTab === 'CREATE' ? 'outline' : 'primary'}
+            leftIcon={activeTab === 'CREATE' ? undefined : <Plus size={16} />}
             onClick={() => setActiveTab(activeTab === 'CREATE' ? 'LIST' : 'CREATE')}
           >
-            <Plus size={16} /> {activeTab === 'CREATE' ? 'View Schedules' : 'New Schedule'}
+            {activeTab === 'CREATE' ? 'View Schedules' : 'New Schedule'}
           </Button>
         }
       />
@@ -463,8 +464,8 @@ export const RecurringCommutesPage: React.FC = () => {
               <p style={{ color: 'var(--text-muted)', maxWidth: '480px', margin: '0 auto var(--space-6)' }}>
                 Save your regular travel schedule between home and VIT Chennai. Rides will appear on the ride board automatically for passengers to discover and book.
               </p>
-              <Button variant="primary" onClick={() => setActiveTab('CREATE')}>
-                <Plus size={16} /> Create Your First Schedule
+              <Button variant="primary" leftIcon={<Plus size={16} />} onClick={() => setActiveTab('CREATE')}>
+                Create Your First Schedule
               </Button>
             </div>
           ) : (
