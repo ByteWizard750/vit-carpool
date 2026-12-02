@@ -39,7 +39,6 @@ import {
   getTomorrowPresetKolkata,
   parseKolkataDateTimeInput,
   generateIdempotencyKey,
-  calculateCabFareSplit,
 } from '@vit-carpool/contracts';
 
 export const OfferRidePage: React.FC = () => {
@@ -903,27 +902,24 @@ export const OfferRidePage: React.FC = () => {
           }}
           id="cab-share-publish-form"
         >
-          {/* Explanation Banner */}
+          {/* Compact Info Strip */}
           <div
             style={{
-              padding: '16px',
+              padding: '8px 12px',
               backgroundColor: '#fffbeb',
-              borderRadius: '10px',
+              borderRadius: '8px',
               border: '1px solid #fde68a',
               display: 'flex',
-              gap: '12px',
-              alignItems: 'flex-start',
+              gap: '8px',
+              alignItems: 'center',
+              fontSize: '0.78rem',
+              color: '#92400e',
             }}
           >
-            <Info size={20} style={{ color: '#d97706', flexShrink: 0, marginTop: '2px' }} />
-            <div>
-              <div style={{ fontWeight: 700, fontSize: '0.9rem', color: '#92400e', marginBottom: '2px' }}>
-                Organise a Shared Cab (Uber / Ola / Taxi)
-              </div>
-              <p style={{ margin: 0, fontSize: '0.825rem', color: '#78350f', lineHeight: 1.45 }}>
-                No vehicle ownership required! As the organiser, you automatically occupy <strong>1 seat</strong> as a passenger. Other verified campus peers travelling the same corridor can join and split the actual cab bill with you.
-              </p>
-            </div>
+            <Info size={14} style={{ color: '#d97706', flexShrink: 0 }} />
+            <span>
+              <strong>Shared Cab:</strong> You take 1 seat as organiser; peers split the cab bill equally.
+            </span>
           </div>
 
           {/* Route Section */}
@@ -1133,42 +1129,6 @@ export const OfferRidePage: React.FC = () => {
                 )}
               </div>
             </div>
-
-            {/* Dynamic Fare Preview Card */}
-            {Number(cabEstimatedTotalFare) > 0 && (() => {
-              const split = calculateCabFareSplit(Math.max(0, Number(cabEstimatedTotalFare) || 0), cabTotalCapacity, 0);
-              return (
-                <div
-                  style={{
-                    padding: '16px',
-                    backgroundColor: '#f0fdf4',
-                    borderRadius: '10px',
-                    border: '1px solid #bbf7d0',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '8px',
-                  }}
-                  id="cab-fare-preview-card"
-                >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
-                    <div style={{ fontSize: '0.85rem', color: '#166534', fontWeight: 700 }}>
-                      Transparent Fare Split Preview
-                    </div>
-                    <div style={{ fontSize: '1.15rem', fontWeight: 800, color: '#15803d' }}>
-                      ~₹{split.estimatedPerPersonIfFull} <span style={{ fontSize: '0.75rem', fontWeight: 500 }}>/ person (if full)</span>
-                    </div>
-                  </div>
-                  <div style={{ fontSize: '0.78rem', color: '#166534', display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
-                    <span>&bull; Total Fare: <strong>₹{cabEstimatedTotalFare}</strong></span>
-                    <span>&bull; Capacity: <strong>{cabTotalCapacity} seats</strong> (1 Organiser + {cabTotalCapacity - 1} Passengers)</span>
-                    <span>&bull; Your Share: <strong>₹{split.estimatedPerPersonIfFull}</strong></span>
-                  </div>
-                  <div style={{ fontSize: '0.72rem', color: '#15803d', fontStyle: 'italic' }}>
-                    Fares are divided strictly integer-rupee among all confirmed participants. If fewer passengers join, the cost is split among the confirmed group.
-                  </div>
-                </div>
-              );
-            })()}
           </div>
 
           {/* Optional Details (Collapsible to keep form clean) */}
