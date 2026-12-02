@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { Button } from '../components/common/Button';
 import { LocationAutocomplete } from '../components/common/LocationAutocomplete';
+import { areLocationsSame } from '../components/common/chennai-landmarks.data';
 import { PageShell } from '../components/layout/PageShell';
 import { PageHeader } from '../components/common/PageHeader';
 import { triggerAppSync } from '../hooks/useDataSync';
@@ -552,6 +553,8 @@ export const OfferRidePage: React.FC = () => {
       errors.destination = 'Please enter and select a destination.';
     } else if (!editRideId && !destLocation) {
       errors.destination = 'Please select a location from the dropdown or tap GPS.';
+    } else if (areLocationsSame(origin, originLocation, destination, destLocation)) {
+      errors.destination = 'Pickup origin and destination cannot be the same location.';
     }
 
     const depDate = departureTime ? parseKolkataDateTimeInput(departureTime) : null;
@@ -677,6 +680,8 @@ export const OfferRidePage: React.FC = () => {
       errors.cabDestination = 'Please enter and select a destination.';
     } else if (!cabDestLocation) {
       errors.cabDestination = 'Please select a location from the dropdown or tap GPS.';
+    } else if (areLocationsSame(cabOrigin, cabOriginLocation, cabDestination, cabDestLocation)) {
+      errors.cabDestination = 'Pickup origin and destination cannot be the same location.';
     }
 
     const depDate = cabDepartureTime ? parseKolkataDateTimeInput(cabDepartureTime) : null;

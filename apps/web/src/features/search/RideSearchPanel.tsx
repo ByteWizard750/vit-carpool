@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { MapPin, Navigation, Calendar, Users, Search, ArrowRightLeft } from 'lucide-react';
 import { Button } from '../../components/common/Button';
 import { LocationAutocomplete } from '../../components/common/LocationAutocomplete';
+import { areLocationsSame } from '../../components/common/chennai-landmarks.data';
 import { LocationSuggestionDto } from '@vit-carpool/contracts';
 import { getLocalTodayDate } from '../../utils/date';
 
@@ -53,7 +54,10 @@ export const RideSearchPanel: React.FC<RideSearchPanelProps> = ({ onSearch, onOf
       hasError = true;
     }
     if (destination.trim() && !destLocation) {
-      setDestError('Please pick a location from the list or tap GPS.');
+      setDestError('Please pick a location from the list.');
+      hasError = true;
+    } else if (areLocationsSame(origin, originLocation, destination, destLocation)) {
+      setDestError('Leaving from and going to cannot be the same location.');
       hasError = true;
     }
     if (hasError) return;

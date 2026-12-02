@@ -376,3 +376,28 @@ export function findNearestFallbackLandmark(lat: number, lon: number, maxKm = 25
   const { id, name, address, latitude, longitude, category } = best;
   return { id, name, address, latitude, longitude, category };
 }
+
+export function areLocationsSame(
+  aText: string,
+  aLoc: LocationSuggestionDto | null | undefined,
+  bText: string,
+  bLoc: LocationSuggestionDto | null | undefined,
+): boolean {
+  const normA = aText.trim().toLowerCase();
+  const normB = bText.trim().toLowerCase();
+  if (!normA || !normB) return false;
+  if (normA === normB) return true;
+
+  if (aLoc?.latitude !== undefined && aLoc?.longitude !== undefined && bLoc?.latitude !== undefined && bLoc?.longitude !== undefined) {
+    const toRad = (deg: number) => (deg * Math.PI) / 180;
+    const dLat = toRad(bLoc.latitude - aLoc.latitude);
+    const dLon = toRad(bLoc.longitude - aLoc.longitude);
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(toRad(aLoc.latitude)) * Math.cos(toRad(bLoc.latitude)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    const km = 6371 * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+    if (km < 0.25) return true;
+  }
+
+  return false;
+}
