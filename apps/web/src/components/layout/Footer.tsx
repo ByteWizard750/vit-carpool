@@ -2,11 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Car } from 'lucide-react';
 
-interface FooterProps {
-  onOpenDevStatus?: () => void;
-}
-
-export const Footer: React.FC<FooterProps> = () => {
+export const Footer: React.FC = () => {
   return (
     <footer
       className="site-footer"
@@ -101,7 +97,7 @@ export const Footer: React.FC<FooterProps> = () => {
                 <Link to="/safety" style={{ color: '#94a3b8', textDecoration: 'none' }}>Safety &amp; Verification</Link>
               </li>
               <li>
-                <a href="mailto:support@vitcarpool.app" style={{ color: '#94a3b8', textDecoration: 'none' }}>Contact Support</a>
+                <a href="mailto:vitcarpool.app@gmail.com" style={{ color: '#94a3b8', textDecoration: 'none' }}>Contact Support</a>
               </li>
             </ul>
           </div>

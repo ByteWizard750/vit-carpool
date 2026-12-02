@@ -14,6 +14,7 @@ import {
   RefreshCw,
   Bell,
   Sparkles,
+  HelpCircle,
 } from 'lucide-react';
 import { Button } from '../common/Button';
 import { AccountMenu } from '../navigation/AccountMenu';
@@ -453,7 +454,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenVerification }) => {
                 <ShieldCheck size={16} style={{ marginRight: '8px' }} /> Separation &amp; Safety
               </Link>
               <Link to="/how-it-works" className="nav-link" onClick={() => setMobileMenuOpen(false)} id="mobile-drawer-guide">
-                <Home size={16} style={{ marginRight: '8px' }} /> How It Works
+                <HelpCircle size={16} style={{ marginRight: '8px' }} /> How It Works
               </Link>
 
               {['ADMIN', 'SUPER_ADMIN', 'MODERATOR'].includes(user.role) && (

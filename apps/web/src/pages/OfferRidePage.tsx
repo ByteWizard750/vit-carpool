@@ -770,7 +770,7 @@ export const OfferRidePage: React.FC = () => {
 
       const body = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error(body.message || `Cab share publishing failed (${res.status})`);
+        throw new Error(body.message || 'Could not publish shared cab. Please check your details and try again.');
       }
 
       cabAttemptRef.current = null;
@@ -1353,7 +1353,7 @@ export const OfferRidePage: React.FC = () => {
       )}
 
       {/* No Vehicles Warning */}
-      {!loadingVehicles && vehicles.length === 0 && (
+      {!loadingVehicles && vehicles.length === 0 && rideCategory === 'VEHICLE' && (
         <div
           style={{
             padding: '24px',
@@ -1370,14 +1370,23 @@ export const OfferRidePage: React.FC = () => {
             <Car size={18} /> No Registered Vehicles Found
           </div>
           <p style={{ margin: 0, fontSize: '0.875rem', color: '#78350f' }}>
-            To offer a ride, you must register at least one passenger car. Two-wheelers and commercial vehicles are not permitted.
+            To offer a ride in your own car, register it once below. Don&apos;t have a car? You can share an Ola/Uber/auto using <strong>Shared Cab</strong> instead.
           </p>
-          <div>
-            <Link to="/vehicles">
+          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+            <Link to="/vehicles?returnTo=/offer-ride">
               <Button variant="primary" size="sm" leftIcon={<PlusCircle size={14} />}>
                 Register a Car Now
               </Button>
             </Link>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setRideCategory('CAB_SHARE')}
+              style={{ backgroundColor: '#ffffff' }}
+            >
+              Or Share a Cab (No Car Needed)
+            </Button>
           </div>
         </div>
       )}

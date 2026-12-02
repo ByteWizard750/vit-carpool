@@ -69,7 +69,7 @@ export const AdminLoginPage: React.FC = () => {
         throw new Error(data.message || 'Administrative authentication failed.');
       }
 
-      if (data.devOtp) {
+      if (import.meta.env.DEV && data.devOtp) {
         setDevOtp(data.devOtp);
         setCode(data.devOtp);
         setMessage(`Verification code: ${data.devOtp} (Local network blocked outbound SMTP; code auto-filled)`);
@@ -105,7 +105,7 @@ export const AdminLoginPage: React.FC = () => {
         throw new Error(data.message || 'Failed to resend MFA challenge.');
       }
 
-      if (data.devOtp) {
+      if (import.meta.env.DEV && data.devOtp) {
         setDevOtp(data.devOtp);
         setCode(data.devOtp);
         setMessage(`Fresh verification code: ${data.devOtp} (SMTP blocked by local ISP; code auto-filled)`);
@@ -355,7 +355,7 @@ export const AdminLoginPage: React.FC = () => {
                   </button>
                 </div>
 
-                {devOtp && (
+                {import.meta.env.DEV && devOtp && (
                   <div
                     style={{
                       marginTop: '14px',

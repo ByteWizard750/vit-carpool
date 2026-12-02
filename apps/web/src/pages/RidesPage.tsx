@@ -296,7 +296,7 @@ export const RidesPage: React.FC = () => {
         if (!res.ok) {
           if (res.status === 401) return;
           const body = await res.json().catch(() => ({}));
-          throw new Error(body.message || `Search request failed with status ${res.status}`);
+          throw new Error(body.message || 'Could not load rides right now. Please try again.');
         }
 
         const data: SearchRidesResponseDto = await res.json();
@@ -469,7 +469,7 @@ export const RidesPage: React.FC = () => {
 
       const body = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error(body.message || `Booking request failed (${res.status})`);
+        throw new Error(body.message || 'Could not submit your booking request. Please try again.');
       }
 
       setBookingSuccess(
@@ -1028,8 +1028,38 @@ export const RidesPage: React.FC = () => {
         </div>
       )}
 
+      {/* Pending Verification Prompt */}
+      {user && user.verificationStatus !== 'VERIFIED' && (
+        <div
+          style={{
+            padding: '48px 24px',
+            backgroundColor: '#ffffff',
+            borderRadius: '12px',
+            border: '1px solid #fde68a',
+            textAlign: 'center',
+            maxWidth: '600px',
+            margin: '24px auto',
+            boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+          }}
+          id="pending-verification-rides-banner"
+        >
+          <ShieldCheck size={44} style={{ color: '#d97706', margin: '0 auto 16px' }} />
+          <h3 style={{ fontSize: '1.25rem', fontWeight: 700, margin: '0 0 8px', color: 'var(--text-primary)' }}>
+            Complete Campus Verification to View &amp; Book Rides
+          </h3>
+          <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginBottom: '24px', lineHeight: '1.5' }}>
+            Your account is currently pending campus ID verification. Once verified, you can browse live rides, book seats, and message drivers.
+          </p>
+          <Link to="/profile">
+            <Button variant="primary" size="lg" leftIcon={<ShieldCheck size={18} />}>
+              Go to Profile &amp; Verify
+            </Button>
+          </Link>
+        </div>
+      )}
+
       {/* Rides List Grid */}
-      {user && (
+      {user && user.verificationStatus === 'VERIFIED' && (
         <>
           {loading ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>

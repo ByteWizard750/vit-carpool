@@ -205,7 +205,7 @@ export const DashboardPage: React.FC = () => {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error(data.message || `Approval failed with status ${res.status}`);
+        throw new Error(data.message || 'Unable to approve this booking right now. Please refresh and try again.');
       }
       setActionFeedback({ type: 'success', text: 'Passenger booking confirmed! Seats updated.' });
       await fetchDashboardData();
@@ -232,7 +232,7 @@ export const DashboardPage: React.FC = () => {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error(data.message || `Decline failed with status ${res.status}`);
+        throw new Error(data.message || 'Unable to decline this booking right now. Please refresh and try again.');
       }
       setActionFeedback({ type: 'success', text: 'Booking request declined.' });
       await fetchDashboardData();
@@ -347,6 +347,8 @@ export const DashboardPage: React.FC = () => {
                   ? 'Global Admin'
                   : user?.role === 'ADMIN'
                   ? 'Operations Admin'
+                  : user?.verificationStatus !== 'VERIFIED'
+                  ? 'Verification Pending'
                   : user?.audience === 'FACULTY'
                   ? 'Faculty Verified'
                   : 'Student Verified'}
@@ -653,10 +655,14 @@ export const DashboardPage: React.FC = () => {
             <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>Campus Audience</div>
             <div style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--text-primary)', marginTop: '4px' }}>
               {user?.role === 'SUPER_ADMIN'
-                ? 'GLOBAL ADMIN'
+                ? 'Global Admin'
                 : user?.role === 'ADMIN'
-                ? 'OPERATIONS ADMIN'
-                : user?.audience || 'COMMUNITY'}
+                ? 'Operations Admin'
+                : user?.audience === 'FACULTY'
+                ? 'Faculty Only'
+                : user?.audience === 'STUDENT'
+                ? 'Students Only'
+                : 'VIT Community'}
             </div>
           </div>
         </div>

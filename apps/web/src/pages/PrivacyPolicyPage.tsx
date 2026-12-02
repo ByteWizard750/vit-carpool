@@ -63,7 +63,7 @@ export const PrivacyPolicyPage: React.FC = () => {
             1. Data Controller &amp; Campus Context
           </h2>
           <p>
-            VIT Carpool is operated by student platform administrators in collaboration with verified campus community contributors. For inquiries concerning personal data handling or grievance redressal, contact our data coordinator at <a href="mailto:privacy@vitcarpool.app" style={{ color: '#2563eb' }}>privacy@vitcarpool.app</a>.
+            VIT Carpool is operated by student platform administrators in collaboration with verified campus community contributors. For inquiries concerning personal data handling or grievance redressal, contact our data coordinator at <a href="mailto:vitcarpool.app@gmail.com" style={{ color: '#2563eb' }}>vitcarpool.app@gmail.com</a>.
           </p>
         </section>
 
@@ -142,7 +142,7 @@ export const PrivacyPolicyPage: React.FC = () => {
             7. Contact &amp; Grievance Redressal
           </h2>
           <p>
-            If you have questions, feedback, or grievance requests concerning this Privacy Policy, please write to our Privacy Officer at <a href="mailto:privacy@vitcarpool.app" style={{ color: '#2563eb' }}>privacy@vitcarpool.app</a>.
+            If you have questions, feedback, or grievance requests concerning this Privacy Policy, please write to our Privacy Officer at <a href="mailto:vitcarpool.app@gmail.com" style={{ color: '#2563eb' }}>vitcarpool.app@gmail.com</a>.
           </p>
         </section>
       </div>
