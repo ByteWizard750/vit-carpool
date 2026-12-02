@@ -7,9 +7,11 @@ import { PopularRoutesGrid } from '../features/search/PopularRoutesGrid';
 import { HowItWorksSection } from '../features/how-it-works/HowItWorksSection';
 import { TrustCharterSection } from '../features/safety/TrustCharterSection';
 import { Button } from '../components/common/Button';
+import { useAuth } from '../features/auth/AuthContext';
 
 export const LandingPage: React.FC = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
 
   const handleSearch = (params: SearchPanelParams) => {
     const searchParams = new URLSearchParams();
@@ -99,19 +101,32 @@ export const LandingPage: React.FC = () => {
             Safer, Greener Commutes for VIT Chennai
           </h2>
           <p style={{ color: 'var(--text-secondary)', marginBottom: '24px', fontSize: '0.95rem' }}>
-            Connect with daily commuters traveling between campus and Chennai transit hubs.
-            Sign in with your official VIT email to get started.
+            {user
+              ? 'You are signed in. Jump straight to your dashboard, browse live rides, or offer a seat.'
+              : 'Connect with daily commuters traveling between campus and Chennai transit hubs. Sign in with your official VIT email to get started.'}
           </p>
           <div style={{ display: 'flex', justifyContent: 'center', gap: '12px', flexWrap: 'wrap' }}>
-            <Button
-              variant="primary"
-              size="lg"
-              onClick={() => navigate('/auth')}
-              leftIcon={<ShieldCheck size={18} />}
-              id="cta-join-btn"
-            >
-              Sign In / Sign Up
-            </Button>
+            {user ? (
+              <Button
+                variant="primary"
+                size="lg"
+                onClick={() => navigate('/dashboard')}
+                leftIcon={<ShieldCheck size={18} />}
+                id="cta-dashboard-btn"
+              >
+                Go to Dashboard
+              </Button>
+            ) : (
+              <Button
+                variant="primary"
+                size="lg"
+                onClick={() => navigate('/auth')}
+                leftIcon={<ShieldCheck size={18} />}
+                id="cta-join-btn"
+              >
+                Sign In / Sign Up
+              </Button>
+            )}
             <Button
               variant="outline"
               size="lg"

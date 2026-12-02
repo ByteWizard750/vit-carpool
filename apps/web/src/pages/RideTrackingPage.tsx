@@ -567,7 +567,8 @@ export const RideTrackingPage: React.FC = () => {
           const headingDeg = heading != null && !isNaN(heading) ? Math.round(heading) : null;
           sendLocationUpdate(latitude, longitude, Math.round(accuracy), speedKmh, headingDeg);
         } catch (err: any) {
-          alert(err.message || 'Error activating ride');
+          setShowStartConsentModal(false);
+          setGpsError(err.message || 'Unable to start this ride.');
         } finally {
           setActionLoading(false);
         }

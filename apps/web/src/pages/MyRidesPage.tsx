@@ -977,8 +977,8 @@ export const MyRidesPage: React.FC = () => {
                       </Link>
                     )}
 
-                    {/* Tracking Button */}
-                    {(ride.status === 'SCHEDULED' || ride.status === 'IN_PROGRESS') && (
+                    {/* Tracking Button (Private car rides only; Shared Cabs use Group Chat & Fare Split) */}
+                    {ride.rideType !== 'CAB_SHARE' && (ride.status === 'SCHEDULED' || ride.status === 'IN_PROGRESS') && (
                       <Link
                         to={`/rides/${ride.id}/track`}
                         style={{ textDecoration: 'none' }}

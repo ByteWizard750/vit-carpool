@@ -1451,15 +1451,21 @@
 /* Responsive Two-Column Grid */
 .responsive-two-col {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   width: 100%;
   box-sizing: border-box;
 }
 
+.responsive-two-col > * {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
 @media (min-width: 640px) {
   .responsive-two-col {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 }
 

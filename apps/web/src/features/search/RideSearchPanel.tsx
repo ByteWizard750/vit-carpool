@@ -31,6 +31,8 @@ export const RideSearchPanel: React.FC<RideSearchPanelProps> = ({ onSearch, onOf
 
   const [date, setDate] = useState(todayStr);
   const [seats, setSeats] = useState(1);
+  const [originError, setOriginError] = useState<string | null>(null);
+  const [destError, setDestError] = useState<string | null>(null);
 
   const handleSwap = () => {
     const tempText = origin;
@@ -39,10 +41,23 @@ export const RideSearchPanel: React.FC<RideSearchPanelProps> = ({ onSearch, onOf
     setOriginLocation(destLocation);
     setDestination(tempText);
     setDestLocation(tempLoc);
+    setOriginError(null);
+    setDestError(null);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    let hasError = false;
+    if (origin.trim() && !originLocation) {
+      setOriginError('Please pick a location from the list or tap GPS.');
+      hasError = true;
+    }
+    if (destination.trim() && !destLocation) {
+      setDestError('Please pick a location from the list or tap GPS.');
+      hasError = true;
+    }
+    if (hasError) return;
+
     onSearch({
       origin,
       destination,
@@ -57,7 +72,7 @@ export const RideSearchPanel: React.FC<RideSearchPanelProps> = ({ onSearch, onOf
 
   return (
     <section className="search-widget-container" id="search" aria-label="Search Rides Panel">
-      <form onSubmit={handleSubmit} className="search-box-card" style={{ overflow: 'visible' }}>
+      <form onSubmit={handleSubmit} noValidate className="search-box-card" style={{ overflow: 'visible' }}>
         <div className="search-segments-grid" style={{ overflow: 'visible' }}>
           {/* Origin Segment */}
           <div className="search-segment" style={{ position: 'relative', overflow: 'visible' }}>
@@ -71,10 +86,12 @@ export const RideSearchPanel: React.FC<RideSearchPanelProps> = ({ onSearch, onOf
               onChange={(val, loc) => {
                 setOrigin(val);
                 setOriginLocation(loc || null);
+                setOriginError(null);
               }}
               selectedLocation={originLocation}
               placeholder="e.g. Vandalur, Tambaram, Velachery..."
-              required
+              requireSelection
+              errorMessage={originError}
               inputClassName="search-segment-input"
             />
           </div>
@@ -91,10 +108,12 @@ export const RideSearchPanel: React.FC<RideSearchPanelProps> = ({ onSearch, onOf
               onChange={(val, loc) => {
                 setDestination(val);
                 setDestLocation(loc || null);
+                setDestError(null);
               }}
               selectedLocation={destLocation}
               placeholder="e.g. VIT Chennai Campus..."
-              required
+              requireSelection
+              errorMessage={destError}
               inputClassName="search-segment-input"
             />
           </div>

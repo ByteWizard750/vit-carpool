@@ -23,7 +23,6 @@ import {
 } from 'lucide-react';
 import { Button } from '../components/common/Button';
 import { LocationAutocomplete } from '../components/common/LocationAutocomplete';
-import { searchFallbackLandmarks } from '../components/common/chennai-landmarks.data';
 import { PageShell } from '../components/layout/PageShell';
 import { PageHeader } from '../components/common/PageHeader';
 import { triggerAppSync } from '../hooks/useDataSync';
@@ -81,7 +80,26 @@ export const OfferRidePage: React.FC = () => {
   const [loadingRide, setLoadingRide] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const errorBannerRef = useRef<HTMLDivElement | null>(null);
+
+  const clearFieldError = (key: string) => {
+    setFieldErrors((prev) => {
+      if (!prev[key]) return prev;
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
+  };
+
+  const reportValidationErrors = (errors: Record<string, string>, summary: string) => {
+    setFieldErrors(errors);
+    setError(summary);
+    setTimeout(() => {
+      errorBannerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 50);
+  };
 
   // Idempotency state: tracks the active key bound to its submitted payload.
   // Reuses the key on exact retry; generates a fresh key if payload is edited or after confirmed success.
@@ -516,65 +534,55 @@ export const OfferRidePage: React.FC = () => {
   const handleCustomSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setFieldErrors({});
     setSuccessMsg(null);
 
+    const errors: Record<string, string> = {};
+
     if (!selectedVehicleId) {
-      setError('Please select or register a vehicle to publish this ride.');
-      return;
+      errors.vehicle = 'Please select or register a car to publish this ride.';
+    }
+    if (!origin.trim()) {
+      errors.origin = 'Please enter and select a pickup origin.';
+    } else if (!editRideId && !originLocation) {
+      errors.origin = 'Please select a location from the dropdown or tap GPS.';
+    }
+    if (!destination.trim()) {
+      errors.destination = 'Please enter and select a destination.';
+    } else if (!editRideId && !destLocation) {
+      errors.destination = 'Please select a location from the dropdown or tap GPS.';
     }
 
-    if (!origin.trim() || !destination.trim()) {
-      setError('Both origin and destination locations are required.');
-      return;
-    }
-
+    const depDate = departureTime ? parseKolkataDateTimeInput(departureTime) : null;
     if (!departureTime) {
-      setError('Please specify a departure date and time.');
-      return;
-    }
-
-    const depDate = parseKolkataDateTimeInput(departureTime);
-    if (isNaN(depDate.getTime()) || depDate.getTime() <= Date.now() + 10 * 60 * 1000) {
-      setError('Departure time must be scheduled at least 10 minutes in the future.');
-      return;
+      errors.departureTime = 'Please specify a departure date and time.';
+    } else if (!depDate || isNaN(depDate.getTime()) || depDate.getTime() <= Date.now() + 10 * 60 * 1000) {
+      errors.departureTime = 'Departure time must be at least 10 minutes in the future.';
     }
 
     const costNum = costPerSeat.trim() === '' ? 0 : Number(costPerSeat);
     if (isNaN(costNum) || costNum < 0) {
-      setError('Cost contribution cannot be negative.');
-      return;
+      errors.costPerSeat = 'Cost contribution cannot be negative.';
     }
 
     if (availableSeats < 1) {
-      setError('Available seats must be at least 1.');
-      return;
+      errors.availableSeats = 'Available seats must be at least 1.';
+    } else if (availableSeats > effectiveMaxSeats) {
+      errors.availableSeats =
+        editRideId && editingConfirmedSeats > 0
+          ? `Cannot offer more than ${effectiveMaxSeats} seats (${editingConfirmedSeats} already booked).`
+          : `Vehicle capacity is ${selectedVehicle?.capacity || 4} seats (max ${maxPassengerSeats} passenger seats).`;
     }
 
-    if (availableSeats > effectiveMaxSeats) {
-      if (editRideId && editingConfirmedSeats > 0) {
-        setError(
-          `Cannot offer more than ${effectiveMaxSeats} passenger seats for this vehicle (${editingConfirmedSeats} already booked).`
-        );
-      } else {
-        setError(
-          `Vehicle capacity is ${selectedVehicle?.capacity || 4} seats (including driver). You cannot offer more than ${maxPassengerSeats} passenger seats.`
-        );
-      }
+    if (Object.keys(errors).length > 0 || !depDate) {
+      reportValidationErrors(errors, 'Please fix the highlighted fields below before publishing your ride.');
       return;
     }
 
     setSubmitting(true);
     try {
-      let effOriginLoc = originLocation;
-      if (!effOriginLoc && origin.trim()) {
-        const fallback = searchFallbackLandmarks(origin.trim(), 1);
-        if (fallback.length > 0) effOriginLoc = fallback[0];
-      }
-      let effDestLoc = destLocation;
-      if (!effDestLoc && destination.trim()) {
-        const fallback = searchFallbackLandmarks(destination.trim(), 1);
-        if (fallback.length > 0) effDestLoc = fallback[0];
-      }
+      const effOriginLoc = originLocation;
+      const effDestLoc = destLocation;
 
       const payload: any = {
         vehicleId: selectedVehicleId,
@@ -653,53 +661,50 @@ export const OfferRidePage: React.FC = () => {
   const handleCabSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setFieldErrors({});
     setSuccessMsg(null);
 
+    const errors: Record<string, string> = {};
+
     if (!cabOrigin.trim()) {
-      setError('Please provide a pickup origin for the cab share.');
-      return;
+      errors.cabOrigin = 'Please enter and select a pickup origin.';
+    } else if (!cabOriginLocation) {
+      errors.cabOrigin = 'Please select a location from the dropdown or tap GPS.';
     }
 
     if (!cabDestination.trim()) {
-      setError('Please provide a drop-off destination for the cab share.');
-      return;
+      errors.cabDestination = 'Please enter and select a destination.';
+    } else if (!cabDestLocation) {
+      errors.cabDestination = 'Please select a location from the dropdown or tap GPS.';
     }
 
+    const depDate = cabDepartureTime ? parseKolkataDateTimeInput(cabDepartureTime) : null;
     if (!cabDepartureTime) {
-      setError('Please select a departure date and time.');
-      return;
+      errors.cabDepartureTime = 'Please select a departure date and time.';
+    } else if (!depDate || isNaN(depDate.getTime()) || depDate.getTime() <= Date.now() + 10 * 60 * 1000) {
+      errors.cabDepartureTime = 'Departure time must be at least 10 minutes in the future.';
     }
 
-    const depDate = parseKolkataDateTimeInput(cabDepartureTime);
-    if (isNaN(depDate.getTime()) || depDate.getTime() <= Date.now() + 10 * 60 * 1000) {
-      setError('Departure time must be scheduled at least 10 minutes in the future.');
-      return;
-    }
-
+    const deadlineDate = cabBookingDeadline ? parseKolkataDateTimeInput(cabBookingDeadline) : null;
     if (!cabBookingDeadline) {
-      setError('Please choose a booking deadline.');
-      return;
-    }
-
-    const deadlineDate = parseKolkataDateTimeInput(cabBookingDeadline);
-    if (isNaN(deadlineDate.getTime())) {
-      setError('Please provide a valid booking deadline.');
-      return;
-    }
-
-    if (deadlineDate.getTime() > depDate.getTime()) {
-      setError('Booking deadline must be before or equal to departure time.');
-      return;
+      errors.cabBookingDeadline = 'Please choose a booking deadline.';
+    } else if (!deadlineDate || isNaN(deadlineDate.getTime())) {
+      errors.cabBookingDeadline = 'Please provide a valid booking deadline.';
+    } else if (depDate && deadlineDate.getTime() > depDate.getTime()) {
+      errors.cabBookingDeadline = 'Booking deadline must be on or before departure time.';
     }
 
     if (cabTotalCapacity < 2 || cabTotalCapacity > 8) {
-      setError('Total cab capacity must be between 2 and 8 seats (including organiser).');
-      return;
+      errors.cabTotalCapacity = 'Total cab capacity must be between 2 and 8 seats.';
     }
 
     const fareNum = Number(cabEstimatedTotalFare);
     if (isNaN(fareNum) || fareNum < 50 || fareNum > 20000) {
-      setError('Estimated total fare must be between ₹50 and ₹20,000.');
+      errors.cabEstimatedTotalFare = 'Estimated total fare must be between ₹50 and ₹20,000.';
+    }
+
+    if (Object.keys(errors).length > 0 || !depDate || !deadlineDate) {
+      reportValidationErrors(errors, 'Please fix the highlighted fields below before publishing your shared cab.');
       return;
     }
 
@@ -714,16 +719,8 @@ export const OfferRidePage: React.FC = () => {
         estimatedTotalFare: Math.round(fareNum),
       };
 
-      let effCabOriginLoc = cabOriginLocation;
-      if (!effCabOriginLoc && cabOrigin.trim()) {
-        const fallback = searchFallbackLandmarks(cabOrigin.trim(), 1);
-        if (fallback.length > 0) effCabOriginLoc = fallback[0];
-      }
-      let effCabDestLoc = cabDestLocation;
-      if (!effCabDestLoc && cabDestination.trim()) {
-        const fallback = searchFallbackLandmarks(cabDestination.trim(), 1);
-        if (fallback.length > 0) effCabDestLoc = fallback[0];
-      }
+      const effCabOriginLoc = cabOriginLocation;
+      const effCabDestLoc = cabDestLocation;
 
       if (effCabOriginLoc?.address || cabOrigin.trim()) {
         payload.originAddress = effCabOriginLoc?.address || cabOrigin.trim();
@@ -890,6 +887,7 @@ export const OfferRidePage: React.FC = () => {
       {rideCategory === 'CAB_SHARE' && !editRideId ? (
         <form
           onSubmit={handleCabSubmit}
+          noValidate
           className="form-card-responsive"
           style={{
             display: 'flex',
@@ -938,8 +936,11 @@ export const OfferRidePage: React.FC = () => {
                   onChange={(val, loc) => {
                     setCabOrigin(val);
                     setCabOriginLocation(loc || null);
+                    clearFieldError('cabOrigin');
                   }}
                   selectedLocation={cabOriginLocation}
+                  requireSelection
+                  errorMessage={fieldErrors.cabOrigin}
                   placeholder="e.g. Tambaram Railway Station"
                 />
               </div>
@@ -954,8 +955,11 @@ export const OfferRidePage: React.FC = () => {
                   onChange={(val, loc) => {
                     setCabDestination(val);
                     setCabDestLocation(loc || null);
+                    clearFieldError('cabDestination');
                   }}
                   selectedLocation={cabDestLocation}
+                  requireSelection
+                  errorMessage={fieldErrors.cabDestination}
                   placeholder="e.g. VIT Chennai Campus"
                 />
               </div>
@@ -978,11 +982,13 @@ export const OfferRidePage: React.FC = () => {
                   value={cabDepartureTime}
                   onChange={(e) => {
                     setCabDepartureTime(e.target.value);
+                    clearFieldError('cabDepartureTime');
                     if (!cabBookingDeadline && e.target.value) {
                       const dep = parseKolkataDateTimeInput(e.target.value);
                       if (!isNaN(dep.getTime())) {
                         const dline = new Date(dep.getTime() - 60 * 60 * 1000);
                         setCabBookingDeadline(toKolkataInputString(dline));
+                        clearFieldError('cabBookingDeadline');
                       }
                     }
                   }}
@@ -991,13 +997,18 @@ export const OfferRidePage: React.FC = () => {
                     padding: '9px 12px',
                     fontSize: '0.875rem',
                     borderRadius: '8px',
-                    border: '1px solid var(--border-medium)',
+                    border: fieldErrors.cabDepartureTime ? '1.5px solid #ef4444' : '1px solid var(--border-medium)',
                     backgroundColor: '#ffffff',
                     color: 'var(--text-primary)',
                     outline: 'none',
                     boxSizing: 'border-box',
                   }}
                 />
+                {fieldErrors.cabDepartureTime && (
+                  <span style={{ fontSize: '0.75rem', color: '#dc2626', marginTop: '4px', display: 'block', fontWeight: 500 }}>
+                    {fieldErrors.cabDepartureTime}
+                  </span>
+                )}
               </div>
 
               <div>
@@ -1008,19 +1019,27 @@ export const OfferRidePage: React.FC = () => {
                   type="datetime-local"
                   id="cab-booking-deadline"
                   value={cabBookingDeadline}
-                  onChange={(e) => setCabBookingDeadline(e.target.value)}
+                  onChange={(e) => {
+                    setCabBookingDeadline(e.target.value);
+                    clearFieldError('cabBookingDeadline');
+                  }}
                   style={{
                     width: '100%',
                     padding: '9px 12px',
                     fontSize: '0.875rem',
                     borderRadius: '8px',
-                    border: '1px solid var(--border-medium)',
+                    border: fieldErrors.cabBookingDeadline ? '1.5px solid #ef4444' : '1px solid var(--border-medium)',
                     backgroundColor: '#ffffff',
                     color: 'var(--text-primary)',
                     outline: 'none',
                     boxSizing: 'border-box',
                   }}
                 />
+                {fieldErrors.cabBookingDeadline && (
+                  <span style={{ fontSize: '0.75rem', color: '#dc2626', marginTop: '4px', display: 'block', fontWeight: 500 }}>
+                    {fieldErrors.cabBookingDeadline}
+                  </span>
+                )}
                 <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '4px', display: 'block' }}>
                   Cutoff time after which new booking requests cannot be submitted.
                 </span>
@@ -1079,7 +1098,10 @@ export const OfferRidePage: React.FC = () => {
                     type="number"
                     id="cab-estimated-fare"
                     value={cabEstimatedTotalFare}
-                    onChange={(e) => setCabEstimatedTotalFare(e.target.value)}
+                    onChange={(e) => {
+                      setCabEstimatedTotalFare(e.target.value);
+                      clearFieldError('cabEstimatedTotalFare');
+                    }}
                     min={50}
                     max={20000}
                     step={10}
@@ -1089,7 +1111,7 @@ export const OfferRidePage: React.FC = () => {
                       padding: '9px 12px 9px 28px',
                       fontSize: '0.875rem',
                       borderRadius: '8px',
-                      border: '1px solid var(--border-medium)',
+                      border: fieldErrors.cabEstimatedTotalFare ? '1.5px solid #ef4444' : '1px solid var(--border-medium)',
                       backgroundColor: '#ffffff',
                       color: 'var(--text-primary)',
                       outline: 'none',
@@ -1097,6 +1119,11 @@ export const OfferRidePage: React.FC = () => {
                     }}
                   />
                 </div>
+                {fieldErrors.cabEstimatedTotalFare && (
+                  <span style={{ fontSize: '0.75rem', color: '#dc2626', marginTop: '4px', display: 'block', fontWeight: 500 }}>
+                    {fieldErrors.cabEstimatedTotalFare}
+                  </span>
+                )}
               </div>
             </div>
 
@@ -1238,6 +1265,22 @@ export const OfferRidePage: React.FC = () => {
               </div>
             </div>
           </div>
+
+          {/* Inline Error Reminder near Submit */}
+          {error && (
+            <div style={{ padding: '10px 14px', backgroundColor: '#fef2f2', border: '1px solid #fecaca', borderRadius: '8px', color: '#991b1b', fontSize: '0.825rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <AlertCircle size={15} style={{ flexShrink: 0 }} />
+              <span>{error}</span>
+            </div>
+          )}
+
+          {/* Inline Error Reminder near Submit */}
+          {error && (
+            <div style={{ padding: '10px 14px', backgroundColor: '#fef2f2', border: '1px solid #fecaca', borderRadius: '8px', color: '#991b1b', fontSize: '0.825rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <AlertCircle size={15} style={{ flexShrink: 0 }} />
+              <span>{error}</span>
+            </div>
+          )}
 
           {/* Submit Actions */}
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '12px', borderTop: '1px solid var(--border-light)', paddingTop: '16px' }}>
@@ -1415,6 +1458,7 @@ export const OfferRidePage: React.FC = () => {
       {/* Error Notification */}
       {error && (
         <div
+          ref={errorBannerRef}
           style={{
             padding: '14px 18px',
             backgroundColor: '#fee2e2',
@@ -1943,6 +1987,7 @@ export const OfferRidePage: React.FC = () => {
       {(mode === 'custom' || editRideId) && (
         <form
           onSubmit={handleCustomSubmit}
+          noValidate
           className="form-card-responsive"
           style={{
             display: 'flex',
@@ -2008,8 +2053,11 @@ export const OfferRidePage: React.FC = () => {
                 onChange={(val, loc) => {
                   setOrigin(val);
                   setOriginLocation(loc || null);
+                  clearFieldError('origin');
                 }}
                 selectedLocation={originLocation}
+                requireSelection={!editRideId}
+                errorMessage={fieldErrors.origin}
                 placeholder="e.g. Tambaram Railway Station, Velachery, OMR..."
                 required
               />
@@ -2025,8 +2073,11 @@ export const OfferRidePage: React.FC = () => {
                 onChange={(val, loc) => {
                   setDestination(val);
                   setDestLocation(loc || null);
+                  clearFieldError('destination');
                 }}
                 selectedLocation={destLocation}
+                requireSelection={!editRideId}
+                errorMessage={fieldErrors.destination}
                 placeholder="e.g. VIT Chennai Campus, Kelambakkam..."
                 required
               />
@@ -2042,19 +2093,27 @@ export const OfferRidePage: React.FC = () => {
               type="datetime-local"
               value={departureTime}
               min={minAllowedDateTime}
-              onChange={(e) => setDepartureTime(e.target.value)}
+              onChange={(e) => {
+                setDepartureTime(e.target.value);
+                clearFieldError('departureTime');
+              }}
               required
               style={{
                 width: '100%',
                 padding: '10px 12px',
                 fontSize: '0.875rem',
                 borderRadius: '8px',
-                border: '1px solid var(--border-medium)',
+                border: fieldErrors.departureTime ? '1.5px solid #ef4444' : '1px solid var(--border-medium)',
                 backgroundColor: '#ffffff',
                 outline: 'none',
               }}
               id="offer-departure-time"
             />
+            {fieldErrors.departureTime && (
+              <span style={{ fontSize: '0.75rem', color: '#dc2626', marginTop: '4px', display: 'block', fontWeight: 500 }}>
+                {fieldErrors.departureTime}
+              </span>
+            )}
           </div>
 
           {/* Seats and Cost Row */}
@@ -2098,19 +2157,27 @@ export const OfferRidePage: React.FC = () => {
                 type="number"
                 min={0}
                 value={costPerSeat}
-                onChange={(e) => setCostPerSeat(e.target.value)}
+                onChange={(e) => {
+                  setCostPerSeat(e.target.value);
+                  clearFieldError('costPerSeat');
+                }}
                 placeholder="e.g. 50"
                 style={{
                   width: '100%',
                   padding: '10px 12px',
                   fontSize: '0.875rem',
                   borderRadius: '8px',
-                  border: '1px solid var(--border-medium)',
+                  border: fieldErrors.costPerSeat ? '1.5px solid #ef4444' : '1px solid var(--border-medium)',
                   backgroundColor: '#ffffff',
                   outline: 'none',
                 }}
                 id="offer-cost-input"
               />
+              {fieldErrors.costPerSeat && (
+                <span style={{ fontSize: '0.75rem', color: '#dc2626', marginTop: '4px', display: 'block', fontWeight: 500 }}>
+                  {fieldErrors.costPerSeat}
+                </span>
+              )}
               <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: '4px', display: 'block' }}>
                 Fair fuel contribution (Driver sets final amount)
               </span>
@@ -2192,6 +2259,14 @@ export const OfferRidePage: React.FC = () => {
               />
             </div>
           </div>
+
+          {/* Inline Error Reminder near Submit */}
+          {error && (
+            <div style={{ padding: '10px 14px', backgroundColor: '#fef2f2', border: '1px solid #fecaca', borderRadius: '8px', color: '#991b1b', fontSize: '0.825rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <AlertCircle size={15} style={{ flexShrink: 0 }} />
+              <span>{error}</span>
+            </div>
+          )}
 
           {/* Submit Actions */}
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '12px', borderTop: '1px solid var(--border-light)', paddingTop: '16px' }}>
