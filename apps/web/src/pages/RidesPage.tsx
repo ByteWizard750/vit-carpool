@@ -28,7 +28,7 @@ import {
 import { Button } from '../components/common/Button';
 import { Modal } from '../components/common/Modal';
 import { LocationAutocomplete } from '../components/common/LocationAutocomplete';
-import { searchFallbackLandmarks } from '../components/common/chennai-landmarks.data';
+import { searchFallbackLandmarks, areLocationsSame } from '../components/common/chennai-landmarks.data';
 import { RouteSpine } from '../components/common/RouteSpine';
 import { SeatDots } from '../components/common/SeatDots';
 import { PageShell } from '../components/layout/PageShell';
@@ -467,6 +467,10 @@ export const RidesPage: React.FC = () => {
 
   const handleFilterSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (areLocationsSame(origin, originLocation, destination, destLocation)) {
+      setError('Pickup origin and destination cannot be the same location.');
+      return;
+    }
     const nextParams = new URLSearchParams();
     if (rideTypeFilter && rideTypeFilter !== 'ALL') nextParams.set('rideType', rideTypeFilter);
     if (origin) nextParams.set('origin', origin);
