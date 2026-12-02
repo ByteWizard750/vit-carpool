@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { MapPin, Loader2, X, CheckCircle2, AlertCircle, Building, LocateFixed } from 'lucide-react';
 import { LocationSuggestionDto, LocationAutocompleteResponseDto } from '@vit-carpool/contracts';
-import { searchFallbackLandmarks } from './chennai-landmarks.data';
+import { searchFallbackLandmarks, findNearestFallbackLandmark } from './chennai-landmarks.data';
 
 export interface LocationAutocompleteProps {
   id?: string;
@@ -285,12 +285,13 @@ export const LocationAutocomplete: React.FC<LocationAutocompleteProps> = ({
       async (pos) => {
         const lat = pos.coords.latitude;
         const lon = pos.coords.longitude;
-        let name = `Current Location (${lat.toFixed(4)}, ${lon.toFixed(4)})`;
-        let address = `GPS Coordinates: ${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+        const nearest = findNearestFallbackLandmark(lat, lon);
+        let name = nearest ? `${nearest.name} (Current Area)` : 'Current Chennai Location';
+        let address = nearest ? nearest.address : 'Detected via device GPS';
 
         try {
           const controller = new AbortController();
-          const timer = setTimeout(() => controller.abort(), 4000);
+          const timer = setTimeout(() => controller.abort(), 4500);
           const res = await fetch(
             `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=16&addressdetails=1`,
             { signal: controller.signal, headers: { Accept: 'application/json' } },
@@ -300,6 +301,8 @@ export const LocationAutocomplete: React.FC<LocationAutocompleteProps> = ({
             const data = await res.json();
             const addr = data.address || {};
             const shortPart =
+              addr.amenity ||
+              addr.building ||
               addr.neighbourhood ||
               addr.suburb ||
               addr.road ||
@@ -308,14 +311,16 @@ export const LocationAutocomplete: React.FC<LocationAutocompleteProps> = ({
               addr.city_district ||
               addr.city;
             if (shortPart) {
-              name = `${shortPart} (Current Location)`;
+              name = nearest && !shortPart.toLowerCase().includes(nearest.name.toLowerCase())
+                ? `${shortPart} (Near ${nearest.name})`
+                : shortPart;
             }
             if (data.display_name) {
               address = data.display_name;
             }
           }
         } catch {
-          // Fallback to coordinate label gracefully
+          // Nearest landmark name already set above
         }
 
         const gpsSuggestion: LocationSuggestionDto = {
@@ -495,7 +500,15 @@ export const LocationAutocomplete: React.FC<LocationAutocompleteProps> = ({
             width: '100%',
             height: inputClassName?.includes('search-segment-input') ? '28px' : '42px',
             paddingLeft: icon ? '34px' : inputClassName?.includes('search-segment-input') ? '0px' : '12px',
-            paddingRight: allowCurrentLocation ? '62px' : inputValue || loading ? '34px' : '12px',
+            paddingRight: inputClassName?.includes('search-segment-input')
+              ? inputValue || loading
+                ? '26px'
+                : '0px'
+              : allowCurrentLocation
+              ? '68px'
+              : inputValue || loading
+              ? '34px'
+              : '12px',
             paddingTop: inputClassName?.includes('search-segment-input') ? '0px' : '9px',
             paddingBottom: inputClassName?.includes('search-segment-input') ? '0px' : '9px',
             fontSize: '0.875rem',
@@ -551,7 +564,7 @@ export const LocationAutocomplete: React.FC<LocationAutocompleteProps> = ({
               <X size={14} />
             </button>
           )}
-          {allowCurrentLocation && !gpsLoading && !disabled && (
+          {allowCurrentLocation && !inputClassName?.includes('search-segment-input') && !gpsLoading && !disabled && (
             <button
               type="button"
               onClick={handleUseCurrentLocation}

@@ -112,6 +112,7 @@ export const RideSearchPanel: React.FC<RideSearchPanelProps> = ({ onSearch, onOf
               }}
               selectedLocation={destLocation}
               placeholder="e.g. VIT Chennai Campus..."
+              allowCurrentLocation={false}
               requireSelection
               errorMessage={destError}
               inputClassName="search-segment-input"

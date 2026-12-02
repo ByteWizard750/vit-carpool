@@ -73,6 +73,7 @@ export const OfferRidePage: React.FC = () => {
   const [cabPickupDescription, setCabPickupDescription] = useState<string>('');
   const [cabDropoffDescription, setCabDropoffDescription] = useState<string>('');
   const [cabMaxDetourMinutes, setCabMaxDetourMinutes] = useState<number>(15);
+  const [showCabOptionalDetails, setShowCabOptionalDetails] = useState(false);
   const cabAttemptRef = useRef<{ key: string; payloadStr: string } | null>(null);
 
   const [vehicles, setVehicles] = useState<VehicleResponseDto[]>([]);
@@ -787,7 +788,7 @@ export const OfferRidePage: React.FC = () => {
   const isSelectedVehicleDeleted = selectedTemplate && !vehicles.some((v) => v.id === selectedTemplate.vehicleId);
 
   return (
-    <PageShell width="narrow">
+    <PageShell width="content">
       <PageHeader
         title={editRideId ? 'Edit Published Ride' : 'Offer a Campus Ride'}
         description="Share your daily commute with verified peers in your campus community. Split fuel costs, skip the solo drive."
@@ -958,6 +959,7 @@ export const OfferRidePage: React.FC = () => {
                     clearFieldError('cabDestination');
                   }}
                   selectedLocation={cabDestLocation}
+                  allowCurrentLocation={false}
                   requireSelection
                   errorMessage={fieldErrors.cabDestination}
                   placeholder="e.g. VIT Chennai Campus"
@@ -1164,115 +1166,130 @@ export const OfferRidePage: React.FC = () => {
             })()}
           </div>
 
-          {/* Optional Details */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-            <div style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-              4. Additional Details (Optional)
-            </div>
-            <div className="responsive-two-col" style={{ gap: '16px' }}>
-              <div>
-                <label style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '6px', display: 'block' }}>
-                  Cab Service / App
-                </label>
-                <input
-                  type="text"
-                  id="cab-service-input"
-                  value={cabService}
-                  onChange={(e) => setCabService(e.target.value)}
-                  placeholder="e.g. Uber XL, Ola Prime, Fast Track"
-                  style={{
-                    width: '100%',
-                    padding: '9px 12px',
-                    fontSize: '0.825rem',
-                    borderRadius: '8px',
-                    border: '1px solid var(--border-medium)',
-                    outline: 'none',
-                    boxSizing: 'border-box',
-                  }}
-                />
-              </div>
+          {/* Optional Details (Collapsible to keep form clean) */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <button
+              type="button"
+              onClick={() => setShowCabOptionalDetails((prev) => !prev)}
+              style={{
+                background: 'none',
+                border: '1px dashed var(--border-medium)',
+                borderRadius: '8px',
+                padding: '10px 14px',
+                fontSize: '0.85rem',
+                fontWeight: 600,
+                color: 'var(--color-brand-600)',
+                cursor: 'pointer',
+                textAlign: 'left',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+              }}
+            >
+              <span>{showCabOptionalDetails ? 'Hide Optional Details' : '+ Add Optional Cab Service & Pickup Notes'}</span>
+              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 500 }}>Optional</span>
+            </button>
 
-              <div>
-                <label style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '6px', display: 'block' }}>
-                  Max Detour Tolerance
-                </label>
-                <select
-                  id="cab-max-detour"
-                  value={cabMaxDetourMinutes}
-                  onChange={(e) => setCabMaxDetourMinutes(Number(e.target.value))}
-                  style={{
-                    width: '100%',
-                    padding: '9px 12px',
-                    fontSize: '0.825rem',
-                    borderRadius: '8px',
-                    border: '1px solid var(--border-medium)',
-                    outline: 'none',
-                    boxSizing: 'border-box',
-                  }}
-                >
-                  <option value={5}>5 minutes</option>
-                  <option value={10}>10 minutes</option>
-                  <option value={15}>15 minutes (Standard)</option>
-                  <option value={20}>20 minutes</option>
-                  <option value={30}>30 minutes</option>
-                </select>
-              </div>
-            </div>
+            {showCabOptionalDetails && (
+              <>
+                <div className="responsive-two-col" style={{ gap: '16px' }}>
+                  <div>
+                    <label style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '6px', display: 'block' }}>
+                      Cab Service / App
+                    </label>
+                    <input
+                      type="text"
+                      id="cab-service-input"
+                      value={cabService}
+                      onChange={(e) => setCabService(e.target.value)}
+                      placeholder="e.g. Uber XL, Ola Prime, Fast Track"
+                      style={{
+                        width: '100%',
+                        padding: '9px 12px',
+                        fontSize: '0.825rem',
+                        borderRadius: '8px',
+                        border: '1px solid var(--border-medium)',
+                        outline: 'none',
+                        boxSizing: 'border-box',
+                      }}
+                    />
+                  </div>
 
-            <div className="responsive-two-col" style={{ gap: '16px' }}>
-              <div>
-                <label style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '6px', display: 'block' }}>
-                  Pickup Landmark Note
-                </label>
-                <input
-                  type="text"
-                  id="cab-pickup-notes"
-                  value={cabPickupDescription}
-                  onChange={(e) => setCabPickupDescription(e.target.value)}
-                  placeholder="e.g. Near Station Gate 2 auto stand"
-                  style={{
-                    width: '100%',
-                    padding: '9px 12px',
-                    fontSize: '0.825rem',
-                    borderRadius: '8px',
-                    border: '1px solid var(--border-medium)',
-                    outline: 'none',
-                    boxSizing: 'border-box',
-                  }}
-                />
-              </div>
+                  <div>
+                    <label style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '6px', display: 'block' }}>
+                      Max Detour Tolerance
+                    </label>
+                    <select
+                      id="cab-max-detour"
+                      value={cabMaxDetourMinutes}
+                      onChange={(e) => setCabMaxDetourMinutes(Number(e.target.value))}
+                      style={{
+                        width: '100%',
+                        padding: '9px 12px',
+                        fontSize: '0.825rem',
+                        borderRadius: '8px',
+                        border: '1px solid var(--border-medium)',
+                        outline: 'none',
+                        boxSizing: 'border-box',
+                      }}
+                    >
+                      <option value={5}>5 minutes</option>
+                      <option value={10}>10 minutes</option>
+                      <option value={15}>15 minutes (Standard)</option>
+                      <option value={20}>20 minutes</option>
+                      <option value={30}>30 minutes</option>
+                    </select>
+                  </div>
+                </div>
 
-              <div>
-                <label style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '6px', display: 'block' }}>
-                  Dropoff Landmark Note
-                </label>
-                <input
-                  type="text"
-                  id="cab-dropoff-notes"
-                  value={cabDropoffDescription}
-                  onChange={(e) => setCabDropoffDescription(e.target.value)}
-                  placeholder="e.g. Main Gate / Library Circle"
-                  style={{
-                    width: '100%',
-                    padding: '9px 12px',
-                    fontSize: '0.825rem',
-                    borderRadius: '8px',
-                    border: '1px solid var(--border-medium)',
-                    outline: 'none',
-                    boxSizing: 'border-box',
-                  }}
-                />
-              </div>
-            </div>
+                <div className="responsive-two-col" style={{ gap: '16px' }}>
+                  <div>
+                    <label style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '6px', display: 'block' }}>
+                      Pickup Landmark Note
+                    </label>
+                    <input
+                      type="text"
+                      id="cab-pickup-notes"
+                      value={cabPickupDescription}
+                      onChange={(e) => setCabPickupDescription(e.target.value)}
+                      placeholder="e.g. Near Station Gate 2 auto stand"
+                      style={{
+                        width: '100%',
+                        padding: '9px 12px',
+                        fontSize: '0.825rem',
+                        borderRadius: '8px',
+                        border: '1px solid var(--border-medium)',
+                        outline: 'none',
+                        boxSizing: 'border-box',
+                      }}
+                    />
+                  </div>
+
+                  <div>
+                    <label style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '6px', display: 'block' }}>
+                      Dropoff Landmark Note
+                    </label>
+                    <input
+                      type="text"
+                      id="cab-dropoff-notes"
+                      value={cabDropoffDescription}
+                      onChange={(e) => setCabDropoffDescription(e.target.value)}
+                      placeholder="e.g. Main Gate / Library Circle"
+                      style={{
+                        width: '100%',
+                        padding: '9px 12px',
+                        fontSize: '0.825rem',
+                        borderRadius: '8px',
+                        border: '1px solid var(--border-medium)',
+                        outline: 'none',
+                        boxSizing: 'border-box',
+                      }}
+                    />
+                  </div>
+                </div>
+              </>
+            )}
           </div>
-
-          {/* Inline Error Reminder near Submit */}
-          {error && (
-            <div style={{ padding: '10px 14px', backgroundColor: '#fef2f2', border: '1px solid #fecaca', borderRadius: '8px', color: '#991b1b', fontSize: '0.825rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <AlertCircle size={15} style={{ flexShrink: 0 }} />
-              <span>{error}</span>
-            </div>
-          )}
 
           {/* Inline Error Reminder near Submit */}
           {error && (
@@ -2076,6 +2093,7 @@ export const OfferRidePage: React.FC = () => {
                   clearFieldError('destination');
                 }}
                 selectedLocation={destLocation}
+                allowCurrentLocation={false}
                 requireSelection={!editRideId}
                 errorMessage={fieldErrors.destination}
                 placeholder="e.g. VIT Chennai Campus, Kelambakkam..."
