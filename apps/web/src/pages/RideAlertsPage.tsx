@@ -20,6 +20,7 @@ import { PageShell } from '../components/layout/PageShell';
 import { PageHeader } from '../components/common/PageHeader';
 import { MyTripsTabs } from '../components/navigation/MyTripsTabs';
 import { LocationAutocomplete } from '../components/common/LocationAutocomplete';
+import { areLocationsSame } from '../components/common/chennai-landmarks.data';
 import { useAuth } from '../features/auth/AuthContext';
 import {
   RideAlertResponseDto,
@@ -107,7 +108,7 @@ export const RideAlertsPage: React.FC = () => {
       });
 
       if (!res.ok) {
-        throw new Error(`Failed to load ride alerts (status ${res.status})`);
+        throw new Error('Unable to load ride alerts right now. Please try again.');
       }
 
       const data = await res.json();
@@ -135,6 +136,11 @@ export const RideAlertsPage: React.FC = () => {
 
     if (!destination.trim() || !destinationLocation) {
       setError('Please select a valid destination location from suggestions or campus chips.');
+      return;
+    }
+
+    if (areLocationsSame(origin, originLocation, destination, destinationLocation)) {
+      setError('Origin and destination cannot be the same location.');
       return;
     }
 
@@ -174,7 +180,7 @@ export const RideAlertsPage: React.FC = () => {
 
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
-        throw new Error(body.message || `Failed to create alert (status ${res.status})`);
+        throw new Error(body.message || 'Unable to create ride alert right now. Please try again.');
       }
 
       const created = await res.json();
@@ -462,6 +468,9 @@ export const RideAlertsPage: React.FC = () => {
                   setDestination(val);
                   setDestinationLocation(loc || null);
                 }}
+                selectedLocation={destinationLocation}
+                allowCurrentLocation={false}
+                requireSelection
                 placeholder="Type campus destination (e.g. VIT Chennai, Airport)..."
                 required
               />
@@ -988,8 +997,8 @@ export const RideAlertsPage: React.FC = () => {
               <Button variant="ghost" size="sm" onClick={() => setEditModalAlert(null)}>
                 Cancel
               </Button>
-              <Button variant="primary" size="sm" onClick={handleSaveEdit}>
-                Save Preferences
+              <Button variant="primary" size="sm" onClick={handleSaveEdit} disabled={actionLoadingId === editModalAlert.id}>
+                {actionLoadingId === editModalAlert.id ? 'Saving...' : 'Save Preferences'}
               </Button>
             </div>
           </div>
@@ -1018,9 +1027,10 @@ export const RideAlertsPage: React.FC = () => {
                 variant="primary"
                 size="sm"
                 onClick={handleDeleteAlert}
+                disabled={actionLoadingId === deleteConfirmAlert.id}
                 style={{ backgroundColor: '#dc2626' }}
               >
-                Delete Alert
+                {actionLoadingId === deleteConfirmAlert.id ? 'Deleting...' : 'Delete Alert'}
               </Button>
             </div>
           </div>

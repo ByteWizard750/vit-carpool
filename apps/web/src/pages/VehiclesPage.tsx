@@ -111,15 +111,39 @@ export const VehiclesPage: React.FC = () => {
 
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitting(true);
+    if (submitting) return;
     setError(null);
     setSuccessMsg(null);
 
+    const trimmedMake = make.trim();
+    const trimmedModel = model.trim();
+    const trimmedColor = color.trim();
+    const cleanReg = registrationNumber.trim().toUpperCase().replace(/[\s-]/g, '');
+
+    if (!trimmedMake) {
+      setError('Please enter the vehicle make (e.g. Hyundai, Maruti).');
+      return;
+    }
+    if (!trimmedModel) {
+      setError('Please enter the vehicle model (e.g. i20, Swift).');
+      return;
+    }
+    if (!trimmedColor) {
+      setError('Please enter the vehicle color.');
+      return;
+    }
+    if (!/^[A-Z0-9]{4,20}$/.test(cleanReg)) {
+      setError('Please enter a valid registration plate (4–20 letters/numbers, e.g. TN01AB1234).');
+      return;
+    }
+
+    setSubmitting(true);
+
     const payload = {
-      make: make.trim(),
-      model: model.trim(),
-      color: color.trim(),
-      registrationNumber: registrationNumber.trim().toUpperCase(),
+      make: trimmedMake,
+      model: trimmedModel,
+      color: trimmedColor,
+      registrationNumber: cleanReg,
       capacity: Number(capacity),
     };
 
@@ -136,7 +160,7 @@ export const VehiclesPage: React.FC = () => {
         body: JSON.stringify(payload),
       });
 
-      const body = await res.json();
+      const body = await res.json().catch(() => ({}));
 
       if (res.ok) {
         const vehicleId = formMode === 'EDIT' ? editingVehicleId! : body.id;
@@ -522,7 +546,7 @@ export const VehiclesPage: React.FC = () => {
           title={formMode === 'CREATE' ? 'Register New Car' : 'Edit Vehicle Details'}
           maxWidth="480px"
         >
-          <form onSubmit={handleFormSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          <form onSubmit={handleFormSubmit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             {/* Car Photo Upload in Modal */}
             <div>
               <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, marginBottom: '6px' }}>

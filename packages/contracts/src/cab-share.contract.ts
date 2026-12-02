@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { areOriginAndDestinationDistinct } from './location.contract';
 
 /**
  * Ride type discriminator distinguishing private vehicle carpools from shared cab journeys.
@@ -99,6 +100,21 @@ export const CreateCabShareSchema = z
       return !isNaN(dep) && !isNaN(dline) && dline <= dep;
     },
     { message: 'Booking deadline must be before or equal to departure time.' },
+  )
+  .refine(
+    (data) =>
+      areOriginAndDestinationDistinct(
+        data.origin,
+        data.originLatitude,
+        data.originLongitude,
+        data.destination,
+        data.destinationLatitude,
+        data.destinationLongitude,
+      ),
+    {
+      message: 'Origin and destination cannot be the same location.',
+      path: ['destination'],
+    },
   );
 
 export type CreateCabShareDto = z.infer<typeof CreateCabShareSchema>;

@@ -23,7 +23,15 @@ export const VerificationRequestModal: React.FC<VerificationRequestModalProps> =
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting || !token) return;
     setError(null);
+
+    const normalizedEmail = institutionalEmail.trim().toLowerCase();
+    if (!normalizedEmail || (!normalizedEmail.endsWith('@vitstudent.ac.in') && !normalizedEmail.endsWith('@vit.ac.in'))) {
+      setError('Please enter a valid @vitstudent.ac.in or @vit.ac.in email address.');
+      return;
+    }
+
     setSubmitting(true);
 
     try {
@@ -35,12 +43,12 @@ export const VerificationRequestModal: React.FC<VerificationRequestModalProps> =
         },
         body: JSON.stringify({
           requestedAudience,
-          institutionalEmail,
+          institutionalEmail: normalizedEmail,
         }),
       });
 
       if (!res.ok) {
-        const body = await res.json();
+        const body = await res.json().catch(() => ({}));
         throw new Error(body.message || 'Verification submission failed');
       }
 

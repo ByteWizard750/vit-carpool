@@ -1,0 +1,79 @@
+{
+  "execution_id": "phase1-20261110121134-19682",
+  "status": "PROVISIONED_SUCCESS",
+  "created_at": "2026-11-10T12:11:54Z",
+  "region": "ap-southeast-2",
+  "account": "575936991768",
+  "vpc": {
+    "id": "vpc-064578b7e6efa8f6c",
+    "cidr": "10.0.0.0/16",
+    "dns_hostnames": true,
+    "dns_support": true
+  },
+  "internet_gateway": {
+    "id": "igw-0d4f19a606e2da83f",
+    "vpc_id": "vpc-064578b7e6efa8f6c"
+  },
+  "subnets": {
+    "public_1a": {
+      "id": "subnet-08a7e60d40dd0764a",
+      "cidr": "10.0.1.0/24",
+      "az": "ap-southeast-2a",
+      "map_public_ip": true
+    },
+    "private_db_1a": {
+      "id": "subnet-00fe0263fe91c219e",
+      "cidr": "10.0.10.0/24",
+      "az": "ap-southeast-2a",
+      "map_public_ip": false
+    },
+    "private_db_1b": {
+      "id": "subnet-04639509c4332d2e6",
+      "cidr": "10.0.11.0/24",
+      "az": "ap-southeast-2b",
+      "map_public_ip": false
+    }
+  },
+  "route_tables": {
+    "public_rt": {
+      "id": "rtb-051a1f5608274007c",
+      "associations": [
+        "rtbassoc-01f50ea08881e302a"
+      ],
+      "routes": [
+        "0.0.0.0/0 -> igw-0d4f19a606e2da83f"
+      ]
+    },
+    "private_rt": {
+      "id": "rtb-0c44b7d2d3ab8ac24",
+      "associations": [
+        "rtbassoc-0162074f69eee44cc",
+        "rtbassoc-09a86ff0e433e99e3"
+      ]
+    }
+  },
+  "vpc_endpoints": {
+    "s3_gateway": {
+      "id": "vpce-00e4edb28db725cba",
+      "service": "com.amazonaws.ap-southeast-2.s3",
+      "type": "Gateway"
+    }
+  },
+  "db_subnet_group": {
+    "name": "vit-carpool-db-subnet-group",
+    "subnets": [
+      "subnet-00fe0263fe91c219e",
+      "subnet-04639509c4332d2e6"
+    ]
+  },
+  "security_groups": {
+    "ec2_sg": {
+      "id": "sg-0fbc32efb35b4b5ba",
+      "name": "vit-carpool-ec2-sg"
+    },
+    "rds_sg": {
+      "id": "sg-090d2699bc8092a8d",
+      "name": "vit-carpool-rds-sg"
+    }
+  }
+}

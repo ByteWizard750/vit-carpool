@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { areOriginAndDestinationDistinct } from './location.contract';
 import { AudienceTypeSchema } from './audience.contract';
 import { PublicVehicleSummarySchema } from './vehicle.contract';
 
@@ -65,9 +66,17 @@ export const CreateRecurringCommuteSchema = z
     },
   )
   .refine(
-    (data) => data.origin.toLowerCase() !== data.destination.toLowerCase(),
+    (data) =>
+      areOriginAndDestinationDistinct(
+        data.origin,
+        data.originLatitude,
+        data.originLongitude,
+        data.destination,
+        data.destinationLatitude,
+        data.destinationLongitude,
+      ),
     {
-      message: 'Origin and destination cannot be identical.',
+      message: 'Origin and destination cannot be the same location.',
       path: ['destination'],
     },
   );

@@ -91,7 +91,7 @@ export const MessagesPage: React.FC = () => {
 
         if (!res.ok) {
           if (res.status === 401) return;
-          throw new Error(`Failed to load conversations (${res.status})`);
+          throw new Error('Could not load conversations right now. Please try again.');
         }
 
         const data: ConversationSummaryDto[] = await res.json();
@@ -122,7 +122,7 @@ export const MessagesPage: React.FC = () => {
 
         if (!res.ok) {
           if (res.status === 401) return;
-          throw new Error(`Failed to load chat history (${res.status})`);
+          throw new Error('Could not load chat history right now. Please try again.');
         }
 
         const data: ConversationDetailDto = await res.json();
@@ -173,7 +173,7 @@ export const MessagesPage: React.FC = () => {
         });
 
         if (!res.ok) {
-          throw new Error(`Failed to initialize ride chat (${res.status})`);
+          throw new Error('Could not open ride chat right now. Please try again.');
         }
 
         const data: ConversationDetailDto = await res.json();
@@ -312,7 +312,7 @@ export const MessagesPage: React.FC = () => {
       const body = await res.json().catch(() => ({}));
 
       if (!res.ok) {
-        throw new Error(body.message || `Failed to send message (${res.status})`);
+        throw new Error(body.message || 'Unable to send message right now. Please try again.');
       }
 
       const newMsg: MessageResponseDto = body;

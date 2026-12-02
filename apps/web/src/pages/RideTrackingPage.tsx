@@ -531,7 +531,8 @@ export const RideTrackingPage: React.FC = () => {
     if (!rideId || !token) return;
 
     if (!navigator.geolocation) {
-      alert('Geolocation is not supported by your browser. Live tracking cannot be initiated.');
+      setShowStartConsentModal(false);
+      setGpsError('Geolocation is not supported by your browser. Live tracking cannot be initiated.');
       return;
     }
 
@@ -611,7 +612,8 @@ export const RideTrackingPage: React.FC = () => {
       setShowCompleteModal(false);
       navigate('/my-rides');
     } catch (err: any) {
-      alert(err.message);
+      setShowCompleteModal(false);
+      setGpsError(err.message || 'Unable to complete ride.');
     } finally {
       setActionLoading(false);
     }
@@ -638,7 +640,8 @@ export const RideTrackingPage: React.FC = () => {
       setShowCancelModal(false);
       navigate('/my-rides');
     } catch (err: any) {
-      alert(err.message);
+      setShowCompleteModal(false);
+      setGpsError(err.message || 'Unable to complete ride.');
     } finally {
       setActionLoading(false);
     }
@@ -657,11 +660,11 @@ export const RideTrackingPage: React.FC = () => {
         setPassengerOtpData(data);
         setRegenCooldown(60);
       } else {
-        const err = await res.json();
-        alert(err.message || 'Failed to regenerate OTP');
+        const err = await res.json().catch(() => ({}));
+        setGpsError(err.message || 'Failed to regenerate OTP');
       }
     } catch (err: any) {
-      alert(err.message || 'Failed to regenerate OTP');
+      setGpsError(err.message || 'Failed to regenerate OTP');
     } finally {
       setOtpLoading(false);
     }
@@ -732,9 +735,10 @@ export const RideTrackingPage: React.FC = () => {
         body: JSON.stringify({ reason: noShowReason || undefined }),
       });
 
-      const body = await res.json();
+      const body = await res.json().catch(() => ({}));
       if (!res.ok) {
-        alert(body.message || 'Failed to mark passenger as no-show.');
+        setSelectedPassengerForNoShow(null);
+        setGpsError(body.message || 'Failed to mark passenger as no-show.');
         return;
       }
 
@@ -753,7 +757,8 @@ export const RideTrackingPage: React.FC = () => {
       setSelectedPassengerForNoShow(null);
       setNoShowReason('');
     } catch (err: any) {
-      alert(err.message || 'Failed to mark passenger as no-show.');
+      setSelectedPassengerForNoShow(null);
+      setGpsError(err.message || 'Failed to mark passenger as no-show.');
     } finally {
       setNoShowLoading(false);
     }
@@ -2357,11 +2362,12 @@ export const RideTrackingPage: React.FC = () => {
                   id="input-boarding-otp"
                   type="text"
                   inputMode="numeric"
+                  pattern="[0-9]*"
                   autoComplete="one-time-code"
-                  maxLength={7}
+                  maxLength={6}
                   placeholder="e.g. 482916"
                   value={otpInput}
-                  onChange={(e) => setOtpInput(e.target.value)}
+                  onChange={(e) => setOtpInput(e.target.value.replace(/\D/g, '').slice(0, 6))}
                   autoFocus
                   style={{
                     width: '100%',
@@ -2406,7 +2412,7 @@ export const RideTrackingPage: React.FC = () => {
                 <button
                   type="submit"
                   id="btn-submit-verify-otp"
-                  disabled={otpVerifyLoading || otpInput.trim().length === 0}
+                  disabled={otpVerifyLoading || otpInput.trim().length < 6}
                   style={{
                     background: '#2563eb',
                     border: 'none',

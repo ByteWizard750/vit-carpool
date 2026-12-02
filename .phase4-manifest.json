@@ -1,0 +1,86 @@
+{
+  "stage": "4C_STAGING_TESTING_SUCCESS",
+  "status": "VERIFIED_AND_TESTED",
+  "completed_at": "2026-11-11T07:20:00Z",
+  "git_commit": "fa379eeba4d69af8779bd831598e4901a34a1e64",
+  "git_short_sha": "fa379ee",
+  "target_platform": "linux/arm64",
+  "infrastructure": {
+    "aws_account_id": "575936991768",
+    "aws_region": "ap-southeast-2",
+    "ec2_instance_id": "i-05f093ca0e4468d34",
+    "ec2_instance_type": "t4g.small",
+    "ec2_os": "Amazon Linux 2023 (aarch64)",
+    "ec2_iam_role": "VITCarpoolEC2RuntimeRole",
+    "rds_instance_identifier": "vit-carpool-prod-db",
+    "rds_endpoint": "vit-carpool-prod-db.cts2wscikbyu.ap-southeast-2.rds.amazonaws.com:5432",
+    "rds_engine": "PostgreSQL 16.15 with PostGIS 3.4.6"
+  },
+  "runtime_containers": {
+    "api": {
+      "container_id": "48e0278482aa544c6aee29c6755192b8b8de7bfb38a288849822dd54d7dd2fa4",
+      "name": "vit_carpool_api",
+      "image": "ghcr.io/bytewizard750/vit-carpool-api@sha256:c02a04c8fe85161bd043a1c6c116480d1b7c5e9380ff1ec29d533a6681856fd4",
+      "status": "Up (healthy)",
+      "restarts": 0,
+      "ports": "127.0.0.1:3000->3000/tcp",
+      "memory_usage": "147.5MiB",
+      "memory_percent": "8.01%",
+      "cpu_percent": "0.0% (idle)"
+    },
+    "web": {
+      "container_id": "65229a5f4b063d172ff54d1e774ace1869dd92aebf10e689623d48454c26c7b8",
+      "name": "vit_carpool_web",
+      "image": "ghcr.io/bytewizard750/vit-carpool-web@sha256:7bb1a1a497b1369e1fafbb442c5d2420a577a2a90ae76b690968c4bc8a5ad05a",
+      "status": "Up (healthy)",
+      "restarts": 0,
+      "ports": "127.0.0.1:8080->8080/tcp",
+      "memory_usage": "3.37MiB",
+      "memory_percent": "0.18%",
+      "cpu_percent": "0.0% (idle)"
+    },
+    "caddy": {
+      "container_id": "5d3df74c58f5649d3d379860fe17718a0f95c103c4ff19ceb46eb8ae99965836",
+      "name": "vit_carpool_caddy",
+      "image": "caddy:2-alpine",
+      "status": "Up",
+      "restarts": 0,
+      "ports": "127.0.0.1:80->80/tcp",
+      "memory_usage": "9.92MiB",
+      "memory_percent": "0.54%",
+      "cpu_percent": "0.0% (idle)"
+    }
+  },
+  "host_resources": {
+    "total_memory_mb": 1840,
+    "used_memory_mb": 469,
+    "available_memory_mb": 1190,
+    "disk_total": "30G",
+    "disk_used": "3.3G",
+    "disk_available": "27G",
+    "disk_use_percent": "11%"
+  },
+  "stage_4c_test_results": {
+    "container_health": "PASS",
+    "ssm_private_access": "PASS",
+    "frontend_loading": "PASS",
+    "frontend_api_routing": "PASS",
+    "auth_institutional_validation": "PASS",
+    "auth_dev_lockdown": "PASS",
+    "auth_jwks_rs256": "PASS",
+    "auth_email_otp_dispatch": "BLOCKED (Pending SES and Domain Setup)",
+    "vehicle_registration": "PASS",
+    "location_autocomplete": "PASS",
+    "ride_creation_postgis": "PASS",
+    "proximity_ride_discovery": "PASS",
+    "booking_creation": "PASS",
+    "booking_driver_approval": "PASS",
+    "boarding_otp_generation": "PASS",
+    "in_app_chat": "PASS",
+    "booking_cancellation": "PASS",
+    "admin_rbac_isolation": "PASS",
+    "admin_kpi_overview": "PASS",
+    "hermetic_database_cleanup": "PASS"
+  },
+  "readiness_verdict": "GO_FOR_STAGE_5_DOMAIN_AND_PUBLIC_LAUNCH"
+}

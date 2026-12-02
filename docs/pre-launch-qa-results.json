@@ -1,0 +1,456 @@
+{
+  "timestamp": "2026-11-09T12:05:05.445Z",
+  "environment": "Local / Pre-Launch Integration Stack",
+  "sections": [
+    {
+      "name": "1. Registration & Auth",
+      "tests": [
+        {
+          "section": "1. Registration & Auth",
+          "test": "Non-institutional email (@gmail.com) registration rejection",
+          "expected": "HTTP 400 Institutional domain validation error",
+          "actual": "HTTP 400: Only institutional email addresses (@vitstudent.ac.in for students, @vit.ac.in for faculty) are eligible for registration.",
+          "status": "PASS",
+          "details": {}
+        },
+        {
+          "section": "1. Registration & Auth",
+          "test": "Student email OTP request (@vitstudent.ac.in)",
+          "expected": "HTTP 200/201 with cooldownSeconds",
+          "actual": "HTTP 201 (cooldown: 30s)",
+          "status": "PASS",
+          "details": {}
+        },
+        {
+          "section": "1. Registration & Auth",
+          "test": "OTP request cooldown enforcement",
+          "expected": "HTTP 429 or HTTP 400 Cooldown active",
+          "actual": "HTTP 400: Please wait 26 seconds before requesting a new verification code.",
+          "status": "PASS",
+          "details": {}
+        },
+        {
+          "section": "1. Registration & Auth",
+          "test": "Invalid OTP code verification rejection",
+          "expected": "HTTP 400/401 Unauthorized / Invalid OTP",
+          "actual": "HTTP 400: Invalid verification code. 4 attempt(s) remaining.",
+          "status": "PASS",
+          "details": {}
+        }
+      ]
+    },
+    {
+      "name": "2. Audience Isolation",
+      "tests": [
+        {
+          "section": "2. Audience Isolation",
+          "test": "Student domain mapped strictly to STUDENT audience",
+          "expected": "audience: \"STUDENT\"",
+          "actual": "audience: \"STUDENT\"",
+          "status": "PASS",
+          "details": {}
+        },
+        {
+          "section": "2. Audience Isolation",
+          "test": "Faculty domain mapped strictly to FACULTY audience",
+          "expected": "audience: \"FACULTY\"",
+          "actual": "audience: \"FACULTY\"",
+          "status": "PASS",
+          "details": {}
+        }
+      ]
+    },
+    {
+      "name": "3. Profile & User Info",
+      "tests": [
+        {
+          "section": "3. Profile & User Info",
+          "test": "Authenticated profile retrieval (/api/users/me)",
+          "expected": "HTTP 200 with matching email and institutional audience",
+          "actual": "HTTP 200: student.driver.1794225905446@vitstudent.ac.in (STUDENT)",
+          "status": "PASS",
+          "details": {}
+        },
+        {
+          "section": "3. Profile & User Info",
+          "test": "Profile information update (fullName, phoneNumber)",
+          "expected": "HTTP 200 with updated fields reflected",
+          "actual": "HTTP 200: Phone updated to 9876543210",
+          "status": "PASS",
+          "details": {}
+        }
+      ]
+    },
+    {
+      "name": "4. Vehicle Management",
+      "tests": [
+        {
+          "section": "4. Vehicle Management",
+          "test": "Host vehicle registration with unique license plate",
+          "expected": "HTTP 201 with vehicle object and ID",
+          "actual": "HTTP 201: Vehicle ID 7271df92-0bb4-4406-bf69-dd8db907c812 (TN09QA9437)",
+          "status": "PASS",
+          "details": {}
+        },
+        {
+          "section": "4. Vehicle Management",
+          "test": "Duplicate vehicle registration number constraint",
+          "expected": "HTTP 400/409 Conflict rejection",
+          "actual": "HTTP 409: A vehicle with this registration number is already registered on the platform.",
+          "status": "PASS",
+          "details": {}
+        }
+      ]
+    },
+    {
+      "name": "5. Ride Publishing",
+      "tests": [
+        {
+          "section": "5. Ride Publishing",
+          "test": "One-time vehicle ride publishing with valid schema",
+          "expected": "HTTP 201 with ride ID and SCHEDULED status",
+          "actual": "HTTP 201: Ride ID bbfa2047-5088-4eb4-aae2-33dde505ba6d (Status: SCHEDULED)",
+          "status": "PASS",
+          "details": {}
+        },
+        {
+          "section": "5. Ride Publishing",
+          "test": "Recurring weekly commute template creation (Mon-Fri 08:00 AM)",
+          "expected": "HTTP 201 with recurring schedule definition",
+          "actual": "HTTP 201: Recurring commute created (ID: 992b731a-0829-4398-bbab-ef6409596031)",
+          "status": "PASS",
+          "details": {}
+        }
+      ]
+    },
+    {
+      "name": "6. Search & Corridor Discovery",
+      "tests": [
+        {
+          "section": "6. Search & Corridor Discovery",
+          "test": "Spatial corridor ride discovery between Vandalur and VIT Campus",
+          "expected": "HTTP 200 with matching rides array",
+          "actual": "HTTP 200: Found 4 rides (Target ride matched: true)",
+          "status": "PASS",
+          "details": {
+            "rideCount": 4
+          }
+        },
+        {
+          "section": "6. Search & Corridor Discovery",
+          "test": "Transit landmark autocomplete ranking priority",
+          "expected": "Top suggestion matches Vandalur commuter hub",
+          "actual": "Top suggestion: \"Vandalur\" (Transit hub matched: true)",
+          "status": "PASS",
+          "details": {}
+        }
+      ]
+    },
+    {
+      "name": "7. Booking Requests & Isolation",
+      "tests": [
+        {
+          "section": "7. Booking Requests & Isolation",
+          "test": "Driver self-booking prevention constraint",
+          "expected": "HTTP 400/403 Self-booking strictly prohibited",
+          "actual": "HTTP 400: Drivers cannot book seats on their own rides.",
+          "status": "PASS",
+          "details": {}
+        },
+        {
+          "section": "7. Booking Requests & Isolation",
+          "test": "Cross-audience isolation constraint (Faculty blocked from Student ride)",
+          "expected": "HTTP 404 \"Ride not found or not accessible.\"",
+          "actual": "HTTP 404: Ride not found or not accessible.",
+          "status": "PASS",
+          "details": {}
+        },
+        {
+          "section": "7. Booking Requests & Isolation",
+          "test": "Passenger booking creation & initial PENDING state",
+          "expected": "HTTP 201 with status PENDING (2 seats requested)",
+          "actual": "HTTP 201: Booking ID 88c49e3c-6113-4959-a9ad-ac6ad6620f8d (Status: PENDING, Seats: 2)",
+          "status": "PASS",
+          "details": {}
+        }
+      ]
+    },
+    {
+      "name": "8. Driver Approval & Seat Updates",
+      "tests": [
+        {
+          "section": "8. Driver Approval & Seat Updates",
+          "test": "Driver booking approval state transition (CONFIRMED)",
+          "expected": "HTTP 200/201 with status CONFIRMED",
+          "actual": "HTTP 201: Booking confirmed for 2 seats",
+          "status": "PASS",
+          "details": {}
+        },
+        {
+          "section": "8. Driver Approval & Seat Updates",
+          "test": "Ride available seats decrement post-approval (3 - 2 = 1)",
+          "expected": "availableSeats: 1",
+          "actual": "availableSeats: 1",
+          "status": "PASS",
+          "details": {}
+        }
+      ]
+    },
+    {
+      "name": "9. Seat Capacity & Concurrency",
+      "tests": [
+        {
+          "section": "9. Seat Capacity & Concurrency",
+          "test": "Capacity boundary enforcement: booking more seats than available",
+          "expected": "HTTP 400 Insufficient seats remaining",
+          "actual": "HTTP 400: Requested seats (2) exceed currently available seats (1).",
+          "status": "PASS",
+          "details": {}
+        },
+        {
+          "section": "9. Seat Capacity & Concurrency",
+          "test": "Exact remaining seat booking and approval (Seats reach 0)",
+          "expected": "HTTP 201 and approval successful",
+          "actual": "HTTP 201: Booking 2 ID 2b2993fc-bb0f-4e3a-9f3b-761deb608034 confirmed",
+          "status": "PASS",
+          "details": {}
+        },
+        {
+          "section": "9. Seat Capacity & Concurrency",
+          "test": "Zero-capacity ride booking rejection (Ride fully booked)",
+          "expected": "HTTP 400 Ride full / 0 seats available",
+          "actual": "HTTP 400: Requested seats (1) exceed currently available seats (0).",
+          "status": "PASS",
+          "details": {}
+        }
+      ]
+    },
+    {
+      "name": "10. Cab Sharing Lifecycle",
+      "tests": [
+        {
+          "section": "10. Cab Sharing Lifecycle",
+          "test": "Cab Share publishing without vehicle registration",
+          "expected": "HTTP 201 with CAB_SHARE category, organizer occupying 1 seat (availableSeats: 3)",
+          "actual": "HTTP 201: Cab ID 33de0cee-b28b-42da-b182-83a788d411fd (EstFare: ₹600, AvailSeats: 3)",
+          "status": "PASS",
+          "details": {}
+        },
+        {
+          "section": "10. Cab Sharing Lifecycle",
+          "test": "Cab Share passenger booking and organiser approval",
+          "expected": "HTTP 201 booking created + HTTP 200 confirmed",
+          "actual": "Booking ID: e23a18c8-7ff1-4d68-99ae-47813719e346 confirmed (Status: CONFIRMED)",
+          "status": "PASS",
+          "details": {}
+        },
+        {
+          "section": "10. Cab Sharing Lifecycle",
+          "test": "Non-material Cab fare revision (+3.3%) does not increment revision requirement",
+          "expected": "fareRevision remains 1",
+          "actual": "fareRevision: 1 (Unchanged: true)",
+          "status": "PASS",
+          "details": {}
+        },
+        {
+          "section": "10. Cab Sharing Lifecycle",
+          "test": "Material Cab fare revision (+25%) and passenger acknowledgement workflow",
+          "expected": "HTTP 200 Fare updated (revision 2) + HTTP 200 Acknowledged",
+          "actual": "Fare update status: 200 (Rev: 2), Ack status: 200 (Ack: true)",
+          "status": "PASS",
+          "details": {}
+        }
+      ]
+    },
+    {
+      "name": "11. Notifications",
+      "tests": [
+        {
+          "section": "11. Notifications",
+          "test": "Notifications inbox retrieval for active passenger",
+          "expected": "HTTP 200 with notification events",
+          "actual": "HTTP 200: Retrieved 3 notifications",
+          "status": "PASS",
+          "details": {}
+        },
+        {
+          "section": "11. Notifications",
+          "test": "Web Push VAPID subscription registration",
+          "expected": "HTTP 200/201 with subscription confirmation",
+          "actual": "HTTP 200: Subscription registered",
+          "status": "PASS",
+          "details": {}
+        }
+      ]
+    },
+    {
+      "name": "12. Commuter Chat",
+      "tests": [
+        {
+          "section": "12. Commuter Chat",
+          "test": "Confirmed passenger sends message in ride coordination thread",
+          "expected": "HTTP 200/201 Message created",
+          "actual": "HTTP 201: Message delivered (ID: b0dc5fc6-377f-4cb6-ad86-76e73bb5fa52)",
+          "status": "PASS",
+          "details": {}
+        },
+        {
+          "section": "12. Commuter Chat",
+          "test": "Chat access control: Non-occupant rejected from private conversation",
+          "expected": "HTTP 403 or 404 Access Denied",
+          "actual": "HTTP 403: Access Denied",
+          "status": "PASS",
+          "details": {}
+        }
+      ]
+    },
+    {
+      "name": "13 & 14. Tracking & Boarding OTP",
+      "tests": [
+        {
+          "section": "13 & 14. Tracking & Boarding OTP",
+          "test": "Passenger retrieves unique cryptographic boarding OTP",
+          "expected": "HTTP 200 with 6-digit OTP code",
+          "actual": "HTTP 200: OTP code retrieved (533***)",
+          "status": "PASS",
+          "details": {}
+        },
+        {
+          "section": "13 & 14. Tracking & Boarding OTP",
+          "test": "Host transitions ride state to IN_PROGRESS (GPS tracking activated)",
+          "expected": "HTTP 200/201/204 Ride started (IN_PROGRESS)",
+          "actual": "HTTP 201: Ride in progress",
+          "status": "PASS",
+          "details": {}
+        },
+        {
+          "section": "13 & 14. Tracking & Boarding OTP",
+          "test": "Driver GPS telemetry ingestion and proximity detection",
+          "expected": "HTTP 200 with recorded timestamp or success",
+          "actual": "HTTP 200: Location recorded successfully",
+          "status": "PASS",
+          "details": {}
+        },
+        {
+          "section": "13 & 14. Tracking & Boarding OTP",
+          "test": "Driver verifies passenger boarding OTP (Transitions status to BOARDED)",
+          "expected": "HTTP 200 with BOARDED status",
+          "actual": "HTTP 200: Passenger marked BOARDED",
+          "status": "PASS",
+          "details": {}
+        },
+        {
+          "section": "13 & 14. Tracking & Boarding OTP",
+          "test": "Host completes ride and terminates tracking session",
+          "expected": "HTTP 200/201/204 Ride completed (COMPLETED)",
+          "actual": "HTTP 201: Ride completed successfully",
+          "status": "PASS",
+          "details": {}
+        }
+      ]
+    },
+    {
+      "name": "15. Ratings & Trust",
+      "tests": [
+        {
+          "section": "15. Ratings & Trust",
+          "test": "Passenger submits 5-star review after completed commute",
+          "expected": "HTTP 200/201 Review recorded",
+          "actual": "HTTP 201: Rating recorded (Stars: 5)",
+          "status": "PASS",
+          "details": {}
+        },
+        {
+          "section": "15. Ratings & Trust",
+          "test": "Duplicate review rejection constraint for same booking",
+          "expected": "HTTP 400/409 Conflict rejection",
+          "actual": "HTTP 409: You have already submitted a rating for this booking.",
+          "status": "PASS",
+          "details": {}
+        }
+      ]
+    },
+    {
+      "name": "16. Safety Moderation & Blocking",
+      "tests": [
+        {
+          "section": "16. Safety Moderation & Blocking",
+          "test": "Commuter submits incident & safety report to moderation queue",
+          "expected": "HTTP 200/201 Report ticket created in PENDING state",
+          "actual": "HTTP 201: Report ticket ID c1ec9a4e-68de-4b75-a128-ce8da9e49f00",
+          "status": "PASS",
+          "details": {}
+        },
+        {
+          "section": "16. Safety Moderation & Blocking",
+          "test": "User mutual block enforcement",
+          "expected": "HTTP 200/201 Target user blocked",
+          "actual": "HTTP 201: Block established",
+          "status": "PASS",
+          "details": {}
+        },
+        {
+          "section": "16. Safety Moderation & Blocking",
+          "test": "Blocked user prevented from booking blocker ride",
+          "expected": "HTTP 403 Forbidden (BOOKING_NOT_PERMITTED)",
+          "actual": "HTTP 403: You cannot book seats on a ride involving a blocked user.",
+          "status": "PASS",
+          "details": {}
+        }
+      ]
+    },
+    {
+      "name": "17. Admin & RBAC",
+      "tests": [
+        {
+          "section": "17. Admin & RBAC",
+          "test": "RBAC Boundary: Regular student account blocked from Admin API",
+          "expected": "HTTP 401/403 Forbidden",
+          "actual": "HTTP 403: Access denied",
+          "status": "PASS",
+          "details": {}
+        },
+        {
+          "section": "17. Admin & RBAC",
+          "test": "Dedicated Admin 2FA login challenge initiation",
+          "expected": "HTTP 200 with MFA challenge dispatched",
+          "actual": "HTTP 200: Challenge dispatched to admin.safety@vitstudent.ac.in",
+          "status": "PASS",
+          "details": {}
+        },
+        {
+          "section": "17. Admin & RBAC",
+          "test": "Admin 2FA Challenge verification and elevated session JWT issuance",
+          "expected": "HTTP 200 with elevated session JWT and role SUPER_ADMIN",
+          "actual": "HTTP 200: Session established for Campus Admin Safety Officer (SUPER_ADMIN)",
+          "status": "PASS",
+          "details": {}
+        },
+        {
+          "section": "17. Admin & RBAC",
+          "test": "Admin Dashboard Overview operational KPIs retrieval",
+          "expected": "HTTP 200 with overview metrics (totalUsers, totalRides, etc.)",
+          "actual": "HTTP 200: Users=996, StudentUsers=974, Rides=602",
+          "status": "PASS",
+          "details": {}
+        },
+        {
+          "section": "17. Admin & RBAC",
+          "test": "Admin Audit Trail retrieval and activity tracking",
+          "expected": "HTTP 200 with immutable audit log entries",
+          "actual": "HTTP 200: Retrieved 10 audit log entries",
+          "status": "PASS",
+          "details": {}
+        }
+      ]
+    }
+  ],
+  "defects": [],
+  "summary": {
+    "total": 45,
+    "passed": 45,
+    "failed": 0,
+    "partiallyVerified": 0,
+    "unverified": 0
+  }
+}
