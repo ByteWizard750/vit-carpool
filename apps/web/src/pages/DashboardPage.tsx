@@ -1169,10 +1169,12 @@ export const DashboardPage: React.FC = () => {
               backgroundColor: '#ffffff',
               borderRadius: '12px',
               border: '1px solid var(--border-light, #e5e7eb)',
-              padding: '22px',
+              padding: '18px',
               boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
               display: 'flex',
               flexDirection: 'column',
+              minWidth: 0,
+              overflow: 'hidden',
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
@@ -1255,12 +1257,14 @@ export const DashboardPage: React.FC = () => {
                       variant="compact"
                     />
 
-                    <div style={{ marginTop: '10px', display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
-                      <Link to={`/rides/${r.id}/track`} style={{ textDecoration: 'none' }}>
-                        <Button variant="outline" size="sm" leftIcon={<Radio size={12} />}>
-                          Tracking Console
-                        </Button>
-                      </Link>
+                    <div style={{ marginTop: '10px', display: 'flex', justifyContent: 'flex-end', gap: '8px', flexWrap: 'wrap' }}>
+                      {r.rideType !== 'CAB_SHARE' && (
+                        <Link to={`/rides/${r.id}/track`} style={{ textDecoration: 'none' }}>
+                          <Button variant="outline" size="sm" leftIcon={<Radio size={12} />}>
+                            Tracking Console
+                          </Button>
+                        </Link>
+                      )}
                       <Link to="/my-rides" style={{ textDecoration: 'none' }}>
                         <Button variant="outline" size="sm">
                           Manage
@@ -1280,10 +1284,12 @@ export const DashboardPage: React.FC = () => {
               backgroundColor: '#ffffff',
               borderRadius: '12px',
               border: '1px solid var(--border-light, #e5e7eb)',
-              padding: '22px',
+              padding: '18px',
               boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
               display: 'flex',
               flexDirection: 'column',
+              minWidth: 0,
+              overflow: 'hidden',
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>

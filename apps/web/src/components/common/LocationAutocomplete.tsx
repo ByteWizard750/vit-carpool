@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { MapPin, Loader2, X, CheckCircle2, AlertCircle, Building } from 'lucide-react';
+import { MapPin, Loader2, X, CheckCircle2, AlertCircle, Building, LocateFixed } from 'lucide-react';
 import { LocationSuggestionDto, LocationAutocompleteResponseDto } from '@vit-carpool/contracts';
 import { searchFallbackLandmarks } from './chennai-landmarks.data';
 
@@ -17,6 +17,9 @@ export interface LocationAutocompleteProps {
   inputClassName?: string;
   autoComplete?: string;
   autoFocus?: boolean;
+  allowCurrentLocation?: boolean;
+  requireSelection?: boolean;
+  errorMessage?: string | null;
 }
 
 export const LocationAutocomplete: React.FC<LocationAutocompleteProps> = ({
@@ -33,11 +36,16 @@ export const LocationAutocomplete: React.FC<LocationAutocompleteProps> = ({
   inputClassName = '',
   autoComplete = 'off',
   autoFocus = false,
+  allowCurrentLocation = true,
+  requireSelection = false,
+  errorMessage = null,
 }) => {
   const [inputValue, setInputValue] = useState(value);
   const [suggestions, setSuggestions] = useState<LocationSuggestionDto[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [gpsLoading, setGpsLoading] = useState(false);
+  const [gpsError, setGpsError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [highlightedIndex, setHighlightedIndex] = useState(-1);
   const [dropdownStyle, setDropdownStyle] = useState<React.CSSProperties>({});
@@ -251,20 +259,87 @@ export const LocationAutocomplete: React.FC<LocationAutocompleteProps> = ({
   };
 
   const handleBlur = () => {
-    // Graceful landmark auto-matching if user typed without clicking dropdown
-    if (!selectedLocation && inputValue.trim().length >= 2) {
+    // Only auto-match on blur when strict selection is NOT required
+    if (!requireSelection && !selectedLocation && inputValue.trim().length >= 2) {
       const trimmed = inputValue.trim().toLowerCase();
       const matched = searchFallbackLandmarks(trimmed, 1);
       if (matched.length > 0) {
         const top = matched[0];
         onChange(inputValue, top);
-        return;
-      }
-      if (suggestions.length > 0) {
-        const top = suggestions[0];
-        onChange(inputValue, top);
       }
     }
+  };
+
+  const handleUseCurrentLocation = () => {
+    if (disabled || gpsLoading) return;
+    if (!navigator.geolocation) {
+      setGpsError('Location is not supported on this device/browser.');
+      return;
+    }
+
+    setGpsLoading(true);
+    setGpsError(null);
+    setIsOpen(false);
+
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const lat = pos.coords.latitude;
+        const lon = pos.coords.longitude;
+        let name = `Current Location (${lat.toFixed(4)}, ${lon.toFixed(4)})`;
+        let address = `GPS Coordinates: ${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 4000);
+          const res = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=16&addressdetails=1`,
+            { signal: controller.signal, headers: { Accept: 'application/json' } },
+          );
+          clearTimeout(timer);
+          if (res.ok) {
+            const data = await res.json();
+            const addr = data.address || {};
+            const shortPart =
+              addr.neighbourhood ||
+              addr.suburb ||
+              addr.road ||
+              addr.village ||
+              addr.town ||
+              addr.city_district ||
+              addr.city;
+            if (shortPart) {
+              name = `${shortPart} (Current Location)`;
+            }
+            if (data.display_name) {
+              address = data.display_name;
+            }
+          }
+        } catch {
+          // Fallback to coordinate label gracefully
+        }
+
+        const gpsSuggestion: LocationSuggestionDto = {
+          id: `gps-${Date.now()}`,
+          name,
+          address,
+          latitude: lat,
+          longitude: lon,
+          category: 'landmark',
+        };
+        setInputValue(name);
+        onChange(name, gpsSuggestion);
+        setGpsLoading(false);
+      },
+      (geoErr) => {
+        setGpsLoading(false);
+        if (geoErr.code === geoErr.PERMISSION_DENIED) {
+          setGpsError('Location permission denied. Please enable GPS or select a stop from the list.');
+        } else {
+          setGpsError('Unable to detect your current location. Please select a stop from the list.');
+        }
+      },
+      { enableHighAccuracy: true, timeout: 8000, maximumAge: 30000 },
+    );
   };
 
   const handleClear = (e: React.MouseEvent) => {
@@ -397,6 +472,8 @@ export const LocationAutocomplete: React.FC<LocationAutocompleteProps> = ({
               } else {
                 fetchSuggestions(inputValue);
               }
+            } else if (allowCurrentLocation) {
+              setIsOpen(true);
             }
           }}
           onKeyDown={handleKeyDown}
@@ -418,12 +495,16 @@ export const LocationAutocomplete: React.FC<LocationAutocompleteProps> = ({
             width: '100%',
             height: inputClassName?.includes('search-segment-input') ? '28px' : '42px',
             paddingLeft: icon ? '34px' : inputClassName?.includes('search-segment-input') ? '0px' : '12px',
-            paddingRight: inputValue || loading ? '34px' : '0px',
+            paddingRight: allowCurrentLocation ? '62px' : inputValue || loading ? '34px' : '12px',
             paddingTop: inputClassName?.includes('search-segment-input') ? '0px' : '9px',
             paddingBottom: inputClassName?.includes('search-segment-input') ? '0px' : '9px',
             fontSize: '0.875rem',
             borderRadius: inputClassName?.includes('search-segment-input') ? '0px' : '8px',
-            border: inputClassName?.includes('search-segment-input') ? 'none' : '1px solid var(--border-medium, #cbd5e1)',
+            border: inputClassName?.includes('search-segment-input')
+              ? 'none'
+              : errorMessage || gpsError
+              ? '1.5px solid #ef4444'
+              : '1px solid var(--border-medium, #cbd5e1)',
             backgroundColor: inputClassName?.includes('search-segment-input') ? 'transparent' : disabled ? 'var(--bg-subtle, #f8fafc)' : '#ffffff',
             color: 'var(--text-primary, #0f172a)',
             outline: 'none',
@@ -431,7 +512,7 @@ export const LocationAutocomplete: React.FC<LocationAutocompleteProps> = ({
           }}
         />
 
-        {/* Clear & Loading Icons */}
+        {/* Clear, GPS & Loading Icons */}
         <div
           style={{
             position: 'absolute',
@@ -442,7 +523,7 @@ export const LocationAutocomplete: React.FC<LocationAutocompleteProps> = ({
             zIndex: 2,
           }}
         >
-          {loading && (
+          {(loading || gpsLoading) && (
             <Loader2
               size={15}
               className="animate-spin"
@@ -452,7 +533,10 @@ export const LocationAutocomplete: React.FC<LocationAutocompleteProps> = ({
           {!loading && inputValue && !disabled && (
             <button
               type="button"
-              onClick={handleClear}
+              onClick={(e) => {
+                setGpsError(null);
+                handleClear(e);
+              }}
               aria-label="Clear location input"
               style={{
                 background: 'transparent',
@@ -465,6 +549,27 @@ export const LocationAutocomplete: React.FC<LocationAutocompleteProps> = ({
               }}
             >
               <X size={14} />
+            </button>
+          )}
+          {allowCurrentLocation && !gpsLoading && !disabled && (
+            <button
+              type="button"
+              onClick={handleUseCurrentLocation}
+              title="Use Current Live Location"
+              aria-label="Use current live location"
+              style={{
+                background: '#eff6ff',
+                border: '1px solid #bfdbfe',
+                borderRadius: '6px',
+                cursor: 'pointer',
+                padding: '4px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#2563eb',
+              }}
+            >
+              <LocateFixed size={14} />
             </button>
           )}
         </div>
@@ -491,6 +596,34 @@ export const LocationAutocomplete: React.FC<LocationAutocompleteProps> = ({
             ...dropdownStyle,
           }}
         >
+          {allowCurrentLocation && !disabled && (
+            <button
+              type="button"
+              onMouseDown={(e) => {
+                e.preventDefault();
+                handleUseCurrentLocation();
+              }}
+              style={{
+                width: '100%',
+                padding: '10px 14px',
+                border: 'none',
+                borderBottom: '1px solid var(--border-light, #e2e8f0)',
+                backgroundColor: '#eff6ff',
+                color: '#1d4ed8',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '10px',
+                fontSize: '0.85rem',
+                fontWeight: 600,
+                cursor: 'pointer',
+                textAlign: 'left',
+              }}
+            >
+              <LocateFixed size={16} style={{ flexShrink: 0 }} />
+              <span>Use Current Live Location (GPS)</span>
+            </button>
+          )}
+
           {loading && suggestions.length === 0 && (
             <div
               style={{
@@ -527,7 +660,7 @@ export const LocationAutocomplete: React.FC<LocationAutocompleteProps> = ({
             </div>
           )}
 
-          {!loading && !error && suggestions.length === 0 && (
+          {!loading && !error && suggestions.length === 0 && inputValue.trim().length >= 2 && (
             <div
               style={{
                 padding: '16px',
@@ -536,7 +669,9 @@ export const LocationAutocomplete: React.FC<LocationAutocompleteProps> = ({
                 color: 'var(--text-muted, #64748b)',
               }}
             >
-              No matching Chennai locations found. You can still use custom text.
+              {requireSelection
+                ? 'No matching Chennai locations found. Please select a listed stop or tap Use Current Location.'
+                : 'No matching Chennai locations found.'}
             </div>
           )}
 
@@ -644,6 +779,23 @@ export const LocationAutocomplete: React.FC<LocationAutocompleteProps> = ({
               </div>
             );
           })}
+        </div>
+      )}
+
+      {(errorMessage || gpsError) && (
+        <div
+          style={{
+            marginTop: '5px',
+            fontSize: '0.78rem',
+            color: '#dc2626',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '5px',
+            fontWeight: 500,
+          }}
+        >
+          <AlertCircle size={13} style={{ flexShrink: 0 }} />
+          <span>{errorMessage || gpsError}</span>
         </div>
       )}
     </div>
