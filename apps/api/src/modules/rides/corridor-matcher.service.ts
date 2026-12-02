@@ -29,20 +29,20 @@ export class CorridorMatcherService {
 
   /**
    * Retrieves the current corridor discovery mode from configuration.
-   * Can be 'ENDPOINT' (default), 'SHADOW', or 'CORRIDOR'.
+   * Defaults to 'CORRIDOR' so along-route matches (e.g. VIT -> Vandalur matching VIT -> Tambaram) are surfaced.
    */
   getSearchMode(): CorridorSearchMode {
     const rawMode = (
       process.env.CORRIDOR_SEARCH_MODE ||
       this.configService.get<string>('CORRIDOR_SEARCH_MODE') ||
-      'ENDPOINT'
+      'CORRIDOR'
     )
       .trim()
       .toUpperCase();
-    if (rawMode === 'CORRIDOR' || rawMode === 'SHADOW') {
+    if (rawMode === 'ENDPOINT' || rawMode === 'SHADOW' || rawMode === 'CORRIDOR') {
       return rawMode as CorridorSearchMode;
     }
-    return 'ENDPOINT';
+    return 'CORRIDOR';
   }
 
   /**

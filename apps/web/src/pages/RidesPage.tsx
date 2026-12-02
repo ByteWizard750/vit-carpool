@@ -117,6 +117,7 @@ export const RidesPage: React.FC = () => {
 
   // API State
   const [rides, setRides] = useState<PublicRideSummaryDto[]>([]);
+  const [nearbyRides, setNearbyRides] = useState<PublicRideSummaryDto[]>([]);
   const [totalCount, setTotalCount] = useState<number>(0);
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [totalPages, setTotalPages] = useState<number>(1);
@@ -300,10 +301,65 @@ export const RidesPage: React.FC = () => {
         }
 
         const data: SearchRidesResponseDto = await res.json();
-        setRides(data.rides || []);
+        const primaryRides = data.rides || [];
+        setRides(primaryRides);
         setTotalCount(data.pagination.total || 0);
         setCurrentPage(data.pagination.page || 1);
         setTotalPages(data.pagination.totalPages || 1);
+
+        // Smart Nearby / Corridor Recommendations when primary search has 0 results
+        if (primaryRides.length === 0 && (curOrigin.trim() || curDest.trim())) {
+          try {
+            const nearbyParams = new URLSearchParams();
+            if (curRideType && curRideType !== 'ALL') nearbyParams.set('rideType', curRideType);
+            if (curDate.trim()) nearbyParams.set('departureDate', curDate.trim());
+            if (curSeats > 1) nearbyParams.set('minSeats', curSeats.toString());
+            nearbyParams.set('limit', '6');
+
+            let fetchedNearby: PublicRideSummaryDto[] = [];
+
+            // Attempt 1: Wider 12 km corridor radius if coordinates exist
+            if (curOriginLoc?.latitude !== undefined && curDestLoc?.latitude !== undefined) {
+              const widerParams = new URLSearchParams(nearbyParams);
+              widerParams.set('originLat', curOriginLoc.latitude.toString());
+              widerParams.set('originLon', curOriginLoc.longitude.toString());
+              widerParams.set('destLat', curDestLoc.latitude.toString());
+              widerParams.set('destLon', curDestLoc.longitude.toString());
+              widerParams.set('radiusKm', '12');
+              const widerRes = await fetch(`/api/rides?${widerParams.toString()}`, {
+                headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
+              });
+              if (widerRes.ok) {
+                const widerData: SearchRidesResponseDto = await widerRes.json();
+                fetchedNearby = widerData.rides || [];
+              }
+            }
+
+            // Attempt 2: Rides departing from the same origin corridor (e.g. VIT Chennai -> Tambaram when searching VIT Chennai -> Vandalur)
+            if (fetchedNearby.length === 0 && curOrigin.trim()) {
+              const originOnlyParams = new URLSearchParams(nearbyParams);
+              originOnlyParams.set('origin', curOrigin.trim());
+              if (curOriginLoc?.latitude !== undefined) {
+                originOnlyParams.set('originLat', curOriginLoc.latitude.toString());
+                originOnlyParams.set('originLon', curOriginLoc.longitude.toString());
+                originOnlyParams.set('radiusKm', '8');
+              }
+              const originRes = await fetch(`/api/rides?${originOnlyParams.toString()}`, {
+                headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
+              });
+              if (originRes.ok) {
+                const originData: SearchRidesResponseDto = await originRes.json();
+                fetchedNearby = originData.rides || [];
+              }
+            }
+
+            setNearbyRides(fetchedNearby);
+          } catch {
+            setNearbyRides([]);
+          }
+        } else {
+          setNearbyRides([]);
+        }
       } catch (err: any) {
         setError(err.message || 'Unable to retrieve live rides. Please check your connection.');
       } finally {
@@ -1089,6 +1145,111 @@ export const RidesPage: React.FC = () => {
                 </div>
               ))}
             </div>
+          ) : rides.length === 0 && nearbyRides.length > 0 ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+              <div
+                style={{
+                  padding: '20px',
+                  backgroundColor: '#fffbeb',
+                  borderRadius: '12px',
+                  border: '1px solid #fde68a',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '8px',
+                }}
+                id="nearby-recommendations-banner"
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 700, color: '#92400e', fontSize: '0.95rem' }}>
+                  <Navigation size={18} />
+                  <span>No exact match — Showing {nearbyRides.length} nearby / corridor ride{nearbyRides.length > 1 ? 's' : ''}</span>
+                </div>
+                <p style={{ margin: 0, fontSize: '0.84rem', color: '#78350f', lineHeight: 1.5 }}>
+                  No direct rides matched your exact stops, but these rides travel along a nearby route or depart from your origin.{' '}
+                  <strong>Please confirm with the driver in chat</strong> that they can pick you up or drop you off at your stop before travelling.
+                </p>
+                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '4px' }}>
+                  <Button variant="outline" size="sm" onClick={handleClearFilters} style={{ backgroundColor: '#ffffff' }}>
+                    Clear Filters
+                  </Button>
+                  <Link to="/ride-alerts">
+                    <Button variant="outline" size="sm" style={{ backgroundColor: '#ffffff' }}>
+                      Create Route Alert
+                    </Button>
+                  </Link>
+                </div>
+              </div>
+
+              <div className="rides-cards-grid">
+                {nearbyRides.map((ride) => (
+                  <div
+                    key={`nearby-${ride.id}`}
+                    onClick={() => setSelectedRide(ride)}
+                    style={{
+                      padding: '18px',
+                      backgroundColor: '#ffffff',
+                      borderRadius: '12px',
+                      border: selectedRide?.id === ride.id ? '2px solid var(--color-brand-600)' : '1px solid #fde68a',
+                      boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      justifyContent: 'space-between',
+                      gap: '12px',
+                    }}
+                    className="ride-result-card"
+                  >
+                    <div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '10px', flexWrap: 'wrap' }}>
+                        <span
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '4px',
+                            fontSize: '0.72rem',
+                            fontWeight: 700,
+                            padding: '2px 8px',
+                            borderRadius: '9999px',
+                            backgroundColor: '#fffbeb',
+                            color: '#b45309',
+                            border: '1px solid #fde68a',
+                          }}
+                        >
+                          <Navigation size={11} /> Nearby Route • Confirm with Driver
+                        </span>
+                      </div>
+
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px' }}>
+                        <div style={{ flex: 1 }}>
+                          <RouteSpine
+                            origin={ride.origin}
+                            destination={ride.destination}
+                            departureTime={formatDeparture(ride.departureTime)}
+                            variant="compact"
+                          />
+                        </div>
+                        <div style={{ textAlign: 'right', flexShrink: 0 }}>
+                          <div style={{ fontSize: '1.15rem', fontWeight: 800, color: '#16a34a' }}>
+                            ₹{ride.costPerSeat}
+                          </div>
+                          <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                            {ride.availableSeats} seat{ride.availableSeats > 1 ? 's' : ''} left
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '10px', borderTop: '1px solid var(--border-light)' }}>
+                      <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-primary)' }}>
+                        {ride.driverName}
+                      </span>
+                      <Button variant="primary" size="sm">
+                        View &amp; Confirm Route
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
           ) : rides.length === 0 ? (
             <div
               style={{
@@ -1587,6 +1748,29 @@ export const RidesPage: React.FC = () => {
                       <li key={idx}>{reason}</li>
                     ))}
                   </ul>
+                </div>
+              )}
+
+              {/* Driver Route Confirmation Notice for Along-Route or Nearby Recommended Rides */}
+              {(selectedRide.match?.matchType === 'ALONG_ROUTE' || nearbyRides.some((r) => r.id === selectedRide.id)) && (
+                <div
+                  style={{
+                    padding: '12px 14px',
+                    backgroundColor: '#fffbeb',
+                    borderRadius: '8px',
+                    border: '1px solid #fde68a',
+                    fontSize: '0.8rem',
+                    color: '#92400e',
+                    lineHeight: 1.45,
+                    display: 'flex',
+                    alignItems: 'flex-start',
+                    gap: '8px',
+                  }}
+                >
+                  <AlertCircle size={16} style={{ flexShrink: 0, marginTop: '2px', color: '#d97706' }} />
+                  <div>
+                    <strong>Confirm Route with Driver:</strong> This ride travels along a nearby corridor ({selectedRide.origin} &rarr; {selectedRide.destination}). After sending your request, please message <strong>{selectedRide.driverName}</strong> in Inbox to confirm your exact pickup/drop-off point.
+                  </div>
                 </div>
               )}
 
