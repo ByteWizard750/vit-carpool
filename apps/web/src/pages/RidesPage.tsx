@@ -630,6 +630,7 @@ export const RidesPage: React.FC = () => {
                 setDestLocation(loc || null);
               }}
               selectedLocation={destLocation}
+              allowCurrentLocation={false}
               placeholder="e.g. VIT Chennai Campus..."
             />
           </div>

@@ -353,3 +353,26 @@ export function searchFallbackLandmarks(query: string, limit = 5): LocationSugge
     category,
   }));
 }
+
+export function findNearestFallbackLandmark(lat: number, lon: number, maxKm = 25): LocationSuggestionDto | null {
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  let best: FallbackLandmark | null = null;
+  let bestKm = Infinity;
+
+  for (const item of CHENNAI_FALLBACK_LANDMARKS) {
+    const dLat = toRad(item.latitude - lat);
+    const dLon = toRad(item.longitude - lon);
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(toRad(lat)) * Math.cos(toRad(item.latitude)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    const km = 6371 * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+    if (km < bestKm) {
+      bestKm = km;
+      best = item;
+    }
+  }
+
+  if (!best || bestKm > maxKm) return null;
+  const { id, name, address, latitude, longitude, category } = best;
+  return { id, name, address, latitude, longitude, category };
+}
