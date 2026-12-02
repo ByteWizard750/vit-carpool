@@ -34,7 +34,9 @@ export const Button: React.FC<ButtonProps> = ({
       ) : (
         leftIcon
       )}
-      <span>{children}</span>
+      <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
+        {children}
+      </span>
       {!isLoading && rightIcon}
     </button>
   );
