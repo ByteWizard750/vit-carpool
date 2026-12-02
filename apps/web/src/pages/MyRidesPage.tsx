@@ -92,7 +92,7 @@ export const MyRidesPage: React.FC = () => {
 
       if (!res.ok) {
         if (res.status === 401) return;
-        throw new Error(`Failed to load driver rides (${res.status})`);
+        throw new Error('Could not load your rides right now. Please try again.');
       }
 
       const data = await res.json();
@@ -129,7 +129,7 @@ export const MyRidesPage: React.FC = () => {
 
       if (!res.ok) {
         if (res.status === 401) return;
-        throw new Error(`Failed to load passenger requests (${res.status})`);
+        throw new Error('Could not load passenger requests right now. Please try again.');
       }
 
       const data = await res.json();
@@ -173,7 +173,7 @@ export const MyRidesPage: React.FC = () => {
 
       const body = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error(body.message || `Approval failed with status ${res.status}`);
+        throw new Error(body.message || 'Unable to approve this booking right now. Please try again.');
       }
 
       setRequestActionMessage({
@@ -224,7 +224,7 @@ export const MyRidesPage: React.FC = () => {
 
       const body = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error(body.message || `Rejection failed with status ${res.status}`);
+        throw new Error(body.message || 'Unable to decline this booking right now. Please try again.');
       }
 
       setRequestActionMessage({
@@ -269,7 +269,7 @@ export const MyRidesPage: React.FC = () => {
 
       const body = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error(body.message || `Failed to cancel ride (${res.status})`);
+        throw new Error(body.message || 'Unable to cancel this ride right now. Please try again.');
       }
 
       setActionSuccess(`Ride from "${rideToCancel.origin}" to "${rideToCancel.destination}" has been cancelled.`);
@@ -303,14 +303,14 @@ export const MyRidesPage: React.FC = () => {
 
       const body = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error(body.message || `Failed to complete ride (${res.status})`);
+        throw new Error(body.message || 'Unable to complete ride right now. Please try again.');
       }
 
       setActionSuccess('Ride successfully marked as completed!');
       await fetchMyRides();
       setActiveTab('COMPLETED');
     } catch (err: any) {
-      alert(err.message || 'Error occurred while completing ride.');
+      setError(err.message || 'Error occurred while completing ride.');
     } finally {
       setCompletingId(null);
     }
@@ -325,10 +325,10 @@ export const MyRidesPage: React.FC = () => {
 
   const handleUpdateCabFare = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!fareModalRide || !token) return;
+    if (!fareModalRide || !token || updatingFare) return;
     const fareNum = Number(newFinalFare);
-    if (isNaN(fareNum) || fareNum < 50 || fareNum > 20000) {
-      setFareModalError('Please enter a valid total fare between ₹50 and ₹20,000.');
+    if (!Number.isInteger(fareNum) || fareNum < 50 || fareNum > 30000) {
+      setFareModalError('Please enter a whole-rupee total fare between ₹50 and ₹30,000.');
       return;
     }
     if (!fareRevisionReason || fareRevisionReason.trim().length < 3) {
@@ -355,7 +355,7 @@ export const MyRidesPage: React.FC = () => {
 
       const body = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error(body.message || `Failed to update cab fare (${res.status})`);
+        throw new Error(body.message || 'Unable to update cab fare right now. Please try again.');
       }
 
       setActionSuccess(`Final cab fare updated to ₹${fareNum}. Affected confirmed passengers have been notified.`);

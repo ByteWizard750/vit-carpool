@@ -23,6 +23,7 @@ import { PageHeader } from '../components/common/PageHeader';
 import { StatusBadge } from '../components/common/StatusBadge';
 import { MyTripsTabs } from '../components/navigation/MyTripsTabs';
 import { LocationAutocomplete } from '../components/common/LocationAutocomplete';
+import { areLocationsSame, searchFallbackLandmarks } from '../components/common/chennai-landmarks.data';
 import { useAuth } from '../features/auth/AuthContext';
 import {
   RecurringCommuteResponseDto,
@@ -193,12 +194,16 @@ export const RecurringCommutesPage: React.FC = () => {
     e.preventDefault();
     if (!token) return;
 
-    if (!origin.trim() || !destination.trim()) {
-      setError('Please provide both origin and destination.');
+    if (!origin.trim() || !originLocation) {
+      setError('Please select a pickup origin from the dropdown suggestions or GPS.');
       return;
     }
-    if (origin.trim().toLowerCase() === destination.trim().toLowerCase()) {
-      setError('Origin and destination cannot be identical.');
+    if (!destination.trim() || !destinationLocation) {
+      setError('Please select a destination from the dropdown suggestions.');
+      return;
+    }
+    if (areLocationsSame(origin, originLocation, destination, destinationLocation)) {
+      setError('Origin and destination cannot be the same location.');
       return;
     }
     if (selectedWeekdays.length === 0) {
@@ -703,6 +708,8 @@ export const RecurringCommutesPage: React.FC = () => {
                       setOrigin(val);
                       setOriginLocation(loc || null);
                     }}
+                    selectedLocation={originLocation}
+                    requireSelection
                     placeholder="Search pickup hub (e.g. Tambaram, Chromepet, Guindy...)"
                     required
                   />
@@ -712,7 +719,11 @@ export const RecurringCommutesPage: React.FC = () => {
                       <button
                         key={stop}
                         type="button"
-                        onClick={() => setOrigin(stop)}
+                        onClick={() => {
+                          setOrigin(stop);
+                          const matched = searchFallbackLandmarks(stop, 1)[0] || null;
+                          setOriginLocation(matched);
+                        }}
                         style={{
                           fontSize: 'var(--text-xs)',
                           padding: '2px 8px',
@@ -738,15 +749,22 @@ export const RecurringCommutesPage: React.FC = () => {
                       setDestination(val);
                       setDestinationLocation(loc || null);
                     }}
+                    selectedLocation={destinationLocation}
+                    allowCurrentLocation={false}
+                    requireSelection
                     placeholder="Search dropoff location (e.g. VIT Chennai Campus...)"
                     required
                   />
                   <div style={{ display: 'flex', gap: 'var(--space-2)', marginTop: 'var(--space-2)' }}>
-                    {['VIT Chennai Main Gate', 'VIT Chennai Academic Block 1'].map((stop) => (
+                    {['VIT Chennai Campus', 'Tambaram Railway Station'].map((stop) => (
                       <button
                         key={stop}
                         type="button"
-                        onClick={() => setDestination(stop)}
+                        onClick={() => {
+                          setDestination(stop);
+                          const matched = searchFallbackLandmarks(stop, 1)[0] || null;
+                          setDestinationLocation(matched);
+                        }}
                         style={{
                           fontSize: 'var(--text-xs)',
                           padding: '2px 8px',

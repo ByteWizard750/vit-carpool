@@ -127,6 +127,7 @@ export {
   type LocationAutocompleteQueryDto,
   LocationAutocompleteResponseSchema,
   type LocationAutocompleteResponseDto,
+  areOriginAndDestinationDistinct,
 } from './location.contract';
 
 export {

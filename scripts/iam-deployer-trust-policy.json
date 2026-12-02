@@ -1,0 +1,21 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "AllowAccountFullAccessRoleInSydneyRegionalSTS",
+      "Effect": "Allow",
+      "Principal": {
+        "AWS": "arn:aws:iam::575936991768:role/managed/AccountFullAccessRole"
+      },
+      "Action": "sts:AssumeRole",
+      "Condition": {
+        "StringEquals": {
+          "aws:PrincipalArn": "arn:aws:iam::575936991768:role/managed/AccountFullAccessRole",
+          "aws:RequestedRegion": "ap-southeast-2"
+        }
+      }
+    }
+  ]
+}
+
+

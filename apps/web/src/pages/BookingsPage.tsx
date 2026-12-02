@@ -91,7 +91,7 @@ export const BookingsPage: React.FC = () => {
 
       if (!res.ok) {
         if (res.status === 401) return;
-        throw new Error(`Failed to fetch passenger bookings (${res.status})`);
+        throw new Error('Could not load your bookings right now. Please try again.');
       }
 
       const data = await res.json();
@@ -119,7 +119,7 @@ export const BookingsPage: React.FC = () => {
 
       if (!res.ok) {
         if (res.status === 401) return;
-        throw new Error(`Failed to fetch driver requests (${res.status})`);
+        throw new Error('Could not load driver requests right now. Please try again.');
       }
 
       const data = await res.json();
@@ -206,7 +206,7 @@ export const BookingsPage: React.FC = () => {
 
       const body = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error(body.message || `Failed to cancel booking (${res.status})`);
+        throw new Error(body.message || 'Unable to cancel booking right now. Please try again.');
       }
 
       setActionMessage({
@@ -250,7 +250,7 @@ export const BookingsPage: React.FC = () => {
 
       const body = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error(body.message || `Fare acknowledgement failed (${res.status})`);
+        throw new Error(body.message || 'Unable to acknowledge fare right now. Please try again.');
       }
 
       setActionMessage({
@@ -300,7 +300,7 @@ export const BookingsPage: React.FC = () => {
       if (!res.ok) {
         // Rollback optimistic update on server error
         setDriverBookings(previousBookings);
-        throw new Error(body.message || `Action failed with status ${res.status}`);
+        throw new Error(body.message || 'Unable to complete this action right now. Please try again.');
       }
 
       setActionMessage({

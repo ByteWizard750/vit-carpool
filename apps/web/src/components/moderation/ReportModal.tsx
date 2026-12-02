@@ -106,7 +106,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({
         }),
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         throw new Error(data?.message || 'Failed to submit report. Please try again.');
       }
@@ -167,7 +167,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({
           </p>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+        <form onSubmit={handleSubmit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
           {/* Information Notice */}
           <div
             style={{

@@ -1,0 +1,90 @@
+{
+  "execution_id": "phase3-20261110165331-1164",
+  "stage": "3B_PROVISIONED_SUCCESS",
+  "status": "PROVISIONED_SUCCESS",
+  "completed_at": "2026-11-10T17:58:00Z",
+  "region": "ap-southeast-2",
+  "account": "575936991768",
+  "db_instance": {
+    "identifier": "vit-carpool-prod-db",
+    "engine": "postgres",
+    "engine_version": "16.15",
+    "instance_class": "db.t4g.micro",
+    "allocated_storage_gb": 30,
+    "max_allocated_storage_gb": 100,
+    "storage_type": "gp3",
+    "storage_encrypted": true,
+    "kms_key_id": "alias/aws/rds",
+    "endpoint": "vit-carpool-prod-db.cts2wscikbyu.ap-southeast-2.rds.amazonaws.com",
+    "port": 5432,
+    "availability_zone": "ap-southeast-2a",
+    "db_subnet_group": "vit-carpool-db-subnet-group",
+    "security_group_id": "sg-090d2699bc8092a8d",
+    "publicly_accessible": false,
+    "deletion_protection": true,
+    "backup_retention_days": 1
+  },
+  "ec2_instance": {
+    "instance_id": "i-05f093ca0e4468d34",
+    "instance_type": "t4g.small",
+    "state": "running",
+    "public_ip": "3.25.245.55",
+    "private_ip": "10.0.1.249",
+    "subnet_id": "subnet-08a7e60d40dd0764a",
+    "security_group_id": "sg-0fbc32efb35b4b5ba",
+    "iam_instance_profile": "VITCarpoolEC2InstanceProfile",
+    "imdsv2": "required",
+    "ssh_port_22": "closed",
+    "management": "ssm_session_manager"
+  },
+  "database_roles": {
+    "carpool_admin": "configured",
+    "carpool_migrator": "configured_and_tested",
+    "carpool_app": "configured_and_tested",
+    "app_user_alias": "granted_to_carpool_app",
+    "extensions": [
+      "postgis",
+      "uuid-ossp",
+      "sslinfo"
+    ],
+    "tls": {
+      "active": true,
+      "protocol": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384",
+      "mode": "verify-full"
+    }
+  },
+  "bootstrap_handoff": {
+    "parameter_name": "/vit-carpool/bootstrap/RDS_BOOTSTRAP_MASTER_PASSWORD",
+    "status": "BOOTSTRAPPED_AND_DELETED",
+    "deleted": true
+  },
+  "pre_migration_snapshot": {
+    "identifier": "vit-carpool-pre-prisma-migrations-20261111",
+    "arn": "arn:aws:rds:ap-southeast-2:575936991768:snapshot:vit-carpool-pre-prisma-migrations-20261111",
+    "status": "available",
+    "percent_progress": 100
+  },
+  "prisma_migrations": {
+    "status": "APPLIED_SUCCESS",
+    "total_migrations": 22,
+    "active_migrations": 22,
+    "rolled_back": 0,
+    "total_public_tables": 28,
+    "completed_at": "2026-11-10T19:00:00Z",
+    "migrator_role": "carpool_migrator",
+    "tls_mode": "verify-full",
+    "runtime_role_isolation_verified": true
+  },
+  "production_ssm_parameters": [
+    "/vit-carpool/production/DB_MASTER_USER",
+    "/vit-carpool/production/DB_MASTER_PASSWORD",
+    "/vit-carpool/production/DB_MIGRATOR_USER",
+    "/vit-carpool/production/DB_MIGRATOR_PASSWORD",
+    "/vit-carpool/production/MIGRATION_DATABASE_URL",
+    "/vit-carpool/production/DB_APP_USER",
+    "/vit-carpool/production/DB_APP_PASSWORD",
+    "/vit-carpool/production/DATABASE_URL",
+    "/vit-carpool/production/DB_NAME"
+  ]
+}

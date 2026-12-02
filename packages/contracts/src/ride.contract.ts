@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { areOriginAndDestinationDistinct } from './location.contract';
 import { AudienceTypeSchema } from './audience.contract';
 import { VehicleResponseSchema, PublicVehicleSummarySchema } from './vehicle.contract';
 import {
@@ -112,6 +113,21 @@ export const CreateRideSchema = z
     },
     {
       message: 'Both latitude and longitude must be provided together for coordinates.',
+    },
+  )
+  .refine(
+    (data) =>
+      areOriginAndDestinationDistinct(
+        data.origin,
+        data.originLatitude,
+        data.originLongitude,
+        data.destination,
+        data.destinationLatitude,
+        data.destinationLongitude,
+      ),
+    {
+      message: 'Origin and destination cannot be the same location.',
+      path: ['destination'],
     },
   );
 

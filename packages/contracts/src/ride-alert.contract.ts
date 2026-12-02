@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { areOriginAndDestinationDistinct } from './location.contract';
 import { AudienceTypeSchema } from './audience.contract';
 
 export const RideAlertStatusSchema = z.enum(['ACTIVE', 'PAUSED']);
@@ -41,6 +42,21 @@ export const CreateRideAlertSchema = z
     {
       message: 'Latest departure time cannot be earlier than earliest departure time',
       path: ['latestDepartureTime'],
+    },
+  )
+  .refine(
+    (data) =>
+      areOriginAndDestinationDistinct(
+        data.origin,
+        data.originLatitude,
+        data.originLongitude,
+        data.destination,
+        data.destinationLatitude,
+        data.destinationLongitude,
+      ),
+    {
+      message: 'Origin and destination cannot be the same location.',
+      path: ['destination'],
     },
   );
 

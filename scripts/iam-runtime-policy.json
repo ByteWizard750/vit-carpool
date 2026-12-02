@@ -1,0 +1,79 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "RestrictedS3AvatarsAndVehiclesListingOnly",
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:::vit-carpool-prod-uploads-575936991768",
+      "Condition": {
+        "StringLike": {
+          "s3:prefix": [
+            "avatars/*",
+            "avatars",
+            "vehicles/*",
+            "vehicles"
+          ]
+        }
+      }
+    },
+    {
+      "Sid": "RestrictedS3AvatarsAndVehiclesObjectAccessOnly",
+      "Effect": "Allow",
+      "Action": [
+        "s3:PutObject",
+        "s3:GetObject",
+        "s3:DeleteObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::vit-carpool-prod-uploads-575936991768/avatars/*",
+        "arn:aws:s3:::vit-carpool-prod-uploads-575936991768/vehicles/*"
+      ]
+    },
+    {
+      "Sid": "SSMApplicationParametersRead",
+      "Effect": "Allow",
+      "Action": [
+        "ssm:GetParameter",
+        "ssm:GetParameters"
+      ],
+      "Resource": [
+        "arn:aws:ssm:ap-southeast-2:575936991768:parameter/vit-carpool/production/DATABASE_URL",
+        "arn:aws:ssm:ap-southeast-2:575936991768:parameter/vit-carpool/production/DB_NAME",
+        "arn:aws:ssm:ap-southeast-2:575936991768:parameter/vit-carpool/production/DB_APP_USER",
+        "arn:aws:ssm:ap-southeast-2:575936991768:parameter/vit-carpool/production/DB_APP_PASSWORD"
+      ]
+    },
+    {
+      "Sid": "ExplicitDenyDBAAndMigrationParameters",
+      "Effect": "Deny",
+      "Action": [
+        "ssm:GetParameter",
+        "ssm:GetParameters",
+        "ssm:GetParametersByPath"
+      ],
+      "Resource": [
+        "arn:aws:ssm:ap-southeast-2:575936991768:parameter/vit-carpool/production/DB_MASTER_*",
+        "arn:aws:ssm:ap-southeast-2:575936991768:parameter/vit-carpool/production/DB_MIGRATOR_*",
+        "arn:aws:ssm:ap-southeast-2:575936991768:parameter/vit-carpool/production/MIGRATION_DATABASE_URL",
+        "arn:aws:ssm:ap-southeast-2:575936991768:parameter/vit-carpool/bootstrap/*"
+      ]
+    },
+    {
+      "Sid": "KmsDecryptAndEncryptViaSsmSydneyOnly",
+      "Effect": "Allow",
+      "Action": [
+        "kms:Decrypt",
+        "kms:Encrypt",
+        "kms:GenerateDataKey"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "kms:CallerAccount": "575936991768",
+          "kms:ViaService": "ssm.ap-southeast-2.amazonaws.com"
+        }
+      }
+    }
+  ]
+}
