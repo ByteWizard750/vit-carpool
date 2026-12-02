@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useSearchParams, Link } from 'react-router-dom';
 import {
   Car,
   Plus,
@@ -9,6 +10,7 @@ import {
   Loader2,
   ShieldCheck,
   Camera,
+  ArrowRight,
 } from 'lucide-react';
 import { Button } from '../components/common/Button';
 import { Modal } from '../components/common/Modal';
@@ -20,6 +22,8 @@ import { VehicleResponseDto } from '@vit-carpool/contracts';
 
 export const VehiclesPage: React.FC = () => {
   const { user, token } = useAuth();
+  const [searchParams] = useSearchParams();
+  const returnTo = searchParams.get('returnTo');
 
   const [vehicles, setVehicles] = useState<VehicleResponseDto[]>([]);
   const [loading, setLoading] = useState(false);
@@ -303,7 +307,14 @@ export const VehiclesPage: React.FC = () => {
           }}
         >
           <CheckCircle2 size={16} />
-          <span>{successMsg}</span>
+          <span style={{ flex: 1 }}>{successMsg}</span>
+          {returnTo && returnTo.startsWith('/') && (
+            <Link to={returnTo} style={{ textDecoration: 'none' }}>
+              <Button variant="primary" size="sm" rightIcon={<ArrowRight size={14} />}>
+                Continue to Offer a Ride
+              </Button>
+            </Link>
+          )}
         </div>
       )}
 

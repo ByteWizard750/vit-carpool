@@ -15,8 +15,10 @@ import {
   Camera,
   Upload,
   Trash2,
+  Eye,
 } from 'lucide-react';
 import { Button } from '../components/common/Button';
+import { Modal } from '../components/common/Modal';
 import { PageShell } from '../components/layout/PageShell';
 import { PageHeader } from '../components/common/PageHeader';
 import { VerificationRequestModal } from '../features/modals/VerificationRequestModal';
@@ -36,6 +38,7 @@ export const ProfilePage: React.FC = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [avatarUploading, setAvatarUploading] = useState(false);
   const [avatarPickerOpen, setAvatarPickerOpen] = useState(false);
+  const [avatarPreviewOpen, setAvatarPreviewOpen] = useState(false);
   const [avatarError, setAvatarError] = useState<string | null>(null);
   const [avatarSuccess, setAvatarSuccess] = useState<string | null>(null);
 
@@ -216,6 +219,8 @@ export const ProfilePage: React.FC = () => {
             <div style={{ position: 'relative' }}>
               <div
                 id="profile-avatar-display"
+                onClick={() => user?.avatarUrl && setAvatarPreviewOpen(true)}
+                title={user?.avatarUrl ? 'View Profile Photo' : undefined}
                 style={{
                   width: '64px',
                   height: '64px',
@@ -230,6 +235,7 @@ export const ProfilePage: React.FC = () => {
                   overflow: 'hidden',
                   border: '3px solid #ffffff',
                   boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
+                  cursor: user?.avatarUrl ? 'pointer' : 'default',
                 }}
               >
                 {user?.avatarUrl ? (
@@ -306,13 +312,25 @@ export const ProfilePage: React.FC = () => {
           </div>
 
           {/* Avatar Action Buttons */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+            {user?.avatarUrl && (
+              <Button
+                variant="outline"
+                size="sm"
+                id="btn-view-avatar"
+                leftIcon={<Eye size={14} />}
+                onClick={() => setAvatarPreviewOpen(true)}
+                disabled={avatarUploading}
+              >
+                View Photo
+              </Button>
+            )}
             <Button
               variant="outline"
               size="sm"
               id="btn-change-avatar"
               leftIcon={<Upload size={14} />}
-              onClick={() => fileInputRef.current?.click()}
+              onClick={() => setAvatarPickerOpen(true)}
               disabled={avatarUploading}
             >
               {user?.avatarUrl ? 'Change Photo' : 'Upload Photo'}
@@ -680,7 +698,7 @@ export const ProfilePage: React.FC = () => {
             ⚖️ Terms of Use
           </Link>
           <a
-            href="mailto:support@vitcarpool.app"
+            href="mailto:vitcarpool.app@gmail.com"
             style={{
               padding: '12px 14px',
               backgroundColor: '#f8fafc',
@@ -758,6 +776,54 @@ export const ProfilePage: React.FC = () => {
           setTimeout(() => setAvatarSuccess(null), 3000);
         }}
       />
+
+      {/* Full-size View Profile Photo Modal */}
+      <Modal
+        isOpen={avatarPreviewOpen && Boolean(user?.avatarUrl)}
+        onClose={() => setAvatarPreviewOpen(false)}
+        title="Profile Photo"
+        maxWidth="440px"
+        footer={
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', gap: '10px' }}>
+            <Button
+              variant="outline"
+              size="sm"
+              leftIcon={<Camera size={14} />}
+              onClick={() => {
+                setAvatarPreviewOpen(false);
+                setAvatarPickerOpen(true);
+              }}
+            >
+              Change Photo
+            </Button>
+            <Button variant="primary" size="sm" onClick={() => setAvatarPreviewOpen(false)}>
+              Close
+            </Button>
+          </div>
+        }
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px', padding: '8px 0' }}>
+          {user?.avatarUrl && (
+            <img
+              src={user.avatarUrl}
+              alt={user.fullName || 'Profile Photo'}
+              id="img-avatar-full-preview"
+              style={{
+                width: '100%',
+                maxWidth: '320px',
+                aspectRatio: '1 / 1',
+                objectFit: 'cover',
+                borderRadius: '16px',
+                border: '1px solid var(--border-light)',
+                boxShadow: '0 10px 25px rgba(15, 23, 42, 0.12)',
+              }}
+            />
+          )}
+          <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)', textAlign: 'center' }}>
+            {user?.fullName} &bull; {isFaculty ? 'Faculty Member' : 'Student Member'}
+          </div>
+        </div>
+      </Modal>
     </PageShell>
   );
 };

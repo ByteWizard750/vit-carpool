@@ -163,13 +163,13 @@ export const AuthPage: React.FC = () => {
       setStep('otp');
       setCooldown(data.cooldownSeconds || 30);
       setSuccessMsg(data.message || 'Verification code sent to your email.');
-      if (data.devOtp) {
+      if (import.meta.env.DEV && data.devOtp) {
         setOtp(data.devOtp);
       }
     } catch (err: any) {
       clearTimeout(timeoutId);
       if (err.name === 'AbortError') {
-        setError('Server request timed out. Please check that the local API server is responding.');
+        setError('Server request timed out. Please check your connection and try again.');
       } else {
         setError('Network communication failed. Please check your connection and try again.');
       }
@@ -247,7 +247,7 @@ export const AuthPage: React.FC = () => {
 
       setCooldown(data.cooldownSeconds || 30);
       setSuccessMsg(data.message || 'New verification code sent to your email address.');
-      if (data.devOtp) {
+      if (import.meta.env.DEV && data.devOtp) {
         setOtp(data.devOtp);
       }
     } catch (err: any) {

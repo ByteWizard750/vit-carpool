@@ -263,7 +263,7 @@ export const TermsPage: React.FC = () => {
       </div>
 
       <div style={{ marginTop: '24px', textAlign: 'center', fontSize: '0.825rem', color: '#64748b' }}>
-        Questions regarding these terms? Contact <a href="mailto:support@vitcarpool.app" style={{ color: '#2563eb' }}>support@vitcarpool.app</a>
+        Questions regarding these terms? Contact <a href="mailto:vitcarpool.app@gmail.com" style={{ color: '#2563eb' }}>vitcarpool.app@gmail.com</a>
       </div>
     </PageShell>
   );

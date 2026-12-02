@@ -27,10 +27,11 @@ export const AppLayout: React.FC = () => {
     queryFn: fetchHealthStatus,
     refetchInterval: 15000,
     retry: 2,
+    enabled: import.meta.env.DEV,
   });
 
   useEffect(() => {
-    if (window.location.hash === '#diagnostics') {
+    if (import.meta.env.DEV && window.location.hash === '#diagnostics') {
       setDevDrawerOpen(true);
     }
   }, []);
@@ -107,17 +108,19 @@ export const AppLayout: React.FC = () => {
       </main>
 
       {/* Modern footer rendered on Home (/) and Dashboard (/dashboard) */}
-      {isHomeOrDashboard && <Footer onOpenDevStatus={() => setDevDrawerOpen(true)} />}
+      {isHomeOrDashboard && <Footer />}
 
-      <DevDiagnosticsDrawer
-        isOpen={devDrawerOpen}
-        onClose={() => setDevDrawerOpen(false)}
-        data={data}
-        isLoading={isLoading}
-        isError={isError}
-        error={error}
-        onRefresh={() => refetch()}
-      />
+      {import.meta.env.DEV && (
+        <DevDiagnosticsDrawer
+          isOpen={devDrawerOpen}
+          onClose={() => setDevDrawerOpen(false)}
+          data={data}
+          isLoading={isLoading}
+          isError={isError}
+          error={error}
+          onRefresh={() => refetch()}
+        />
+      )}
 
       <VerificationRequestModal
         isOpen={verificationModalOpen}
