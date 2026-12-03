@@ -98,11 +98,16 @@ export const MyRidesPage: React.FC = () => {
       }
 
       const data = await res.json();
-      setRides(Array.isArray(data) ? data : []);
+      const next = Array.isArray(data) ? data : [];
+      setRides((prev) =>
+        silent && JSON.stringify(prev) === JSON.stringify(next) ? prev : next,
+      );
     } catch (err: any) {
-      setError(err.message || 'Unable to retrieve your published rides.');
+      if (!silent) {
+        setError(err.message || 'Unable to retrieve your published rides.');
+      }
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [token]);
 

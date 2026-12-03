@@ -305,7 +305,10 @@ export const RidesPage: React.FC = () => {
 
         const data: SearchRidesResponseDto = await res.json();
         const primaryRides = data.rides || [];
-        setRides(primaryRides);
+        const isSilent = Boolean(overrides?.silent);
+        setRides((prev) =>
+          isSilent && JSON.stringify(prev) === JSON.stringify(primaryRides) ? prev : primaryRides,
+        );
         setTotalCount(data.pagination.total || 0);
         setCurrentPage(data.pagination.page || 1);
         setTotalPages(data.pagination.totalPages || 1);
@@ -356,17 +359,23 @@ export const RidesPage: React.FC = () => {
               }
             }
 
-            setNearbyRides(fetchedNearby);
+            setNearbyRides((prev) =>
+              isSilent && JSON.stringify(prev) === JSON.stringify(fetchedNearby)
+                ? prev
+                : fetchedNearby,
+            );
           } catch {
-            setNearbyRides([]);
+            if (!isSilent) setNearbyRides([]);
           }
         } else {
-          setNearbyRides([]);
+          setNearbyRides((prev) => (prev.length === 0 ? prev : []));
         }
       } catch (err: any) {
-        setError(err.message || 'Unable to retrieve live rides. Please check your connection.');
+        if (!overrides?.silent) {
+          setError(err.message || 'Unable to retrieve live rides. Please check your connection.');
+        }
       } finally {
-        setLoading(false);
+        if (!overrides?.silent) setLoading(false);
       }
     },
     [token, origin, destination, originLocation, destLocation, date, seats, maxCost, radiusKm, sortBy, sortOrder, rideTypeFilter],
@@ -452,7 +461,7 @@ export const RidesPage: React.FC = () => {
   useEffect(() => {
     const handleRideEvent = () => {
       if (token && user?.verificationStatus === 'VERIFIED' && !selectedRide) {
-        executeSearch(1);
+        executeSearch(1, { silent: true });
       }
     };
     window.addEventListener('app:ride_event', handleRideEvent);

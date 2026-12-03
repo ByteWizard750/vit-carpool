@@ -97,11 +97,16 @@ export const BookingsPage: React.FC = () => {
       }
 
       const data = await res.json();
-      setPassengerBookings(Array.isArray(data) ? data : data.bookings || []);
+      const next = Array.isArray(data) ? data : data.bookings || [];
+      setPassengerBookings((prev) =>
+        silent && JSON.stringify(prev) === JSON.stringify(next) ? prev : next,
+      );
     } catch (err: any) {
-      setPassengerError(err.message || 'Unable to retrieve your bookings.');
+      if (!silent) {
+        setPassengerError(err.message || 'Unable to retrieve your bookings.');
+      }
     } finally {
-      setLoadingPassenger(false);
+      if (!silent) setLoadingPassenger(false);
     }
   }, [token, user]);
 
@@ -127,11 +132,16 @@ export const BookingsPage: React.FC = () => {
       }
 
       const data = await res.json();
-      setDriverBookings(Array.isArray(data) ? data : data.bookings || []);
+      const next = Array.isArray(data) ? data : data.bookings || [];
+      setDriverBookings((prev) =>
+        silent && JSON.stringify(prev) === JSON.stringify(next) ? prev : next,
+      );
     } catch (err: any) {
-      setDriverError(err.message || 'Unable to retrieve booking requests.');
+      if (!silent) {
+        setDriverError(err.message || 'Unable to retrieve booking requests.');
+      }
     } finally {
-      setLoadingDriver(false);
+      if (!silent) setLoadingDriver(false);
     }
   }, [token, user]);
 
