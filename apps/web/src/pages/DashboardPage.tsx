@@ -94,7 +94,7 @@ export const DashboardPage: React.FC = () => {
     if (!token) return;
     if (!hasLoadedRef.current && !isSilent) {
       setInitialLoading(true);
-    } else {
+    } else if (!isSilent) {
       setIsRefreshing(true);
     }
     try {

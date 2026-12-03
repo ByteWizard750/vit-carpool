@@ -76,10 +76,12 @@ export const BookingsPage: React.FC = () => {
   const [viewProfileUserId, setViewProfileUserId] = useState<string | null>(null);
 
   // Fetch passenger bookings
-  const fetchPassengerBookings = useCallback(async () => {
+  const fetchPassengerBookings = useCallback(async (silent = false) => {
     if (!token || user?.verificationStatus !== 'VERIFIED') return;
-    setLoadingPassenger(true);
-    setPassengerError(null);
+    if (!silent) {
+      setLoadingPassenger(true);
+      setPassengerError(null);
+    }
 
     try {
       const res = await fetch('/api/bookings/mine', {
@@ -104,10 +106,12 @@ export const BookingsPage: React.FC = () => {
   }, [token, user]);
 
   // Fetch driver bookings
-  const fetchDriverBookings = useCallback(async () => {
+  const fetchDriverBookings = useCallback(async (silent = false) => {
     if (!token || user?.verificationStatus !== 'VERIFIED') return;
-    setLoadingDriver(true);
-    setDriverError(null);
+    if (!silent) {
+      setLoadingDriver(true);
+      setDriverError(null);
+    }
 
     try {
       const res = await fetch('/api/bookings/driver', {
@@ -152,8 +156,8 @@ export const BookingsPage: React.FC = () => {
   // Real-time synchronization: re-sync quietly on visibility change, focus, and every 6 seconds
   useDataSync(() => {
     if (token) {
-      fetchPassengerBookings();
-      fetchDriverBookings();
+      fetchPassengerBookings(true);
+      fetchDriverBookings(true);
     }
   }, 6000);
 
