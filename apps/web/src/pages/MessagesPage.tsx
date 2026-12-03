@@ -147,6 +147,7 @@ export const MessagesPage: React.FC = () => {
         setConversations((prev) =>
           prev.map((c) => (c.id === id ? { ...c, unreadCount: 0 } : c)),
         );
+        window.dispatchEvent(new CustomEvent('app:chat_unread'));
       } catch (err: any) {
         if (!silent) setDetailError(err.message || 'Unable to load conversation details.');
       } finally {
@@ -181,6 +182,7 @@ export const MessagesPage: React.FC = () => {
           setSelectedConvId(data.id);
           setActiveConv(data);
           fetchConversations(true);
+          window.dispatchEvent(new CustomEvent('app:chat_unread'));
         }
       } catch (err: any) {
         if (isMounted) setDetailError(err.message || 'Unable to start chat for this booking.');

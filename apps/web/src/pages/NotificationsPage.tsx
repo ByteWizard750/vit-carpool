@@ -159,6 +159,8 @@ export const NotificationsPage: React.FC = () => {
         if (!res.ok) {
           pendingReadsRef.current.delete(id);
           fetchNotifications(true);
+        } else {
+          window.dispatchEvent(new CustomEvent('app:notification_new'));
         }
       } catch (err) {
         console.error('Failed to mark notification as read:', err);
@@ -200,6 +202,8 @@ export const NotificationsPage: React.FC = () => {
 
       if (!res.ok) {
         fetchNotifications(true);
+      } else {
+        window.dispatchEvent(new CustomEvent('app:notification_new'));
       }
     } catch (err) {
       console.error('Failed to mark all notifications as read:', err);
@@ -231,6 +235,8 @@ export const NotificationsPage: React.FC = () => {
 
       if (!res.ok) {
         fetchNotifications(true);
+      } else {
+        window.dispatchEvent(new CustomEvent('app:notification_new'));
       }
     } catch (err) {
       console.error('Failed to delete notification:', err);

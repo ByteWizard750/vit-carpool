@@ -231,6 +231,7 @@ export const RidesPage: React.FC = () => {
         sortBy?: 'departureTime' | 'cost' | 'seats';
         sortOrder?: 'asc' | 'desc';
         rideType?: 'ALL' | 'VEHICLE_RIDE' | 'CAB_SHARE';
+        silent?: boolean;
       },
     ) => {
       if (!token) return;
@@ -257,8 +258,10 @@ export const RidesPage: React.FC = () => {
       const curSortOrder = overrides?.sortOrder !== undefined ? overrides.sortOrder : sortOrder;
       const curRideType = overrides?.rideType !== undefined ? overrides.rideType : rideTypeFilter;
 
-      setLoading(true);
-      setError(null);
+      if (!overrides?.silent) {
+        setLoading(true);
+        setError(null);
+      }
 
       try {
         const queryParams = new URLSearchParams();
@@ -461,7 +464,7 @@ export const RidesPage: React.FC = () => {
   // Periodic quiet search refresh when tab is active
   useDataSync(() => {
     if (token && user?.verificationStatus === 'VERIFIED' && !selectedRide) {
-      executeSearch(currentPage);
+      executeSearch(currentPage, { silent: true });
     }
   }, 9000);
 

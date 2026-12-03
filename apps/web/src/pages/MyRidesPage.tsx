@@ -77,10 +77,12 @@ export const MyRidesPage: React.FC = () => {
   const [updatingFare, setUpdatingFare] = useState(false);
   const [fareModalError, setFareModalError] = useState<string | null>(null);
 
-  const fetchMyRides = useCallback(async () => {
+  const fetchMyRides = useCallback(async (silent = false) => {
     if (!token) return;
-    setLoading(true);
-    setError(null);
+    if (!silent) {
+      setLoading(true);
+      setError(null);
+    }
 
     try {
       const res = await fetch('/api/rides/mine', {
@@ -110,7 +112,7 @@ export const MyRidesPage: React.FC = () => {
 
   // Real-time synchronization
   useDataSync(() => {
-    fetchMyRides();
+    fetchMyRides(true);
   }, 7000);
 
   // Fetch booking requests for selected ride
@@ -429,7 +431,7 @@ export const MyRidesPage: React.FC = () => {
           <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
             <button
               type="button"
-              onClick={fetchMyRides}
+              onClick={() => fetchMyRides(false)}
               disabled={loading}
               style={{
                 padding: '8px 12px',
