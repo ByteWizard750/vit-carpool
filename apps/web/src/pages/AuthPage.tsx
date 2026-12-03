@@ -136,7 +136,7 @@ export const AuthPage: React.FC = () => {
 
     setIsLoading(true);
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 8000);
+    const timeoutId = setTimeout(() => controller.abort(), 25000);
 
     try {
       const res = await fetch('/api/auth/request-otp', {
@@ -156,7 +156,11 @@ export const AuthPage: React.FC = () => {
       const data = await res.json().catch(() => ({}));
 
       if (!res.ok) {
-        setError(data.message || 'Failed to dispatch verification code. Please try again.');
+        const fallback =
+          res.status >= 502 && res.status <= 504
+            ? 'The server is temporarily unreachable. Please try again in a moment.'
+            : 'Failed to dispatch verification code. Please try again.';
+        setError(data.message || fallback);
         return;
       }
 
