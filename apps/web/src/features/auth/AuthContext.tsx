@@ -22,7 +22,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [token, setToken] = useState<string | null>(() => localStorage.getItem('vit_auth_token'));
   const [user, setUser] = useState<UserProfileResponseDto | null>(() => {
     const cached = localStorage.getItem('vit_auth_user');
-    return cached ? JSON.parse(cached) : null;
+    if (!cached) return null;
+    try {
+      return JSON.parse(cached);
+    } catch {
+      localStorage.removeItem('vit_auth_user');
+      return null;
+    }
   });
   const [isLoading, setIsLoading] = useState<boolean>(() => {
     // If a token exists in storage, start in loading state to validate with server
@@ -30,6 +36,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   });
 
   const logout = useCallback((isExpired = false) => {
+    const currentToken = localStorage.getItem('vit_auth_token');
+    if (currentToken && !isExpired) {
+      fetch('/api/auth/logout', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${currentToken}` },
+      }).catch(() => {});
+    }
     setToken(null);
     setUser(null);
     localStorage.removeItem('vit_auth_token');

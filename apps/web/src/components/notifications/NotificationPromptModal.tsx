@@ -15,8 +15,8 @@ export const NotificationPromptModal: React.FC = () => {
   const [deniedGuidance, setDeniedGuidance] = useState(false);
 
   useEffect(() => {
-    // Only prompt authenticated users
-    if (!user || !token) return;
+    // Only prompt authenticated consumer users (skip admin portal)
+    if (!user || !token || window.location.pathname.startsWith('/admin')) return;
 
     // Check browser support
     if (typeof window === 'undefined' || !('Notification' in window) || !('serviceWorker' in navigator)) {

@@ -5,7 +5,7 @@ export type AssistantRole = z.infer<typeof AssistantRoleSchema>;
 
 export const AssistantHistoryItemSchema = z.object({
   role: AssistantRoleSchema,
-  content: z.string().trim().min(1).max(600),
+  content: z.string().trim().min(1).max(1200),
 });
 export type AssistantHistoryItemDto = z.infer<typeof AssistantHistoryItemSchema>;
 

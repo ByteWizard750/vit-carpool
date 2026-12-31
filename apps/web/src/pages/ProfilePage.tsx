@@ -421,6 +421,11 @@ export const ProfilePage: React.FC = () => {
                     <AlertTriangle size={16} /> Suspended
                   </span>
                 )}
+                {user?.verificationStatus === 'REJECTED' && (
+                  <span style={{ color: '#b91c1c', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                    <AlertTriangle size={16} /> Rejected — Re-submit Proof
+                  </span>
+                )}
               </div>
             </div>
           </div>

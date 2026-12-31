@@ -247,7 +247,7 @@ export const BookingsPage: React.FC = () => {
           'Content-Type': 'application/json',
           Accept: 'application/json',
         },
-        body: JSON.stringify({ cancellationReason: fullReason, reason: fullReason }),
+        body: JSON.stringify({ reason: fullReason }),
       });
 
       const body = await res.json().catch(() => ({}));
@@ -824,7 +824,7 @@ export const BookingsPage: React.FC = () => {
                           }}
                         >
                           <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                            {isConfirmed && (
+                            {isConfirmed && !isCab && (
                               <Link to={`/rides/${b.ride.id}/track`} style={{ textDecoration: 'none' }}>
                                 <Button
                                   variant={b.ride.status === 'IN_PROGRESS' ? 'primary' : 'outline'}

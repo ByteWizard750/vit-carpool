@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ShieldAlert, Send, CheckCircle2 } from 'lucide-react';
 import { Modal } from '../../components/common/Modal';
 import { Button } from '../../components/common/Button';
@@ -20,6 +20,16 @@ export const VerificationRequestModal: React.FC<VerificationRequestModalProps> =
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (isOpen) {
+      setSubmitted(false);
+      setError(null);
+      if (user?.email) {
+        setInstitutionalEmail(user.email);
+      }
+    }
+  }, [isOpen, user?.email]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

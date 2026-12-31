@@ -77,7 +77,7 @@ export const CarpoolAssistantWidget: React.FC = () => {
   // Hide on admin routes and live full-screen ride tracking map
   if (
     location.pathname.startsWith('/admin') ||
-    location.pathname.includes('/tracking')
+    location.pathname.includes('/track')
   ) {
     return null;
   }
@@ -95,7 +95,7 @@ export const CarpoolAssistantWidget: React.FC = () => {
     const history = messages
       .filter((m) => m.id !== 'welcome')
       .slice(-6)
-      .map((m) => ({ role: m.role, content: m.content }));
+      .map((m) => ({ role: m.role, content: m.content.slice(0, 1200) }));
 
     setMessages((prev) => [...prev, userItem]);
     setInput('');
@@ -206,8 +206,9 @@ export const CarpoolAssistantWidget: React.FC = () => {
             bottom: isMobile ? '74px' : '24px',
             width: isMobile ? 'auto' : '370px',
             maxWidth: 'calc(100vw - 24px)',
-            height: isMobile ? 'min(72vh, 500px)' : '520px',
-            zIndex: 60,
+            height: isMobile ? 'min(72dvh, 500px)' : '520px',
+            maxHeight: isMobile ? 'calc(100dvh - 144px)' : 'calc(100vh - 48px)',
+            zIndex: 300,
             backgroundColor: '#ffffff',
             borderRadius: '16px',
             border: '1px solid var(--border-light, #e2e8f0)',
@@ -339,6 +340,8 @@ export const CarpoolAssistantWidget: React.FC = () => {
                       : '1px solid #e2e8f0',
                   fontSize: '0.83rem',
                   lineHeight: 1.45,
+                  overflowWrap: 'anywhere',
+                  wordBreak: 'break-word',
                   boxShadow: '0 1px 2px rgba(15,23,42,0.04)',
                 }}
               >
