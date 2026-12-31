@@ -4,7 +4,6 @@ import { io, Socket } from 'socket.io-client';
 import { useAuth } from '../features/auth/AuthContext';
 import { TrackingMap } from '../components/tracking/TrackingMap';
 import {
-  Car,
   Clock,
   CheckCircle2,
   AlertTriangle,
@@ -18,11 +17,12 @@ import {
   X,
   Phone,
   MessageSquare,
-  Home,
   KeyRound,
   Copy,
   RotateCw,
   Check,
+  MapPin,
+  Route,
 } from 'lucide-react';
 import { TrackingSessionStateDto, BoardingStatus } from '@vit-carpool/contracts';
 
@@ -883,102 +883,448 @@ export const RideTrackingPage: React.FC = () => {
   const { origin, destination, vehicle, driverName, currentLocation, passengers, myPickup, status } = trackingState;
   const statusInfo = getOverallTrackingStatus();
 
+  const etaHeadline =
+    myPickup?.boardingStatus === 'BOARDED'
+      ? 'Onboard Vehicle'
+      : myPickup?.etaMinutes != null
+      ? `Arriving in ${myPickup.etaMinutes} Min${myPickup.etaMinutes !== 1 ? 's' : ''}`
+      : status === 'COMPLETED'
+      ? 'Ride Completed'
+      : status === 'CANCELLED'
+      ? 'Ride Cancelled'
+      : status === 'IN_PROGRESS'
+      ? 'Live Tracking Active'
+      : 'Scheduled Departure';
+
+  const formattedTimeBadge = lastSuccessfulUpdate
+    ? lastSuccessfulUpdate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    : status === 'IN_PROGRESS'
+    ? 'Live GPS'
+    : 'Standby';
+
   return (
-    <div style={{ maxWidth: '1100px', margin: '0 auto', padding: '16px 16px 60px' }}>
-      {/* Back navigation */}
-      <div style={{ marginBottom: '16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
+    <div style={{ maxWidth: '1040px', margin: '0 auto', padding: '12px 14px 72px' }}>
+      {/* Clean Map-First Header Bar */}
+      <div
+        style={{
+          marginBottom: '12px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '10px',
+        }}
+      >
         <Link
           to={isDriver ? '/my-rides' : '/bookings'}
-          style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: '#64748b', fontSize: '14px', textDecoration: 'none', fontWeight: 500 }}
+          aria-label={isDriver ? 'Back to My Rides' : 'Back to Bookings'}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            width: '40px',
+            height: '40px',
+            borderRadius: '12px',
+            background: '#ffffff',
+            border: '1px solid #e2e8f0',
+            color: '#0f172a',
+            textDecoration: 'none',
+            boxShadow: '0 2px 8px rgba(15,23,42,0.05)',
+            flexShrink: 0,
+          }}
         >
-          <ArrowLeft size={16} /> {isDriver ? 'Back to My Rides' : 'Back to Bookings'}
+          <ArrowLeft size={18} />
         </Link>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <Link
-            to="/dashboard"
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: '#64748b', fontSize: '14px', textDecoration: 'none', fontWeight: 500 }}
-          >
-            Dashboard
-          </Link>
-          <Link
-            to="/"
-            id="tracking-nav-home"
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: '#2563eb', fontSize: '14px', textDecoration: 'none', fontWeight: 600 }}
-          >
-            <Home size={15} /> Home
-          </Link>
-        </div>
-      </div>
 
-      {/* Top Banner / Route Summary */}
-      <div style={{ background: 'white', borderRadius: '12px', border: '1px solid #e2e8f0', padding: '16px 20px', marginBottom: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-            <span style={{ fontSize: '16px', fontWeight: 700, color: '#0f172a' }}>{origin}</span>
-            <span style={{ color: '#94a3b8' }}>→</span>
-            <span style={{ fontSize: '16px', fontWeight: 700, color: '#0f172a' }}>{destination}</span>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', fontSize: '13px', color: '#64748b', flexWrap: 'wrap' }}>
-            {vehicle && (
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                <Car size={14} color="#64748b" /> {vehicle.make} {vehicle.model} ({vehicle.color})
-                {vehicle.registrationNumber && (
-                  <strong style={{ color: '#0f172a', marginLeft: '4px', background: '#f1f5f9', padding: '2px 6px', borderRadius: '4px' }}>
-                    {vehicle.registrationNumber}
-                  </strong>
-                )}
-              </span>
-            )}
-            <span>•</span>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-              {trackingState.driverAvatarUrl ? (
-                <img
-                  src={trackingState.driverAvatarUrl}
-                  alt={driverName}
-                  style={{ width: '18px', height: '18px', borderRadius: '50%', objectFit: 'cover' }}
-                />
-              ) : null}
-              <span>Driver: <strong>{driverName}</strong></span>
-            </span>
-            {lastSuccessfulUpdate && (
-              <>
-                <span>•</span>
-                <span style={{ color: '#94a3b8' }}>
-                  Last updated {lastSuccessfulUpdate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
-                </span>
-              </>
-            )}
+        <div style={{ textAlign: 'center', minWidth: 0 }}>
+          <h1 style={{ fontSize: '18px', fontWeight: 800, color: '#0f172a', margin: 0, letterSpacing: '-0.02em' }}>
+            Track Ride
+          </h1>
+          <div style={{ fontSize: '12px', color: '#64748b', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '240px' }}>
+            {origin} → {destination}
           </div>
         </div>
 
         {/* Status Pill */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <div
-            id="tracking-status-pill"
+        <div
+          id="tracking-status-pill"
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '6px',
+            background: statusInfo.bg,
+            color: statusInfo.color,
+            border: `1px solid ${statusInfo.border}`,
+            borderRadius: '999px',
+            padding: '6px 12px',
+            fontSize: '12px',
+            fontWeight: 700,
+            flexShrink: 0,
+          }}
+        >
+          <span
             style={{
-              display: 'inline-flex',
+              width: '7px',
+              height: '7px',
+              borderRadius: '50%',
+              background: statusInfo.dot,
+              animation: statusInfo.pulse ? 'map-pulse 1.5s infinite' : 'none',
+            }}
+          />
+          <span>{statusInfo.text}</span>
+        </div>
+      </div>
+
+      {/* Top Interactive Map (Map-First Experience) */}
+      <div style={{ marginBottom: '16px' }}>
+        <TrackingMap
+          rideId={rideId}
+          height="clamp(280px, 40vh, 420px)"
+          driverLocation={
+            currentLocation
+              ? {
+                  latitude: currentLocation.latitude,
+                  longitude: currentLocation.longitude,
+                  heading: currentLocation.heading,
+                  accuracy: currentLocation.accuracy,
+                  speedKmh: currentSpeedKmh ?? currentLocation.speedKmh,
+                }
+              : null
+          }
+          origin={{
+            latitude: trackingState.originLatitude,
+            longitude: trackingState.originLongitude,
+            label: trackingState.origin,
+          }}
+          destination={{
+            latitude: trackingState.destinationLatitude,
+            longitude: trackingState.destinationLongitude,
+            label: trackingState.destination,
+          }}
+          myPickup={
+            myPickup
+              ? {
+                  latitude: myPickup.pickupLatitude,
+                  longitude: myPickup.pickupLongitude,
+                  label: myPickup.pickupAddress || myPickup.pickupDescription,
+                }
+              : null
+          }
+          otherPickups={
+            isDriver
+              ? trackingState.passengers
+                  .filter((p) => p.pickupLatitude && p.pickupLongitude)
+                  .map((p) => ({
+                    latitude: p.pickupLatitude!,
+                    longitude: p.pickupLongitude!,
+                    label: p.passengerName || p.pickupAddress || 'Stop',
+                    boardingStatus: p.boardingStatus || 'WAITING',
+                  }))
+              : []
+          }
+          isStale={isLocationStale}
+        />
+      </div>
+
+      {/* Sleek Bottom Sheet Summary Card (ETA + Vehicle Showcase + Route + Quick Chat) */}
+      <div
+        id="passenger-information-card"
+        style={{
+          background: '#ffffff',
+          borderRadius: '24px',
+          border: '1px solid #e2e8f0',
+          padding: '18px',
+          marginBottom: '16px',
+          boxShadow: '0 10px 30px rgba(15, 23, 42, 0.06)',
+        }}
+      >
+        {/* Row 1: ETA Headline + Timestamp */}
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'baseline',
+            gap: '12px',
+            marginBottom: '12px',
+          }}
+        >
+          <div style={{ minWidth: 0 }}>
+            <h2
+              id="passenger-card-eta"
+              style={{
+                fontSize: 'clamp(1.2rem, 2.8vw, 1.5rem)',
+                fontWeight: 800,
+                color: '#0f172a',
+                margin: 0,
+                letterSpacing: '-0.02em',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                flexWrap: 'wrap',
+              }}
+            >
+              <span>{etaHeadline}</span>
+              {myPickup?.distanceMeters != null && myPickup.boardingStatus !== 'BOARDED' && (
+                <span style={{ fontSize: '12px', fontWeight: 600, color: '#64748b' }}>
+                  (~{(myPickup.distanceMeters / 1000).toFixed(1)} km)
+                </span>
+              )}
+              {myPickup?.isApproximate && myPickup.boardingStatus !== 'BOARDED' && (
+                <span
+                  id="passenger-eta-approximate-badge"
+                  style={{
+                    fontSize: '10px',
+                    color: '#b45309',
+                    background: '#fef3c7',
+                    border: '1px solid #fde68a',
+                    padding: '2px 7px',
+                    borderRadius: '999px',
+                    fontWeight: 700,
+                  }}
+                >
+                  Approximate
+                </span>
+              )}
+            </h2>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px', fontSize: '13px', color: '#64748b', flexWrap: 'wrap' }}>
+              {trackingState.driverAvatarUrl ? (
+                <img
+                  src={trackingState.driverAvatarUrl}
+                  alt={driverName}
+                  style={{ width: '20px', height: '20px', borderRadius: '50%', objectFit: 'cover', border: '1px solid #cbd5e1' }}
+                />
+              ) : null}
+              <span>
+                Driver: <strong id="passenger-card-driver-name" style={{ color: '#0f172a' }}>{driverName}</strong>
+              </span>
+              {vehicle?.registrationNumber && (
+                <span
+                  style={{
+                    background: '#f1f5f9',
+                    color: '#0f172a',
+                    padding: '1px 7px',
+                    borderRadius: '6px',
+                    fontSize: '11px',
+                    fontWeight: 700,
+                    border: '1px solid #e2e8f0',
+                  }}
+                >
+                  {vehicle.registrationNumber}
+                </span>
+              )}
+            </div>
+          </div>
+
+          <div id="passenger-card-last-update" style={{ textAlign: 'right', flexShrink: 0 }}>
+            <span style={{ fontSize: '14px', fontWeight: 700, color: '#0f172a', display: 'block' }}>
+              {formattedTimeBadge}
+            </span>
+            <span id="passenger-card-status" style={{ fontSize: '11px', fontWeight: 600, color: statusInfo.color }}>
+              {statusInfo.text}
+            </span>
+          </div>
+        </div>
+
+        {/* Row 2: Vehicle Visual Showcase Card */}
+        <div
+          id="tracking-vehicle-appearance-card"
+          style={{
+            background: 'linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%)',
+            borderRadius: '18px',
+            padding: vehicle?.imageUrl ? '10px' : '14px 18px',
+            marginBottom: '14px',
+            border: '1px solid #bfdbfe',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '14px',
+            position: 'relative',
+            overflow: 'hidden',
+          }}
+        >
+          {vehicle?.imageUrl ? (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '14px', width: '100%' }}>
+              <img
+                src={vehicle.imageUrl}
+                alt="Vehicle appearance"
+                style={{
+                  width: '128px',
+                  height: '78px',
+                  borderRadius: '12px',
+                  objectFit: 'cover',
+                  flexShrink: 0,
+                  border: '2px solid #ffffff',
+                  boxShadow: '0 6px 16px rgba(30,58,138,0.14)',
+                }}
+              />
+              <div style={{ minWidth: 0 }}>
+                <div style={{ fontSize: '11px', fontWeight: 700, color: '#1d4ed8', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                  Look for this vehicle
+                </div>
+                <div id="passenger-card-vehicle" style={{ fontSize: '15px', fontWeight: 800, color: '#0f172a', marginTop: '2px' }}>
+                  {vehicle.make} {vehicle.model}
+                </div>
+                <div style={{ fontSize: '12px', color: '#475569', marginTop: '2px' }}>
+                  {vehicle.color} {vehicle.registrationNumber ? `• ${vehicle.registrationNumber}` : ''}
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', gap: '12px' }}>
+              <div style={{ minWidth: 0 }}>
+                <div style={{ fontSize: '11px', fontWeight: 700, color: '#1d4ed8', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                  {vehicle ? 'Assigned Vehicle' : 'Shared Cab / Ride'}
+                </div>
+                <div id="passenger-card-vehicle" style={{ fontSize: '16px', fontWeight: 800, color: '#0f172a', marginTop: '2px' }}>
+                  {vehicle ? `${vehicle.make} ${vehicle.model}` : 'Campus Carpool Vehicle'}
+                </div>
+                <div style={{ fontSize: '12px', color: '#475569', marginTop: '2px' }}>
+                  {vehicle ? `${vehicle.color}${vehicle.registrationNumber ? ` • ${vehicle.registrationNumber}` : ''}` : `${origin} → ${destination}`}
+                </div>
+              </div>
+              {/* Sleek 3/4 Blue Car Vector Illustration */}
+              <svg viewBox="0 0 180 86" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ width: '140px', height: 'auto', flexShrink: 0 }} aria-hidden="true">
+                <ellipse cx="90" cy="76" rx="74" ry="7" fill="#1E3A8A" fillOpacity="0.16" />
+                <path d="M22 52C22 44 28 38 38 36L56 18C62 12 72 10 86 10H116C130 10 140 16 148 28L160 36C166 39 169 44 168 52V58C168 62 164 65 159 65H29C24 65 22 62 22 58V52Z" fill="#2563EB" />
+                <path d="M56 35L68 18C72 14 78 13 86 13H114C124 13 132 18 138 28L142 35H56Z" fill="#DBEAFE" />
+                <path d="M98 13H104V35H98V13Z" fill="#1D4ED8" />
+                <path d="M26 44C26 41 29 39 34 39H44C47 39 48 41 47 44C46 47 43 49 38 49H28C26 49 26 47 26 44Z" fill="#FEF08A" />
+                <rect x="148" y="42" width="16" height="7" rx="3.5" fill="#EF4444" />
+                <circle cx="52" cy="64" r="13" fill="#0F172A" />
+                <circle cx="52" cy="64" r="6" fill="#CBD5E1" />
+                <circle cx="136" cy="64" r="13" fill="#0F172A" />
+                <circle cx="136" cy="64" r="6" fill="#CBD5E1" />
+              </svg>
+            </div>
+          )}
+        </div>
+
+        {/* Row 3: Compact Pick up -> Destination Card */}
+        <div
+          id="passenger-card-pickup"
+          style={{
+            background: '#f8fafc',
+            borderRadius: '16px',
+            border: '1px solid #e2e8f0',
+            padding: '12px 14px',
+            marginBottom: '14px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '12px',
+          }}
+        >
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', minWidth: 0, flex: 1 }}>
+            {/* Pick up */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
+              <div
+                style={{
+                  width: '32px',
+                  height: '32px',
+                  borderRadius: '10px',
+                  background: '#ffffff',
+                  border: '1px solid #e2e8f0',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0,
+                }}
+              >
+                <Navigation size={15} color="#2563eb" />
+              </div>
+              <div style={{ minWidth: 0 }}>
+                <div style={{ fontSize: '11px', fontWeight: 600, color: '#64748b' }}>Pick up</div>
+                <div style={{ fontSize: '14px', fontWeight: 700, color: '#0f172a', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  {myPickup?.pickupAddress || myPickup?.pickupDescription || origin}
+                </div>
+              </div>
+            </div>
+
+            {/* Destination */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
+              <div
+                style={{
+                  width: '32px',
+                  height: '32px',
+                  borderRadius: '10px',
+                  background: '#ffffff',
+                  border: '1px solid #e2e8f0',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0,
+                }}
+              >
+                <MapPin size={15} color="#0f172a" />
+              </div>
+              <div style={{ minWidth: 0 }}>
+                <div style={{ fontSize: '11px', fontWeight: 600, color: '#64748b' }}>Destination</div>
+                <div style={{ fontSize: '14px', fontWeight: 700, color: '#0f172a', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  {destination}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div
+            style={{
+              width: '38px',
+              height: '38px',
+              borderRadius: '12px',
+              background: '#ffffff',
+              border: '1px solid #e2e8f0',
+              display: 'flex',
               alignItems: 'center',
-              gap: '6px',
-              background: statusInfo.bg,
-              color: statusInfo.color,
-              border: `1px solid ${statusInfo.border}`,
-              borderRadius: '20px',
-              padding: '6px 14px',
-              fontSize: '13px',
+              justifyContent: 'center',
+              flexShrink: 0,
+            }}
+            title="Live Route"
+          >
+            <Route size={18} color="#2563eb" />
+          </div>
+        </div>
+
+        {/* Row 4: Quick Chat Action Bar */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <Link
+            to={myPickup?.bookingId ? `/messages?bookingId=${myPickup.bookingId}` : '/messages'}
+            id="btn-message-driver"
+            style={{
+              flex: 1,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              background: '#f1f5f9',
+              color: '#334155',
+              padding: '11px 16px',
+              borderRadius: '14px',
+              fontSize: '14px',
               fontWeight: 600,
+              textDecoration: 'none',
+              border: '1px solid #e2e8f0',
+              minHeight: '44px',
             }}
           >
-            <span
-              style={{
-                width: '8px',
-                height: '8px',
-                borderRadius: '50%',
-                background: statusInfo.dot,
-                animation: statusInfo.pulse ? 'map-pulse 1.5s infinite' : 'none',
-              }}
-            />
-            {statusInfo.text}
-          </div>
+            <span>{isDriver ? 'Open ride messages with passengers' : 'Chat with your driver'}</span>
+            <MessageSquare size={17} color="#2563eb" />
+          </Link>
+          <a
+            href="tel:04439931555"
+            title="VIT Chennai Control Room Helpline"
+            style={{
+              width: '44px',
+              height: '44px',
+              borderRadius: '14px',
+              background: '#eff6ff',
+              border: '1px solid #bfdbfe',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: '#2563eb',
+              flexShrink: 0,
+            }}
+          >
+            <Phone size={17} />
+          </a>
         </div>
       </div>
 
@@ -1497,284 +1843,6 @@ export const RideTrackingPage: React.FC = () => {
           </div>
         </div>
       )}
-
-      {/* Passenger Information Card (!isDriver) */}
-      {!isDriver && (
-        <div
-          id="passenger-information-card"
-          style={{
-            background: 'white',
-            borderRadius: '12px',
-            border: '1px solid #e2e8f0',
-            padding: '18px 20px',
-            marginBottom: '16px',
-            boxShadow: '0 1px 3px rgba(0, 0, 0, 0.05)',
-          }}
-        >
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'flex-start',
-              flexWrap: 'wrap',
-              gap: '12px',
-              borderBottom: '1px solid #f1f5f9',
-              paddingBottom: '14px',
-              marginBottom: '14px',
-            }}
-          >
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                {trackingState.driverAvatarUrl ? (
-                  <img
-                    src={trackingState.driverAvatarUrl}
-                    alt={driverName}
-                    style={{ width: '42px', height: '42px', borderRadius: '50%', objectFit: 'cover', border: '1.5px solid #cbd5e1', flexShrink: 0 }}
-                  />
-                ) : (
-                  <div
-                    style={{
-                      width: '42px',
-                      height: '42px',
-                      borderRadius: '50%',
-                      backgroundColor: '#dbeafe',
-                      color: '#1d4ed8',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      fontWeight: 700,
-                      fontSize: '16px',
-                      flexShrink: 0,
-                    }}
-                  >
-                    {driverName.charAt(0)}
-                  </div>
-                )}
-                <div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '2px' }}>
-                    <span style={{ fontSize: '11px', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                      Your Ride Driver
-                    </span>
-                  </div>
-                  <h3 id="passenger-card-driver-name" style={{ fontSize: '18px', fontWeight: 700, color: '#0f172a', margin: 0 }}>
-                    {driverName}
-                  </h3>
-                </div>
-              </div>
-              {vehicle && (
-                <div style={{ marginTop: '4px' }}>
-                  <div id="passenger-card-vehicle" style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: '#475569', flexWrap: 'wrap' }}>
-                    <Car size={15} color="#64748b" />
-                    <span>{vehicle.make} {vehicle.model} • {vehicle.color}</span>
-                    {vehicle.registrationNumber && (
-                      <strong style={{ background: '#f1f5f9', color: '#0f172a', padding: '2px 6px', borderRadius: '4px', fontSize: '12px', border: '1px solid #e2e8f0' }}>
-                        {vehicle.registrationNumber}
-                      </strong>
-                    )}
-                  </div>
-                  {vehicle.imageUrl && (
-                    <div
-                      id="tracking-vehicle-appearance-card"
-                      style={{
-                        marginTop: '10px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '12px',
-                        padding: '8px 12px',
-                        background: '#f8fafc',
-                        borderRadius: '8px',
-                        border: '1px solid #e2e8f0',
-                      }}
-                    >
-                      <img
-                        src={vehicle.imageUrl}
-                        alt="Vehicle appearance"
-                        style={{ width: '56px', height: '42px', borderRadius: '6px', objectFit: 'cover', flexShrink: 0, border: '1px solid #cbd5e1' }}
-                      />
-                      <div style={{ fontSize: '12px', minWidth: 0 }}>
-                        <span style={{ fontWeight: 600, color: '#0f172a', display: 'block' }}>
-                          Vehicle Appearance &bull; Look for this car
-                        </span>
-                        <span style={{ color: '#64748b', fontSize: '11px' }}>
-                          {vehicle.color} {vehicle.make} {vehicle.model}
-                        </span>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-
-            {/* Message Driver Action */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Link
-                to={myPickup?.bookingId ? `/messages?bookingId=${myPickup.bookingId}` : '/messages'}
-                id="btn-message-driver"
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  background: '#2563eb',
-                  color: 'white',
-                  padding: '10px 16px',
-                  borderRadius: '8px',
-                  fontSize: '13px',
-                  fontWeight: 600,
-                  textDecoration: 'none',
-                  boxShadow: '0 1px 2px rgba(37, 99, 235, 0.2)',
-                  minHeight: '40px',
-                }}
-              >
-                <MessageSquare size={16} />
-                Message Driver
-              </Link>
-            </div>
-          </div>
-
-          {/* Details Grid: Pickup Point, Estimated Arrival, Tracking Status, Last Update */}
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-              gap: '14px',
-            }}
-          >
-            {/* Pickup Point */}
-            <div id="passenger-card-pickup" style={{ background: '#f8fafc', padding: '12px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
-              <span style={{ fontSize: '11px', fontWeight: 600, color: '#64748b', textTransform: 'uppercase', display: 'block', marginBottom: '4px' }}>
-                Designated Pickup Point
-              </span>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <Navigation size={14} color="#059669" />
-                <strong style={{ fontSize: '13px', color: '#0f172a' }}>
-                  {myPickup?.pickupAddress || myPickup?.pickupDescription || origin}
-                </strong>
-              </div>
-            </div>
-
-            {/* Estimated Arrival Placeholder */}
-            <div id="passenger-card-eta" style={{ background: '#f8fafc', padding: '12px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
-              <span style={{ fontSize: '11px', fontWeight: 600, color: '#64748b', textTransform: 'uppercase', display: 'block', marginBottom: '4px' }}>
-                Estimated Arrival
-              </span>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-                <Clock size={14} color="#2563eb" />
-                <span style={{ fontSize: '13px', color: '#1e293b', fontWeight: 600 }}>
-                  {myPickup?.boardingStatus === 'BOARDED'
-                    ? '✓ Onboard vehicle'
-                    : myPickup?.etaMinutes != null
-                    ? `Arriving in approximately ${myPickup.etaMinutes} minute${myPickup.etaMinutes !== 1 ? 's' : ''}.`
-                    : status === 'IN_PROGRESS'
-                    ? 'Calculating live arrival estimate...'
-                    : 'Awaiting ride departure'}
-                </span>
-                {myPickup?.distanceMeters != null && myPickup.boardingStatus !== 'BOARDED' && (
-                  <span style={{ fontSize: '11px', color: '#64748b' }}>
-                    (~{(myPickup.distanceMeters / 1000).toFixed(1)} km)
-                  </span>
-                )}
-                {myPickup?.isApproximate && myPickup.boardingStatus !== 'BOARDED' && (
-                  <span
-                    id="passenger-eta-approximate-badge"
-                    style={{
-                      fontSize: '10px',
-                      color: '#b45309',
-                      background: '#fef3c7',
-                      border: '1px solid #fde68a',
-                      padding: '1px 6px',
-                      borderRadius: '4px',
-                      fontWeight: 600,
-                    }}
-                  >
-                    Approximate
-                  </span>
-                )}
-              </div>
-            </div>
-
-            {/* Tracking Status */}
-            <div id="passenger-card-status" style={{ background: '#f8fafc', padding: '12px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
-              <span style={{ fontSize: '11px', fontWeight: 600, color: '#64748b', textTransform: 'uppercase', display: 'block', marginBottom: '4px' }}>
-                Tracking Status
-              </span>
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 600, color: statusInfo.color }}>
-                <span
-                  style={{
-                    width: '8px',
-                    height: '8px',
-                    borderRadius: '50%',
-                    background: statusInfo.dot,
-                    animation: statusInfo.pulse ? 'map-pulse 1.5s infinite' : 'none',
-                  }}
-                />
-                {statusInfo.text}
-              </div>
-            </div>
-
-            {/* Last Update Timestamp */}
-            <div id="passenger-card-last-update" style={{ background: '#f8fafc', padding: '12px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
-              <span style={{ fontSize: '11px', fontWeight: 600, color: '#64748b', textTransform: 'uppercase', display: 'block', marginBottom: '4px' }}>
-                Last Update
-              </span>
-              <span style={{ fontSize: '13px', color: '#475569', fontWeight: 500 }}>
-                {lastSuccessfulUpdate
-                  ? lastSuccessfulUpdate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
-                  : 'Awaiting signal'}
-              </span>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Interactive Leaflet Map */}
-      <div style={{ marginBottom: '20px' }}>
-        <TrackingMap
-          rideId={rideId}
-          driverLocation={
-            currentLocation
-              ? {
-                  latitude: currentLocation.latitude,
-                  longitude: currentLocation.longitude,
-                  heading: currentLocation.heading,
-                  accuracy: currentLocation.accuracy,
-                  speedKmh: currentSpeedKmh ?? currentLocation.speedKmh,
-                }
-              : null
-          }
-          origin={{
-            latitude: trackingState.originLatitude,
-            longitude: trackingState.originLongitude,
-            label: trackingState.origin,
-          }}
-          destination={{
-            latitude: trackingState.destinationLatitude,
-            longitude: trackingState.destinationLongitude,
-            label: trackingState.destination,
-          }}
-          myPickup={
-            myPickup
-              ? {
-                  latitude: myPickup.pickupLatitude,
-                  longitude: myPickup.pickupLongitude,
-                  label: myPickup.pickupAddress || myPickup.pickupDescription,
-                }
-              : null
-          }
-          otherPickups={
-            isDriver
-              ? trackingState.passengers
-                  .filter((p) => p.pickupLatitude && p.pickupLongitude)
-                  .map((p) => ({
-                    latitude: p.pickupLatitude!,
-                    longitude: p.pickupLongitude!,
-                    label: p.passengerName || p.pickupAddress || 'Stop',
-                    boardingStatus: p.boardingStatus || 'WAITING',
-                  }))
-              : []
-          }
-          isStale={isLocationStale}
-        />
-      </div>
 
       {/* Passenger Boarding Roster & Pickup Details */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '16px' }}>
