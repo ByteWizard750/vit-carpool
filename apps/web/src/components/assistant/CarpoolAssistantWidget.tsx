@@ -95,7 +95,7 @@ export const CarpoolAssistantWidget: React.FC = () => {
     const history = messages
       .filter((m) => m.id !== 'welcome')
       .slice(-6)
-      .map((m) => ({ role: m.role, content: m.content.slice(0, 1200) }));
+      .map((m) => ({ role: m.role, content: m.content.slice(0, 600) }));
 
     setMessages((prev) => [...prev, userItem]);
     setInput('');
