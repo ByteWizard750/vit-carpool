@@ -168,9 +168,9 @@ export const OfferRidePage: React.FC = () => {
       const a =
         Math.sin(dLat / 2) * Math.sin(dLat / 2) +
         Math.cos((originLocation.latitude * Math.PI) / 180) *
-          Math.cos((destLocation.latitude * Math.PI) / 180) *
-          Math.sin(dLon / 2) *
-          Math.sin(dLon / 2);
+        Math.cos((destLocation.latitude * Math.PI) / 180) *
+        Math.sin(dLon / 2) *
+        Math.sin(dLon / 2);
       const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
       const straightKm = R * c;
       const roadKm = Math.round(straightKm * 1.3); // Typical road winding factor in Chennai corridors
@@ -202,9 +202,9 @@ export const OfferRidePage: React.FC = () => {
       const a =
         Math.sin(dLat / 2) * Math.sin(dLat / 2) +
         Math.cos((selectedTemplate.originLatitude * Math.PI) / 180) *
-          Math.cos((selectedTemplate.destinationLatitude * Math.PI) / 180) *
-          Math.sin(dLon / 2) *
-          Math.sin(dLon / 2);
+        Math.cos((selectedTemplate.destinationLatitude * Math.PI) / 180) *
+        Math.sin(dLon / 2) *
+        Math.sin(dLon / 2);
       const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
       const roadKm = Math.round(R * c * 1.3);
       if (roadKm > 0) {
@@ -1290,990 +1290,990 @@ export const OfferRidePage: React.FC = () => {
         <>
           {/* Mode Switcher Tabs (Only visible when not editing an existing ride) */}
           {!editRideId && (
-        <div
-          style={{
-            display: 'flex',
-            backgroundColor: '#f1f5f9',
-            padding: '4px',
-            borderRadius: '12px',
-            marginBottom: '28px',
-            gap: '4px',
-          }}
-          role="tablist"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === 'quick'}
-            onClick={() => {
-              setMode('quick');
-              setSearchParams({ mode: 'quick' });
-            }}
-            style={{
-              flex: 1,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '8px',
-              padding: '10px 16px',
-              fontSize: '0.875rem',
-              fontWeight: mode === 'quick' ? 700 : 500,
-              color: mode === 'quick' ? 'var(--color-brand-700, #1d4ed8)' : 'var(--text-secondary, #64748b)',
-              backgroundColor: mode === 'quick' ? '#ffffff' : 'transparent',
-              border: 'none',
-              borderRadius: '8px',
-              cursor: 'pointer',
-              boxShadow: mode === 'quick' ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
-              transition: 'all 0.15s ease',
-            }}
-            id="tab-quick-ride"
-          >
-            <Zap size={16} style={{ color: mode === 'quick' ? '#eab308' : 'currentColor' }} />
-            <span>Quick Ride</span>
-            <span
-              style={{
-                fontSize: '0.7rem',
-                backgroundColor: mode === 'quick' ? '#fef08a' : '#e2e8f0',
-                color: mode === 'quick' ? '#854d0e' : '#475569',
-                padding: '2px 6px',
-                borderRadius: '4px',
-                fontWeight: 700,
-              }}
-            >
-              1-Click
-            </span>
-          </button>
-
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === 'custom'}
-            onClick={() => {
-              setMode('custom');
-              setSearchParams({ mode: 'custom' });
-            }}
-            style={{
-              flex: 1,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '8px',
-              padding: '10px 16px',
-              fontSize: '0.875rem',
-              fontWeight: mode === 'custom' ? 700 : 500,
-              color: mode === 'custom' ? 'var(--color-brand-700, #1d4ed8)' : 'var(--text-secondary, #64748b)',
-              backgroundColor: mode === 'custom' ? '#ffffff' : 'transparent',
-              border: 'none',
-              borderRadius: '8px',
-              cursor: 'pointer',
-              boxShadow: mode === 'custom' ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
-              transition: 'all 0.15s ease',
-            }}
-            id="tab-custom-ride"
-          >
-            <SlidersHorizontal size={16} />
-            <span>Custom Ride</span>
-          </button>
-        </div>
-      )}
-
-      {/* No Vehicles Warning */}
-      {!loadingVehicles && vehicles.length === 0 && rideCategory === 'VEHICLE' && (
-        <div
-          style={{
-            padding: '24px',
-            backgroundColor: '#fef3c7',
-            borderRadius: '12px',
-            border: '1px solid #fde68a',
-            marginBottom: '28px',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '12px',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#92400e', fontWeight: 700 }}>
-            <Car size={18} /> No Registered Vehicles Found
-          </div>
-          <p style={{ margin: 0, fontSize: '0.875rem', color: '#78350f' }}>
-            To offer a ride in your own car, register it once below. Don&apos;t have a car? You can share an Ola/Uber/auto using <strong>Shared Cab</strong> instead.
-          </p>
-          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-            <Link to="/vehicles?returnTo=/offer-ride">
-              <Button variant="primary" size="sm" leftIcon={<PlusCircle size={14} />}>
-                Register a Car Now
-              </Button>
-            </Link>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setRideCategory('CAB_SHARE')}
-              style={{ backgroundColor: '#ffffff' }}
-            >
-              Or Share a Cab (No Car Needed)
-            </Button>
-          </div>
-        </div>
-      )}
-
-      {/* Success Notification */}
-      {successMsg && (
-        <div
-          style={{
-            padding: '16px 20px',
-            backgroundColor: '#dcfce7',
-            border: '1px solid #86efac',
-            borderRadius: '10px',
-            color: '#166534',
-            fontSize: '0.9rem',
-            marginBottom: '24px',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-          }}
-        >
-          <CheckCircle2 size={18} />
-          <span>{successMsg} Redirecting to My Rides...</span>
-        </div>
-      )}
-
-      {/* Error Notification */}
-      {error && (
-        <div
-          ref={errorBannerRef}
-          style={{
-            padding: '14px 18px',
-            backgroundColor: '#fee2e2',
-            border: '1px solid #fecaca',
-            borderRadius: '10px',
-            color: '#991b1b',
-            fontSize: '0.85rem',
-            marginBottom: '24px',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-          }}
-        >
-          <AlertCircle size={16} />
-          <span>{error}</span>
-        </div>
-      )}
-
-      {/* ========================================================================= */}
-      {/* QUICK RIDE WORKFLOW                                                       */}
-      {/* ========================================================================= */}
-      {mode === 'quick' && !editRideId && (
-        <div>
-          {loadingTemplates ? (
-            <div style={{ padding: '60px 0', textAlign: 'center', color: 'var(--text-muted)' }}>
-              <Loader2 size={32} className="animate-spin" style={{ margin: '0 auto 12px' }} />
-              <div>Loading your frequent commute routes...</div>
-            </div>
-          ) : !templates?.recentRide ? (
-            /* Empty State: No previous rides to repeat */
             <div
               style={{
-                padding: '44px 24px',
-                backgroundColor: '#ffffff',
-                borderRadius: '16px',
-                border: '1px solid var(--border-light)',
-                textAlign: 'center',
-                boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
+                display: 'flex',
+                backgroundColor: '#f1f5f9',
+                padding: '4px',
+                borderRadius: '12px',
+                marginBottom: '28px',
+                gap: '4px',
               }}
+              role="tablist"
             >
-              <div
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === 'quick'}
+                onClick={() => {
+                  setMode('quick');
+                  setSearchParams({ mode: 'quick' });
+                }}
                 style={{
-                  width: '56px',
-                  height: '56px',
-                  borderRadius: '50%',
-                  backgroundColor: '#fef08a',
+                  flex: 1,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  margin: '0 auto 16px',
-                  color: '#854d0e',
+                  gap: '8px',
+                  padding: '10px 16px',
+                  fontSize: '0.875rem',
+                  fontWeight: mode === 'quick' ? 700 : 500,
+                  color: mode === 'quick' ? 'var(--color-brand-700, #1d4ed8)' : 'var(--text-secondary, #64748b)',
+                  backgroundColor: mode === 'quick' ? '#ffffff' : 'transparent',
+                  border: 'none',
+                  borderRadius: '8px',
+                  cursor: 'pointer',
+                  boxShadow: mode === 'quick' ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
+                  transition: 'all 0.15s ease',
                 }}
+                id="tab-quick-ride"
               >
-                <Sparkles size={28} />
-              </div>
-              <h2 style={{ fontSize: '1.25rem', fontWeight: 700, margin: '0 0 8px', color: 'var(--text-primary)' }}>
-                No Previous Commutes to Repeat Yet
-              </h2>
-              <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', maxWidth: '440px', margin: '0 auto 24px', lineHeight: 1.5 }}>
-                Quick Ride saves your frequent peer corridors so you can re-publish in seconds. Once you post your first ride, it will appear here for instant 1-click repetition.
-              </p>
-              <Button
-                variant="primary"
-                size="md"
+                <Zap size={16} style={{ color: mode === 'quick' ? '#eab308' : 'currentColor' }} />
+                <span>Quick Ride</span>
+                <span
+                  style={{
+                    fontSize: '0.7rem',
+                    backgroundColor: mode === 'quick' ? '#fef08a' : '#e2e8f0',
+                    color: mode === 'quick' ? '#854d0e' : '#475569',
+                    padding: '2px 6px',
+                    borderRadius: '4px',
+                    fontWeight: 700,
+                  }}
+                >
+                  1-Click
+                </span>
+              </button>
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === 'custom'}
                 onClick={() => {
                   setMode('custom');
                   setSearchParams({ mode: 'custom' });
                 }}
-                leftIcon={<PlusCircle size={16} />}
-                id="btn-create-first-custom-ride"
-              >
-                Post Your First Ride (Custom Form)
-              </Button>
-            </div>
-          ) : (
-            /* Active Quick Ride Experience */
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-              {/* Hero Action: Repeat Last Ride */}
-              <div
                 style={{
-                  padding: '20px 22px',
-                  backgroundColor: '#f8fafc',
-                  border: '2px solid #2563eb',
-                  borderRadius: '14px',
+                  flex: 1,
                   display: 'flex',
-                  justifyContent: 'space-between',
                   alignItems: 'center',
-                  flexWrap: 'wrap',
-                  gap: '12px',
-                  boxShadow: '0 2px 6px rgba(37,99,235,0.08)',
+                  justifyContent: 'center',
+                  gap: '8px',
+                  padding: '10px 16px',
+                  fontSize: '0.875rem',
+                  fontWeight: mode === 'custom' ? 700 : 500,
+                  color: mode === 'custom' ? 'var(--color-brand-700, #1d4ed8)' : 'var(--text-secondary, #64748b)',
+                  backgroundColor: mode === 'custom' ? '#ffffff' : 'transparent',
+                  border: 'none',
+                  borderRadius: '8px',
+                  cursor: 'pointer',
+                  boxShadow: mode === 'custom' ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
+                  transition: 'all 0.15s ease',
                 }}
+                id="tab-custom-ride"
               >
-                <div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-                    <span
-                      style={{
-                        fontSize: '0.725rem',
-                        fontWeight: 700,
-                        backgroundColor: '#dbeafe',
-                        color: '#1d4ed8',
-                        padding: '2px 8px',
-                        borderRadius: '4px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '4px',
-                      }}
-                    >
-                      <Repeat size={12} /> Repeat Last Ride
-                    </span>
-                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                      Published {new Date(templates.recentRide.createdAt).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' })}
-                    </span>
-                  </div>
-                  <div style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <span>{templates.recentRide.origin}</span>
-                    <ArrowRight size={15} style={{ color: 'var(--color-brand-600)' }} />
-                    <span>{templates.recentRide.destination}</span>
-                  </div>
-                </div>
-
-                <Button
-                  variant="primary"
-                  size="sm"
-                  onClick={() => applyTemplateToQuickRide(templates.recentRide!)}
-                  leftIcon={<Repeat size={14} />}
-                  id="btn-repeat-last-ride"
-                >
-                  Load Last Ride
-                </Button>
-              </div>
-
-              {/* Saved Routes Selector (if driver has multiple routes) */}
-              {templates.routes.length > 1 && (
-                <div>
-                  <div style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-secondary)', marginBottom: '8px' }}>
-                    Or Pick from Your Saved Commute Routes ({templates.routes.length}):
-                  </div>
-                  <div style={{ display: 'flex', gap: '8px', overflowX: 'auto', paddingBottom: '4px' }}>
-                    {templates.routes.map((rt) => {
-                      const isSelected = selectedTemplate?.id === rt.id;
-                      return (
-                        <button
-                          key={rt.id}
-                          type="button"
-                          onClick={() => applyTemplateToQuickRide(rt)}
-                          style={{
-                            padding: '8px 14px',
-                            backgroundColor: isSelected ? '#eff6ff' : '#ffffff',
-                            border: isSelected ? '1px solid #2563eb' : '1px solid var(--border-medium)',
-                            borderRadius: '8px',
-                            cursor: 'pointer',
-                            textAlign: 'left',
-                            whiteSpace: 'nowrap',
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '6px',
-                            fontSize: '0.825rem',
-                            fontWeight: isSelected ? 700 : 500,
-                            color: isSelected ? '#1d4ed8' : 'var(--text-primary)',
-                            boxShadow: isSelected ? '0 1px 3px rgba(37,99,235,0.1)' : 'none',
-                          }}
-                        >
-                          <span>{rt.origin} &rarr; {rt.destination}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-
-              {/* Inactive Vehicle Warning Banner */}
-              {isSelectedVehicleDeleted && (
-                <div
-                  style={{
-                    padding: '12px 16px',
-                    backgroundColor: '#fffbeb',
-                    border: '1px solid #fde68a',
-                    borderRadius: '8px',
-                    fontSize: '0.825rem',
-                    color: '#92400e',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '8px',
-                  }}
-                >
-                  <AlertCircle size={16} />
-                  <span>The car used for this previous ride is no longer active. An active car has been selected for you below.</span>
-                </div>
-              )}
-
-              {/* Quick Ride Configuration Form */}
-              {selectedTemplate && (
-                <form
-                  onSubmit={handleQuickSubmit}
-                  className="form-card-responsive"
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '20px',
-                  }}
-                >
-                  {/* Route Summary Section (Pre-filled Saved Default) */}
-                  <div
-                    style={{
-                      padding: '14px 16px',
-                      backgroundColor: '#f8fafc',
-                      borderRadius: '10px',
-                      border: '1px solid var(--border-light)',
-                    }}
-                  >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                      <span style={{ fontSize: '0.725rem', fontWeight: 700, color: '#16a34a', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                        ✓ Reused Route Corridor
-                      </span>
-                      <button
-                        type="button"
-                        onClick={handleTransferToCustomForm}
-                        style={{
-                          background: 'none',
-                          border: 'none',
-                          fontSize: '0.75rem',
-                          color: 'var(--color-brand-600)',
-                          fontWeight: 600,
-                          cursor: 'pointer',
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '2px',
-                        }}
-                      >
-                        Change route in full form <ChevronRight size={12} />
-                      </button>
-                    </div>
-
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-primary)' }}>
-                        <MapPin size={15} style={{ color: '#2563eb' }} />
-                        <span>Origin: {selectedTemplate.origin}</span>
-                      </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-primary)' }}>
-                        <Navigation size={15} style={{ color: '#16a34a' }} />
-                        <span>Destination: {selectedTemplate.destination}</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Required Departure Date & Time Selection (Asia/Kolkata) */}
-                  <div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                      <label style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                        <Calendar size={14} style={{ color: 'var(--color-brand-600)' }} />
-                        Departure Date & Time (Asia/Kolkata) *
-                      </label>
-                      <span style={{ fontSize: '0.725rem', color: '#dc2626', fontWeight: 600 }}>
-                        Required for new ride
-                      </span>
-                    </div>
-
-                    {/* Quick Preset Buttons */}
-                    <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '10px' }}>
-                      <button
-                        type="button"
-                        onClick={() => setQuickPresetTime(30)}
-                        style={{
-                          padding: '4px 10px',
-                          fontSize: '0.75rem',
-                          backgroundColor: '#f1f5f9',
-                          border: '1px solid var(--border-medium)',
-                          borderRadius: '6px',
-                          cursor: 'pointer',
-                          fontWeight: 600,
-                          color: 'var(--text-secondary)',
-                        }}
-                      >
-                        +30 Mins
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setQuickPresetTime(60)}
-                        style={{
-                          padding: '4px 10px',
-                          fontSize: '0.75rem',
-                          backgroundColor: '#f1f5f9',
-                          border: '1px solid var(--border-medium)',
-                          borderRadius: '6px',
-                          cursor: 'pointer',
-                          fontWeight: 600,
-                          color: 'var(--text-secondary)',
-                        }}
-                      >
-                        +1 Hour
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setQuickPresetTime(120)}
-                        style={{
-                          padding: '4px 10px',
-                          fontSize: '0.75rem',
-                          backgroundColor: '#f1f5f9',
-                          border: '1px solid var(--border-medium)',
-                          borderRadius: '6px',
-                          cursor: 'pointer',
-                          fontWeight: 600,
-                          color: 'var(--text-secondary)',
-                        }}
-                      >
-                        +2 Hours
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setQuickPresetTime(0, 8, 30)}
-                        style={{
-                          padding: '4px 10px',
-                          fontSize: '0.75rem',
-                          backgroundColor: '#f1f5f9',
-                          border: '1px solid var(--border-medium)',
-                          borderRadius: '6px',
-                          cursor: 'pointer',
-                          fontWeight: 600,
-                          color: 'var(--text-secondary)',
-                        }}
-                      >
-                        Tomorrow 8:30 AM
-                      </button>
-                    </div>
-
-                    <input
-                      type="datetime-local"
-                      value={quickDepartureTime}
-                      min={minAllowedDateTime}
-                      onChange={(e) => setQuickDepartureTime(e.target.value)}
-                      required
-                      style={{
-                        width: '100%',
-                        padding: '10px 12px',
-                        fontSize: '0.875rem',
-                        borderRadius: '8px',
-                        border: '1px solid var(--border-medium)',
-                        backgroundColor: '#ffffff',
-                        outline: 'none',
-                      }}
-                      id="quick-departure-time"
-                    />
-
-                    {quickDepartureTime && (
-                      <div style={{ marginTop: '6px', fontSize: '0.75rem', color: '#166534', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                        <Clock size={12} />
-                        <span>Scheduled for: <strong>{formatKolkataDisplay(quickDepartureTime)}</strong></span>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Vehicle, Seats, Cost Row */}
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '14px' }}>
-                    {/* Vehicle Selection */}
-                    <div>
-                      <label style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '6px', display: 'block' }}>
-                        Vehicle *
-                      </label>
-                      <select
-                        value={quickVehicleId}
-                        onChange={(e) => {
-                          const newId = e.target.value;
-                          setQuickVehicleId(newId);
-                          const v = vehicles.find((item) => item.id === newId);
-                          if (v) {
-                            const maxSeats = Math.max(1, v.capacity - 1);
-                            setQuickSeats((prev) => Math.min(prev, maxSeats));
-                          }
-                        }}
-                        required
-                        disabled={vehicles.length === 0}
-                        style={{
-                          width: '100%',
-                          padding: '9px 12px',
-                          fontSize: '0.825rem',
-                          borderRadius: '8px',
-                          border: '1px solid var(--border-medium)',
-                          backgroundColor: '#ffffff',
-                          outline: 'none',
-                        }}
-                        id="quick-vehicle-select"
-                      >
-                        {vehicles.map((v) => (
-                          <option key={v.id} value={v.id}>
-                            {v.make} {v.model} ({v.color}) &bull; {v.capacity} seats
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    {/* Seats Selection */}
-                    <div>
-                      <label style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '6px', display: 'block' }}>
-                        Seats Offered *
-                      </label>
-                      <select
-                        value={quickSeats}
-                        onChange={(e) => setQuickSeats(Number(e.target.value))}
-                        style={{
-                          width: '100%',
-                          padding: '9px 12px',
-                          fontSize: '0.825rem',
-                          borderRadius: '8px',
-                          border: '1px solid var(--border-medium)',
-                          backgroundColor: '#ffffff',
-                          outline: 'none',
-                        }}
-                        id="quick-seats-select"
-                      >
-                        {Array.from({ length: maxQuickPassengerSeats }, (_, i) => i + 1).map((num) => (
-                          <option key={num} value={num}>
-                            {num} {num === 1 ? 'Seat' : 'Seats'}
-                          </option>
-                        ))}
-                      </select>
-                      <span style={{ fontSize: '0.725rem', color: 'var(--text-muted)', marginTop: '4px', display: 'block' }}>
-                        Max {maxQuickPassengerSeats} passenger seat{maxQuickPassengerSeats > 1 ? 's' : ''} ({quickVehicle?.capacity || 4}-seater vehicle)
-                      </span>
-                    </div>
-
-                    {/* Cost Per Seat */}
-                    <div>
-                      <label style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '6px', display: 'block' }}>
-                        Cost per Seat (₹) *
-                      </label>
-                      <input
-                        type="number"
-                        min={0}
-                        value={quickCost}
-                        onChange={(e) => setQuickCost(e.target.value)}
-                        placeholder="50"
-                        style={{
-                          width: '100%',
-                          padding: '9px 12px',
-                          fontSize: '0.825rem',
-                          borderRadius: '8px',
-                          border: '1px solid var(--border-medium)',
-                          backgroundColor: '#ffffff',
-                          outline: 'none',
-                        }}
-                        id="quick-cost-input"
-                      />
-                      <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: '4px', display: 'block' }}>
-                        Fair fuel contribution (Driver sets final amount)
-                      </span>
-                      {quickRouteGuidance.available && (
-                        <div
-                          style={{
-                            marginTop: '6px',
-                            padding: '6px 8px',
-                            backgroundColor: '#f0fdf4',
-                            border: '1px solid #bbf7d0',
-                            borderRadius: '6px',
-                            fontSize: '0.7rem',
-                            color: '#166534',
-                          }}
-                        >
-                          <strong>Guidance:</strong> ~₹{quickRouteGuidance.minCost} – ₹{quickRouteGuidance.maxCost} (~{quickRouteGuidance.roadKm} km road route). Driver sets final rate.
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Final Review / Confirmation Summary Panel */}
-                  <div
-                    style={{
-                      padding: '16px',
-                      backgroundColor: '#eff6ff',
-                      borderRadius: '12px',
-                      border: '1px solid #bfdbfe',
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', fontWeight: 700, color: '#1e40af', marginBottom: '8px' }}>
-                      <ShieldCheck size={15} /> Final Quick Ride Summary:
-                    </div>
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '8px', fontSize: '0.8rem', color: '#1e3a8a' }}>
-                      <div><strong>Corridor:</strong> {selectedTemplate.origin} &rarr; {selectedTemplate.destination}</div>
-                      <div><strong>Car:</strong> {activeVehicle ? `${activeVehicle.make} ${activeVehicle.model}` : 'Registered Car'}</div>
-                      <div><strong>Time:</strong> {formatKolkataDisplay(quickDepartureTime)}</div>
-                      <div><strong>Capacity:</strong> {quickSeats} seats at ₹{quickCost || 0}/seat</div>
-                    </div>
-                  </div>
-
-                  {/* Actions Bar */}
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid var(--border-light)', paddingTop: '16px', flexWrap: 'wrap', gap: '10px' }}>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={handleTransferToCustomForm}
-                    >
-                      Customize Full Form
-                    </Button>
-
-                    <div style={{ display: 'flex', gap: '8px' }}>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="md"
-                        onClick={() => navigate('/my-rides')}
-                      >
-                        Cancel
-                      </Button>
-                      <Button
-                        type="submit"
-                        variant="primary"
-                        size="md"
-                        disabled={submitting || vehicles.length === 0}
-                        leftIcon={submitting ? <Loader2 size={16} className="animate-spin" /> : <Zap size={16} />}
-                        id="quick-ride-submit-btn"
-                      >
-                        {submitting ? 'Publishing Quick Ride...' : 'Publish Quick Ride'}
-                      </Button>
-                    </div>
-                  </div>
-                </form>
-              )}
+                <SlidersHorizontal size={16} />
+                <span>Custom Ride</span>
+              </button>
             </div>
           )}
-        </div>
-      )}
 
-      {/* ========================================================================= */}
-      {/* CUSTOM RIDE WORKFLOW (Original Full Experience Completely Preserved)      */}
-      {/* ========================================================================= */}
-      {(mode === 'custom' || editRideId) && (
-        <form
-          onSubmit={handleCustomSubmit}
-          noValidate
-          className="form-card-responsive"
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '20px',
-          }}
-        >
-          {/* Vehicle Selection */}
-          <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-              <label style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-                Registered Vehicle *
-              </label>
-              <Link to="/vehicles" style={{ fontSize: '0.75rem', color: 'var(--color-brand-600)', fontWeight: 600 }}>
-                + Manage Cars
-              </Link>
-            </div>
-            <select
-              value={selectedVehicleId}
-              onChange={(e) => {
-                const newId = e.target.value;
-                setSelectedVehicleId(newId);
-                const v = vehicles.find((item) => item.id === newId);
-                if (v) {
-                  const maxSeats = Math.max(1, v.capacity - 1);
-                  setAvailableSeats((prev) => Math.min(prev, maxSeats));
-                }
-              }}
-              required
-              disabled={vehicles.length === 0 || loadingRide}
+          {/* No Vehicles Warning */}
+          {!loadingVehicles && vehicles.length === 0 && rideCategory === 'VEHICLE' && (
+            <div
               style={{
-                width: '100%',
-                padding: '10px 12px',
-                fontSize: '0.875rem',
-                borderRadius: '8px',
-                border: '1px solid var(--border-medium)',
-                backgroundColor: vehicles.length === 0 ? 'var(--bg-subtle)' : '#ffffff',
-                outline: 'none',
+                padding: '24px',
+                backgroundColor: '#fef3c7',
+                borderRadius: '12px',
+                border: '1px solid #fde68a',
+                marginBottom: '28px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '12px',
               }}
-              id="offer-ride-vehicle-select"
             >
-              {vehicles.length === 0 ? (
-                <option value="">No registered vehicles available</option>
-              ) : (
-                vehicles.map((v) => (
-                  <option key={v.id} value={v.id}>
-                    {v.make} {v.model} ({v.color}) &bull; Capacity: {v.capacity} seats
-                  </option>
-                ))
-              )}
-            </select>
-          </div>
-
-          {/* Origin & Destination Autocomplete Fields */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '16px' }}>
-            <div>
-              <label style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '6px' }}>
-                <MapPin size={13} style={{ color: '#2563eb' }} /> Starting Landmark / Area (Origin) *
-              </label>
-              <LocationAutocomplete
-                id="offer-origin-autocomplete"
-                value={origin}
-                onChange={(val, loc) => {
-                  setOrigin(val);
-                  setOriginLocation(loc || null);
-                  clearFieldError('origin');
-                }}
-                selectedLocation={originLocation}
-                requireSelection={!editRideId}
-                errorMessage={fieldErrors.origin}
-                placeholder="e.g. Tambaram Railway Station, Velachery, OMR..."
-                required
-              />
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#92400e', fontWeight: 700 }}>
+                <Car size={18} /> No Registered Vehicles Found
+              </div>
+              <p style={{ margin: 0, fontSize: '0.875rem', color: '#78350f' }}>
+                To offer a ride in your own car, register it once below. Don&apos;t have a car? You can share an Ola/Uber/auto using <strong>Shared Cab</strong> instead.
+              </p>
+              <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                <Link to="/vehicles?returnTo=/offer-ride">
+                  <Button variant="primary" size="sm" leftIcon={<PlusCircle size={14} />}>
+                    Register a Car Now
+                  </Button>
+                </Link>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setRideCategory('CAB_SHARE')}
+                  style={{ backgroundColor: '#ffffff' }}
+                >
+                  Or Share a Cab (No Car Needed)
+                </Button>
+              </div>
             </div>
+          )}
 
-            <div>
-              <label style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '6px' }}>
-                <Navigation size={13} style={{ color: '#16a34a' }} /> Destination Landmark (Campus / Transit Node) *
-              </label>
-              <LocationAutocomplete
-                id="offer-destination-autocomplete"
-                value={destination}
-                onChange={(val, loc) => {
-                  setDestination(val);
-                  setDestLocation(loc || null);
-                  clearFieldError('destination');
-                }}
-                selectedLocation={destLocation}
-                allowCurrentLocation={false}
-                requireSelection={!editRideId}
-                errorMessage={fieldErrors.destination}
-                placeholder="e.g. VIT Chennai Campus, Kelambakkam..."
-                required
-              />
-            </div>
-          </div>
-
-          {/* Departure Date & Time */}
-          <div>
-            <label style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '6px' }}>
-              <Calendar size={13} style={{ color: 'var(--color-brand-600)' }} /> Departure Date & Time (Asia/Kolkata) *
-            </label>
-            <input
-              type="datetime-local"
-              value={departureTime}
-              min={minAllowedDateTime}
-              onChange={(e) => {
-                setDepartureTime(e.target.value);
-                clearFieldError('departureTime');
-              }}
-              required
+          {/* Success Notification */}
+          {successMsg && (
+            <div
               style={{
-                width: '100%',
-                padding: '10px 12px',
-                fontSize: '0.875rem',
-                borderRadius: '8px',
-                border: fieldErrors.departureTime ? '1.5px solid #ef4444' : '1px solid var(--border-medium)',
-                backgroundColor: '#ffffff',
-                outline: 'none',
+                padding: '16px 20px',
+                backgroundColor: '#dcfce7',
+                border: '1px solid #86efac',
+                borderRadius: '10px',
+                color: '#166534',
+                fontSize: '0.9rem',
+                marginBottom: '24px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
               }}
-              id="offer-departure-time"
-            />
-            {fieldErrors.departureTime && (
-              <span style={{ fontSize: '0.75rem', color: '#dc2626', marginTop: '4px', display: 'block', fontWeight: 500 }}>
-                {fieldErrors.departureTime}
-              </span>
-            )}
-          </div>
-
-          {/* Seats and Cost Row */}
-          <div className="responsive-two-col" style={{ gap: '16px' }}>
-            <div>
-              <label style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '6px' }}>
-                <Users size={13} /> Available Seats *
-              </label>
-              <select
-                value={availableSeats}
-                onChange={(e) => setAvailableSeats(Number(e.target.value))}
-                style={{
-                  width: '100%',
-                  padding: '10px 12px',
-                  fontSize: '0.875rem',
-                  borderRadius: '8px',
-                  border: '1px solid var(--border-medium)',
-                  backgroundColor: '#ffffff',
-                  outline: 'none',
-                }}
-                id="offer-seats-select"
-              >
-                {Array.from({ length: effectiveMaxSeats }, (_, i) => i + 1).map((num) => (
-                  <option key={num} value={num}>
-                    {num} {num === 1 ? 'Seat' : 'Seats'}
-                  </option>
-                ))}
-              </select>
-              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '4px', display: 'block' }}>
-                {editRideId && editingConfirmedSeats > 0
-                  ? `Max ${effectiveMaxSeats} passenger seats available (${editingConfirmedSeats} already booked)`
-                  : `Max ${effectiveMaxSeats} passenger seat${effectiveMaxSeats > 1 ? 's' : ''} for this ${selectedVehicle?.capacity || 4}-seater vehicle`}
-              </span>
+            >
+              <CheckCircle2 size={18} />
+              <span>{successMsg} Redirecting to My Rides...</span>
             </div>
+          )}
 
-            <div>
-              <label style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '6px', display: 'block' }}>
-                Cost per Seat (₹) *
-              </label>
-              <input
-                type="number"
-                min={0}
-                value={costPerSeat}
-                onChange={(e) => {
-                  setCostPerSeat(e.target.value);
-                  clearFieldError('costPerSeat');
-                }}
-                placeholder="e.g. 50"
-                style={{
-                  width: '100%',
-                  padding: '10px 12px',
-                  fontSize: '0.875rem',
-                  borderRadius: '8px',
-                  border: fieldErrors.costPerSeat ? '1.5px solid #ef4444' : '1px solid var(--border-medium)',
-                  backgroundColor: '#ffffff',
-                  outline: 'none',
-                }}
-                id="offer-cost-input"
-              />
-              {fieldErrors.costPerSeat && (
-                <span style={{ fontSize: '0.75rem', color: '#dc2626', marginTop: '4px', display: 'block', fontWeight: 500 }}>
-                  {fieldErrors.costPerSeat}
-                </span>
-              )}
-              <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: '4px', display: 'block' }}>
-                Fair fuel contribution (Driver sets final amount)
-              </span>
-              {routeGuidance.available ? (
-                <div
-                  style={{
-                    marginTop: '6px',
-                    padding: '8px 10px',
-                    backgroundColor: '#f0fdf4',
-                    border: '1px solid #bbf7d0',
-                    borderRadius: '6px',
-                    fontSize: '0.725rem',
-                    color: '#166534',
-                    lineHeight: '1.4',
-                  }}
-                  id="offer-cost-guidance-box"
-                >
-                  <strong>Suggested guidance:</strong> ~₹{routeGuidance.minCost} – ₹{routeGuidance.maxCost} based on ~{routeGuidance.roadKm} km estimated road distance. This is non-binding guidance to help split actual fuel expenses; you set the final contribution (not an official VIT rate).
-                </div>
-              ) : (
-                <div
-                  style={{
-                    marginTop: '6px',
-                    padding: '8px 10px',
-                    backgroundColor: '#f8fafc',
-                    border: '1px solid #e2e8f0',
-                    borderRadius: '6px',
-                    fontSize: '0.725rem',
-                    color: '#64748b',
-                    lineHeight: '1.4',
-                  }}
-                  id="offer-cost-unavailable-box"
-                >
-                  Suggested estimate is unavailable without selected map coordinates. Please enter your fair fuel contribution.
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Pickup & Dropoff Notes */}
-          <div className="responsive-two-col" style={{ gap: '16px' }}>
-            <div>
-              <label style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '6px', display: 'block' }}>
-                Pickup Instructions (Optional)
-              </label>
-              <input
-                type="text"
-                value={pickupDescription}
-                onChange={(e) => setPickupDescription(e.target.value)}
-                placeholder="e.g. Near Station Gate 2 / Bus bay"
-                style={{
-                  width: '100%',
-                  padding: '9px 12px',
-                  fontSize: '0.825rem',
-                  borderRadius: '8px',
-                  border: '1px solid var(--border-medium)',
-                  outline: 'none',
-                }}
-              />
-            </div>
-
-            <div>
-              <label style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '6px', display: 'block' }}>
-                Dropoff Instructions (Optional)
-              </label>
-              <input
-                type="text"
-                value={dropoffDescription}
-                onChange={(e) => setDropoffDescription(e.target.value)}
-                placeholder="e.g. Main Gate / Library circle"
-                style={{
-                  width: '100%',
-                  padding: '9px 12px',
-                  fontSize: '0.825rem',
-                  borderRadius: '8px',
-                  border: '1px solid var(--border-medium)',
-                  outline: 'none',
-                }}
-              />
-            </div>
-          </div>
-
-          {/* Inline Error Reminder near Submit */}
+          {/* Error Notification */}
           {error && (
-            <div style={{ padding: '10px 14px', backgroundColor: '#fef2f2', border: '1px solid #fecaca', borderRadius: '8px', color: '#991b1b', fontSize: '0.825rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <AlertCircle size={15} style={{ flexShrink: 0 }} />
+            <div
+              ref={errorBannerRef}
+              style={{
+                padding: '14px 18px',
+                backgroundColor: '#fee2e2',
+                border: '1px solid #fecaca',
+                borderRadius: '10px',
+                color: '#991b1b',
+                fontSize: '0.85rem',
+                marginBottom: '24px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+              }}
+            >
+              <AlertCircle size={16} />
               <span>{error}</span>
             </div>
           )}
 
-          {/* Submit Actions */}
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '12px', borderTop: '1px solid var(--border-light)', paddingTop: '16px' }}>
-            <Button
-              type="button"
-              variant="outline"
-              size="md"
-              onClick={() => navigate('/my-rides')}
+          {/* ========================================================================= */}
+          {/* QUICK RIDE WORKFLOW                                                       */}
+          {/* ========================================================================= */}
+          {mode === 'quick' && !editRideId && (
+            <div>
+              {loadingTemplates ? (
+                <div style={{ padding: '60px 0', textAlign: 'center', color: 'var(--text-muted)' }}>
+                  <Loader2 size={32} className="animate-spin" style={{ margin: '0 auto 12px' }} />
+                  <div>Loading your frequent commute routes...</div>
+                </div>
+              ) : !templates?.recentRide ? (
+                /* Empty State: No previous rides to repeat */
+                <div
+                  style={{
+                    padding: '44px 24px',
+                    backgroundColor: '#ffffff',
+                    borderRadius: '16px',
+                    border: '1px solid var(--border-light)',
+                    textAlign: 'center',
+                    boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
+                  }}
+                >
+                  <div
+                    style={{
+                      width: '56px',
+                      height: '56px',
+                      borderRadius: '50%',
+                      backgroundColor: '#fef08a',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      margin: '0 auto 16px',
+                      color: '#854d0e',
+                    }}
+                  >
+                    <Sparkles size={28} />
+                  </div>
+                  <h2 style={{ fontSize: '1.25rem', fontWeight: 700, margin: '0 0 8px', color: 'var(--text-primary)' }}>
+                    No Previous Commutes to Repeat Yet
+                  </h2>
+                  <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', maxWidth: '440px', margin: '0 auto 24px', lineHeight: 1.5 }}>
+                    Quick Ride saves your frequent peer corridors so you can re-publish in seconds. Once you post your first ride, it will appear here for instant 1-click repetition.
+                  </p>
+                  <Button
+                    variant="primary"
+                    size="md"
+                    onClick={() => {
+                      setMode('custom');
+                      setSearchParams({ mode: 'custom' });
+                    }}
+                    leftIcon={<PlusCircle size={16} />}
+                    id="btn-create-first-custom-ride"
+                  >
+                    Post Your First Ride (Custom Form)
+                  </Button>
+                </div>
+              ) : (
+                /* Active Quick Ride Experience */
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                  {/* Hero Action: Repeat Last Ride */}
+                  <div
+                    style={{
+                      padding: '20px 22px',
+                      backgroundColor: '#f8fafc',
+                      border: '2px solid #2563eb',
+                      borderRadius: '14px',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      flexWrap: 'wrap',
+                      gap: '12px',
+                      boxShadow: '0 2px 6px rgba(37,99,235,0.08)',
+                    }}
+                  >
+                    <div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
+                        <span
+                          style={{
+                            fontSize: '0.725rem',
+                            fontWeight: 700,
+                            backgroundColor: '#dbeafe',
+                            color: '#1d4ed8',
+                            padding: '2px 8px',
+                            borderRadius: '4px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '4px',
+                          }}
+                        >
+                          <Repeat size={12} /> Repeat Last Ride
+                        </span>
+                        <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                          Published {new Date(templates.recentRide.createdAt).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' })}
+                        </span>
+                      </div>
+                      <div style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <span>{templates.recentRide.origin}</span>
+                        <ArrowRight size={15} style={{ color: 'var(--color-brand-600)' }} />
+                        <span>{templates.recentRide.destination}</span>
+                      </div>
+                    </div>
+
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      onClick={() => applyTemplateToQuickRide(templates.recentRide!)}
+                      leftIcon={<Repeat size={14} />}
+                      id="btn-repeat-last-ride"
+                    >
+                      Load Last Ride
+                    </Button>
+                  </div>
+
+                  {/* Saved Routes Selector (if driver has multiple routes) */}
+                  {templates.routes.length > 1 && (
+                    <div>
+                      <div style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-secondary)', marginBottom: '8px' }}>
+                        Or Pick from Your Saved Commute Routes ({templates.routes.length}):
+                      </div>
+                      <div style={{ display: 'flex', gap: '8px', overflowX: 'auto', paddingBottom: '4px' }}>
+                        {templates.routes.map((rt) => {
+                          const isSelected = selectedTemplate?.id === rt.id;
+                          return (
+                            <button
+                              key={rt.id}
+                              type="button"
+                              onClick={() => applyTemplateToQuickRide(rt)}
+                              style={{
+                                padding: '8px 14px',
+                                backgroundColor: isSelected ? '#eff6ff' : '#ffffff',
+                                border: isSelected ? '1px solid #2563eb' : '1px solid var(--border-medium)',
+                                borderRadius: '8px',
+                                cursor: 'pointer',
+                                textAlign: 'left',
+                                whiteSpace: 'nowrap',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '6px',
+                                fontSize: '0.825rem',
+                                fontWeight: isSelected ? 700 : 500,
+                                color: isSelected ? '#1d4ed8' : 'var(--text-primary)',
+                                boxShadow: isSelected ? '0 1px 3px rgba(37,99,235,0.1)' : 'none',
+                              }}
+                            >
+                              <span>{rt.origin} &rarr; {rt.destination}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Inactive Vehicle Warning Banner */}
+                  {isSelectedVehicleDeleted && (
+                    <div
+                      style={{
+                        padding: '12px 16px',
+                        backgroundColor: '#fffbeb',
+                        border: '1px solid #fde68a',
+                        borderRadius: '8px',
+                        fontSize: '0.825rem',
+                        color: '#92400e',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '8px',
+                      }}
+                    >
+                      <AlertCircle size={16} />
+                      <span>The car used for this previous ride is no longer active. An active car has been selected for you below.</span>
+                    </div>
+                  )}
+
+                  {/* Quick Ride Configuration Form */}
+                  {selectedTemplate && (
+                    <form
+                      onSubmit={handleQuickSubmit}
+                      className="form-card-responsive"
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '20px',
+                      }}
+                    >
+                      {/* Route Summary Section (Pre-filled Saved Default) */}
+                      <div
+                        style={{
+                          padding: '14px 16px',
+                          backgroundColor: '#f8fafc',
+                          borderRadius: '10px',
+                          border: '1px solid var(--border-light)',
+                        }}
+                      >
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                          <span style={{ fontSize: '0.725rem', fontWeight: 700, color: '#16a34a', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                            ✓ Reused Route Corridor
+                          </span>
+                          <button
+                            type="button"
+                            onClick={handleTransferToCustomForm}
+                            style={{
+                              background: 'none',
+                              border: 'none',
+                              fontSize: '0.75rem',
+                              color: 'var(--color-brand-600)',
+                              fontWeight: 600,
+                              cursor: 'pointer',
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: '2px',
+                            }}
+                          >
+                            Change route in full form <ChevronRight size={12} />
+                          </button>
+                        </div>
+
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-primary)' }}>
+                            <MapPin size={15} style={{ color: '#2563eb' }} />
+                            <span>Origin: {selectedTemplate.origin}</span>
+                          </div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-primary)' }}>
+                            <Navigation size={15} style={{ color: '#16a34a' }} />
+                            <span>Destination: {selectedTemplate.destination}</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Required Departure Date & Time Selection (Asia/Kolkata) */}
+                      <div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                          <label style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                            <Calendar size={14} style={{ color: 'var(--color-brand-600)' }} />
+                            Departure Date & Time (Asia/Kolkata) *
+                          </label>
+                          <span style={{ fontSize: '0.725rem', color: '#dc2626', fontWeight: 600 }}>
+                            Required for new ride
+                          </span>
+                        </div>
+
+                        {/* Quick Preset Buttons */}
+                        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '10px' }}>
+                          <button
+                            type="button"
+                            onClick={() => setQuickPresetTime(30)}
+                            style={{
+                              padding: '4px 10px',
+                              fontSize: '0.75rem',
+                              backgroundColor: '#f1f5f9',
+                              border: '1px solid var(--border-medium)',
+                              borderRadius: '6px',
+                              cursor: 'pointer',
+                              fontWeight: 600,
+                              color: 'var(--text-secondary)',
+                            }}
+                          >
+                            +30 Mins
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setQuickPresetTime(60)}
+                            style={{
+                              padding: '4px 10px',
+                              fontSize: '0.75rem',
+                              backgroundColor: '#f1f5f9',
+                              border: '1px solid var(--border-medium)',
+                              borderRadius: '6px',
+                              cursor: 'pointer',
+                              fontWeight: 600,
+                              color: 'var(--text-secondary)',
+                            }}
+                          >
+                            +1 Hour
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setQuickPresetTime(120)}
+                            style={{
+                              padding: '4px 10px',
+                              fontSize: '0.75rem',
+                              backgroundColor: '#f1f5f9',
+                              border: '1px solid var(--border-medium)',
+                              borderRadius: '6px',
+                              cursor: 'pointer',
+                              fontWeight: 600,
+                              color: 'var(--text-secondary)',
+                            }}
+                          >
+                            +2 Hours
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setQuickPresetTime(0, 8, 30)}
+                            style={{
+                              padding: '4px 10px',
+                              fontSize: '0.75rem',
+                              backgroundColor: '#f1f5f9',
+                              border: '1px solid var(--border-medium)',
+                              borderRadius: '6px',
+                              cursor: 'pointer',
+                              fontWeight: 600,
+                              color: 'var(--text-secondary)',
+                            }}
+                          >
+                            Tomorrow 8:30 AM
+                          </button>
+                        </div>
+
+                        <input
+                          type="datetime-local"
+                          value={quickDepartureTime}
+                          min={minAllowedDateTime}
+                          onChange={(e) => setQuickDepartureTime(e.target.value)}
+                          required
+                          style={{
+                            width: '100%',
+                            padding: '10px 12px',
+                            fontSize: '0.875rem',
+                            borderRadius: '8px',
+                            border: '1px solid var(--border-medium)',
+                            backgroundColor: '#ffffff',
+                            outline: 'none',
+                          }}
+                          id="quick-departure-time"
+                        />
+
+                        {quickDepartureTime && (
+                          <div style={{ marginTop: '6px', fontSize: '0.75rem', color: '#166534', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                            <Clock size={12} />
+                            <span>Scheduled for: <strong>{formatKolkataDisplay(quickDepartureTime)}</strong></span>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Vehicle, Seats, Cost Row */}
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '14px' }}>
+                        {/* Vehicle Selection */}
+                        <div>
+                          <label style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '6px', display: 'block' }}>
+                            Vehicle *
+                          </label>
+                          <select
+                            value={quickVehicleId}
+                            onChange={(e) => {
+                              const newId = e.target.value;
+                              setQuickVehicleId(newId);
+                              const v = vehicles.find((item) => item.id === newId);
+                              if (v) {
+                                const maxSeats = Math.max(1, v.capacity - 1);
+                                setQuickSeats((prev) => Math.min(prev, maxSeats));
+                              }
+                            }}
+                            required
+                            disabled={vehicles.length === 0}
+                            style={{
+                              width: '100%',
+                              padding: '9px 12px',
+                              fontSize: '0.825rem',
+                              borderRadius: '8px',
+                              border: '1px solid var(--border-medium)',
+                              backgroundColor: '#ffffff',
+                              outline: 'none',
+                            }}
+                            id="quick-vehicle-select"
+                          >
+                            {vehicles.map((v) => (
+                              <option key={v.id} value={v.id}>
+                                {v.make} {v.model} ({v.color}) &bull; {v.capacity} seats
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        {/* Seats Selection */}
+                        <div>
+                          <label style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '6px', display: 'block' }}>
+                            Seats Offered *
+                          </label>
+                          <select
+                            value={quickSeats}
+                            onChange={(e) => setQuickSeats(Number(e.target.value))}
+                            style={{
+                              width: '100%',
+                              padding: '9px 12px',
+                              fontSize: '0.825rem',
+                              borderRadius: '8px',
+                              border: '1px solid var(--border-medium)',
+                              backgroundColor: '#ffffff',
+                              outline: 'none',
+                            }}
+                            id="quick-seats-select"
+                          >
+                            {Array.from({ length: maxQuickPassengerSeats }, (_, i) => i + 1).map((num) => (
+                              <option key={num} value={num}>
+                                {num} {num === 1 ? 'Seat' : 'Seats'}
+                              </option>
+                            ))}
+                          </select>
+                          <span style={{ fontSize: '0.725rem', color: 'var(--text-muted)', marginTop: '4px', display: 'block' }}>
+                            Max {maxQuickPassengerSeats} passenger seat{maxQuickPassengerSeats > 1 ? 's' : ''} ({quickVehicle?.capacity || 4}-seater vehicle)
+                          </span>
+                        </div>
+
+                        {/* Cost Per Seat */}
+                        <div>
+                          <label style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '6px', display: 'block' }}>
+                            Cost per Seat (₹) *
+                          </label>
+                          <input
+                            type="number"
+                            min={0}
+                            value={quickCost}
+                            onChange={(e) => setQuickCost(e.target.value)}
+                            placeholder="50"
+                            style={{
+                              width: '100%',
+                              padding: '9px 12px',
+                              fontSize: '0.825rem',
+                              borderRadius: '8px',
+                              border: '1px solid var(--border-medium)',
+                              backgroundColor: '#ffffff',
+                              outline: 'none',
+                            }}
+                            id="quick-cost-input"
+                          />
+                          <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: '4px', display: 'block' }}>
+                            Fair fuel contribution (Driver sets final amount)
+                          </span>
+                          {quickRouteGuidance.available && (
+                            <div
+                              style={{
+                                marginTop: '6px',
+                                padding: '6px 8px',
+                                backgroundColor: '#f0fdf4',
+                                border: '1px solid #bbf7d0',
+                                borderRadius: '6px',
+                                fontSize: '0.7rem',
+                                color: '#166534',
+                              }}
+                            >
+                              <strong>Guidance:</strong> ~₹{quickRouteGuidance.minCost} – ₹{quickRouteGuidance.maxCost} (~{quickRouteGuidance.roadKm} km road route). Driver sets final rate.
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Final Review / Confirmation Summary Panel */}
+                      <div
+                        style={{
+                          padding: '16px',
+                          backgroundColor: '#eff6ff',
+                          borderRadius: '12px',
+                          border: '1px solid #bfdbfe',
+                        }}
+                      >
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', fontWeight: 700, color: '#1e40af', marginBottom: '8px' }}>
+                          <ShieldCheck size={15} /> Final Quick Ride Summary:
+                        </div>
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '8px', fontSize: '0.8rem', color: '#1e3a8a' }}>
+                          <div><strong>Corridor:</strong> {selectedTemplate.origin} &rarr; {selectedTemplate.destination}</div>
+                          <div><strong>Car:</strong> {activeVehicle ? `${activeVehicle.make} ${activeVehicle.model}` : 'Registered Car'}</div>
+                          <div><strong>Time:</strong> {formatKolkataDisplay(quickDepartureTime)}</div>
+                          <div><strong>Capacity:</strong> {quickSeats} seats at ₹{quickCost || 0}/seat</div>
+                        </div>
+                      </div>
+
+                      {/* Actions Bar */}
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid var(--border-light)', paddingTop: '16px', flexWrap: 'wrap', gap: '10px' }}>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={handleTransferToCustomForm}
+                        >
+                          Customize Full Form
+                        </Button>
+
+                        <div style={{ display: 'flex', gap: '8px' }}>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="md"
+                            onClick={() => navigate('/my-rides')}
+                          >
+                            Cancel
+                          </Button>
+                          <Button
+                            type="submit"
+                            variant="primary"
+                            size="md"
+                            disabled={submitting || vehicles.length === 0}
+                            leftIcon={submitting ? <Loader2 size={16} className="animate-spin" /> : <Zap size={16} />}
+                            id="quick-ride-submit-btn"
+                          >
+                            {submitting ? 'Publishing Quick Ride...' : 'Publish Quick Ride'}
+                          </Button>
+                        </div>
+                      </div>
+                    </form>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* ========================================================================= */}
+          {/* CUSTOM RIDE WORKFLOW (Original Full Experience Completely Preserved)      */}
+          {/* ========================================================================= */}
+          {(mode === 'custom' || editRideId) && (
+            <form
+              onSubmit={handleCustomSubmit}
+              noValidate
+              className="form-card-responsive"
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '20px',
+              }}
             >
-              Cancel
-            </Button>
-            <Button
-              type="submit"
-              variant="primary"
-              size="md"
-              disabled={submitting || vehicles.length === 0}
-              leftIcon={submitting ? <Loader2 size={16} className="animate-spin" /> : <Car size={16} />}
-              id="offer-ride-submit-btn"
-            >
-              {submitting ? 'Saving Ride...' : editRideId ? 'Save Changes' : 'Publish Ride to Campus'}
-            </Button>
-          </div>
-        </form>
-      )}
+              {/* Vehicle Selection */}
+              <div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                  <label style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+                    Registered Vehicle *
+                  </label>
+                  <Link to="/vehicles" style={{ fontSize: '0.75rem', color: 'var(--color-brand-600)', fontWeight: 600 }}>
+                    + Manage Cars
+                  </Link>
+                </div>
+                <select
+                  value={selectedVehicleId}
+                  onChange={(e) => {
+                    const newId = e.target.value;
+                    setSelectedVehicleId(newId);
+                    const v = vehicles.find((item) => item.id === newId);
+                    if (v) {
+                      const maxSeats = Math.max(1, v.capacity - 1);
+                      setAvailableSeats((prev) => Math.min(prev, maxSeats));
+                    }
+                  }}
+                  required
+                  disabled={vehicles.length === 0 || loadingRide}
+                  style={{
+                    width: '100%',
+                    padding: '10px 12px',
+                    fontSize: '0.875rem',
+                    borderRadius: '8px',
+                    border: '1px solid var(--border-medium)',
+                    backgroundColor: vehicles.length === 0 ? 'var(--bg-subtle)' : '#ffffff',
+                    outline: 'none',
+                  }}
+                  id="offer-ride-vehicle-select"
+                >
+                  {vehicles.length === 0 ? (
+                    <option value="">No registered vehicles available</option>
+                  ) : (
+                    vehicles.map((v) => (
+                      <option key={v.id} value={v.id}>
+                        {v.make} {v.model} ({v.color}) &bull; Capacity: {v.capacity} seats
+                      </option>
+                    ))
+                  )}
+                </select>
+              </div>
+
+              {/* Origin & Destination Autocomplete Fields */}
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '16px' }}>
+                <div>
+                  <label style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '6px' }}>
+                    <MapPin size={13} style={{ color: '#2563eb' }} /> Starting Landmark / Area (Origin) *
+                  </label>
+                  <LocationAutocomplete
+                    id="offer-origin-autocomplete"
+                    value={origin}
+                    onChange={(val, loc) => {
+                      setOrigin(val);
+                      setOriginLocation(loc || null);
+                      clearFieldError('origin');
+                    }}
+                    selectedLocation={originLocation}
+                    requireSelection={!editRideId}
+                    errorMessage={fieldErrors.origin}
+                    placeholder="e.g. Tambaram Railway Station, Velachery, OMR..."
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '6px' }}>
+                    <Navigation size={13} style={{ color: '#16a34a' }} /> Destination Landmark (Campus / Transit Node) *
+                  </label>
+                  <LocationAutocomplete
+                    id="offer-destination-autocomplete"
+                    value={destination}
+                    onChange={(val, loc) => {
+                      setDestination(val);
+                      setDestLocation(loc || null);
+                      clearFieldError('destination');
+                    }}
+                    selectedLocation={destLocation}
+                    allowCurrentLocation={false}
+                    requireSelection={!editRideId}
+                    errorMessage={fieldErrors.destination}
+                    placeholder="e.g. VIT Chennai Campus, Kelambakkam..."
+                    required
+                  />
+                </div>
+              </div>
+
+              {/* Departure Date & Time */}
+              <div>
+                <label style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '6px' }}>
+                  <Calendar size={13} style={{ color: 'var(--color-brand-600)' }} /> Departure Date & Time (Asia/Kolkata) *
+                </label>
+                <input
+                  type="datetime-local"
+                  value={departureTime}
+                  min={minAllowedDateTime}
+                  onChange={(e) => {
+                    setDepartureTime(e.target.value);
+                    clearFieldError('departureTime');
+                  }}
+                  required
+                  style={{
+                    width: '100%',
+                    padding: '10px 12px',
+                    fontSize: '0.875rem',
+                    borderRadius: '8px',
+                    border: fieldErrors.departureTime ? '1.5px solid #ef4444' : '1px solid var(--border-medium)',
+                    backgroundColor: '#ffffff',
+                    outline: 'none',
+                  }}
+                  id="offer-departure-time"
+                />
+                {fieldErrors.departureTime && (
+                  <span style={{ fontSize: '0.75rem', color: '#dc2626', marginTop: '4px', display: 'block', fontWeight: 500 }}>
+                    {fieldErrors.departureTime}
+                  </span>
+                )}
+              </div>
+
+              {/* Seats and Cost Row */}
+              <div className="responsive-two-col" style={{ gap: '16px' }}>
+                <div>
+                  <label style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '6px' }}>
+                    <Users size={13} /> Available Seats *
+                  </label>
+                  <select
+                    value={availableSeats}
+                    onChange={(e) => setAvailableSeats(Number(e.target.value))}
+                    style={{
+                      width: '100%',
+                      padding: '10px 12px',
+                      fontSize: '0.875rem',
+                      borderRadius: '8px',
+                      border: '1px solid var(--border-medium)',
+                      backgroundColor: '#ffffff',
+                      outline: 'none',
+                    }}
+                    id="offer-seats-select"
+                  >
+                    {Array.from({ length: effectiveMaxSeats }, (_, i) => i + 1).map((num) => (
+                      <option key={num} value={num}>
+                        {num} {num === 1 ? 'Seat' : 'Seats'}
+                      </option>
+                    ))}
+                  </select>
+                  <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '4px', display: 'block' }}>
+                    {editRideId && editingConfirmedSeats > 0
+                      ? `Max ${effectiveMaxSeats} passenger seats available (${editingConfirmedSeats} already booked)`
+                      : `Max ${effectiveMaxSeats} passenger seat${effectiveMaxSeats > 1 ? 's' : ''} for this ${selectedVehicle?.capacity || 4}-seater vehicle`}
+                  </span>
+                </div>
+
+                <div>
+                  <label style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '6px', display: 'block' }}>
+                    Cost per Seat (₹) *
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    value={costPerSeat}
+                    onChange={(e) => {
+                      setCostPerSeat(e.target.value);
+                      clearFieldError('costPerSeat');
+                    }}
+                    placeholder="e.g. 50"
+                    style={{
+                      width: '100%',
+                      padding: '10px 12px',
+                      fontSize: '0.875rem',
+                      borderRadius: '8px',
+                      border: fieldErrors.costPerSeat ? '1.5px solid #ef4444' : '1px solid var(--border-medium)',
+                      backgroundColor: '#ffffff',
+                      outline: 'none',
+                    }}
+                    id="offer-cost-input"
+                  />
+                  {fieldErrors.costPerSeat && (
+                    <span style={{ fontSize: '0.75rem', color: '#dc2626', marginTop: '4px', display: 'block', fontWeight: 500 }}>
+                      {fieldErrors.costPerSeat}
+                    </span>
+                  )}
+                  <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: '4px', display: 'block' }}>
+                    Fair fuel contribution (Driver sets final amount)
+                  </span>
+                  {routeGuidance.available ? (
+                    <div
+                      style={{
+                        marginTop: '6px',
+                        padding: '8px 10px',
+                        backgroundColor: '#f0fdf4',
+                        border: '1px solid #bbf7d0',
+                        borderRadius: '6px',
+                        fontSize: '0.725rem',
+                        color: '#166534',
+                        lineHeight: '1.4',
+                      }}
+                      id="offer-cost-guidance-box"
+                    >
+                      <strong>Suggested guidance:</strong> ~₹{routeGuidance.minCost} – ₹{routeGuidance.maxCost} based on ~{routeGuidance.roadKm} km estimated road distance. This is non-binding guidance to help split actual fuel expenses; you set the final contribution (not an official VIT rate).
+                    </div>
+                  ) : (
+                    <div
+                      style={{
+                        marginTop: '6px',
+                        padding: '8px 10px',
+                        backgroundColor: '#f8fafc',
+                        border: '1px solid #e2e8f0',
+                        borderRadius: '6px',
+                        fontSize: '0.725rem',
+                        color: '#64748b',
+                        lineHeight: '1.4',
+                      }}
+                      id="offer-cost-unavailable-box"
+                    >
+                      Suggested estimate is unavailable without selected map coordinates. Please enter your fair fuel contribution.
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Pickup & Dropoff Notes */}
+              <div className="responsive-two-col" style={{ gap: '16px' }}>
+                <div>
+                  <label style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '6px', display: 'block' }}>
+                    Pickup Instructions (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    value={pickupDescription}
+                    onChange={(e) => setPickupDescription(e.target.value)}
+                    placeholder="e.g. Near Station Gate 2 / Bus bay"
+                    style={{
+                      width: '100%',
+                      padding: '9px 12px',
+                      fontSize: '0.825rem',
+                      borderRadius: '8px',
+                      border: '1px solid var(--border-medium)',
+                      outline: 'none',
+                    }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '6px', display: 'block' }}>
+                    Dropoff Instructions (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    value={dropoffDescription}
+                    onChange={(e) => setDropoffDescription(e.target.value)}
+                    placeholder="e.g. Main Gate / Library circle"
+                    style={{
+                      width: '100%',
+                      padding: '9px 12px',
+                      fontSize: '0.825rem',
+                      borderRadius: '8px',
+                      border: '1px solid var(--border-medium)',
+                      outline: 'none',
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* Inline Error Reminder near Submit */}
+              {error && (
+                <div style={{ padding: '10px 14px', backgroundColor: '#fef2f2', border: '1px solid #fecaca', borderRadius: '8px', color: '#991b1b', fontSize: '0.825rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <AlertCircle size={15} style={{ flexShrink: 0 }} />
+                  <span>{error}</span>
+                </div>
+              )}
+
+              {/* Submit Actions */}
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '12px', borderTop: '1px solid var(--border-light)', paddingTop: '16px' }}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="md"
+                  onClick={() => navigate('/my-rides')}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  variant="primary"
+                  size="md"
+                  disabled={submitting || vehicles.length === 0}
+                  leftIcon={submitting ? <Loader2 size={16} className="animate-spin" /> : <Car size={16} />}
+                  id="offer-ride-submit-btn"
+                >
+                  {submitting ? 'Saving Ride...' : editRideId ? 'Save Changes' : 'Publish Ride to Campus'}
+                </Button>
+              </div>
+            </form>
+          )}
         </>
       )}
     </PageShell>
