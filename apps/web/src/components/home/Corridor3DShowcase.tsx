@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { ArrowRight, Compass, MapPin, Sparkles } from 'lucide-react';
 
 interface CorridorStop {
@@ -30,8 +31,8 @@ const CORRIDOR_STOPS: CorridorStop[] = [
     id: 'kelambakkam',
     label: 'Kelambakkam',
     searchQuery: 'Kelambakkam',
-    x: -5,
-    z: -1.6,
+    x: -5.2,
+    z: -3.2,
     eta: '~12 mins',
     typicalSplit: '₹40 – ₹70 / seat',
     note: 'OMR junction & bus transit corridor',
@@ -41,8 +42,8 @@ const CORRIDOR_STOPS: CorridorStop[] = [
     id: 'tambaram',
     label: 'Tambaram',
     searchQuery: 'Tambaram Railway Station',
-    x: 1,
-    z: -0.7,
+    x: 1.2,
+    z: -3.2,
     eta: '~25 mins',
     typicalSplit: '₹90 – ₹150 / seat',
     note: 'Most popular student train & GST Road hub',
@@ -52,8 +53,8 @@ const CORRIDOR_STOPS: CorridorStop[] = [
     id: 'airport',
     label: 'Airport',
     searchQuery: 'Chennai International Airport',
-    x: 10.6,
-    z: -3.4,
+    x: 10.2,
+    z: -3.6,
     eta: '~45 mins',
     typicalSplit: '₹150 – ₹220 / seat',
     note: 'Ideal for Shared Cabs during semester breaks',
@@ -91,19 +92,21 @@ export const Corridor3DShowcase: React.FC<Corridor3DShowcaseProps> = ({
     }
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.toneMapping = THREE.NoToneMapping;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     el.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
     const camera = new THREE.OrthographicCamera(-15, 15, 6, -6, 0.1, 100);
-    camera.position.set(0, 15, 19);
-    camera.lookAt(0, 0, 0);
+    camera.position.set(0, 14.5, 20);
+    camera.lookAt(0, 0.2, 0);
 
-    // Studio lighting tuned to brand indigo/blue
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x1e3a8a, 0.9));
-    const dirLight = new THREE.DirectionalLight(0xffffff, 0.7);
-    dirLight.position.set(-8, 17, 9);
+    // Bright physically-scaled lighting for Three.js r155+ (crisp whites & vibrant car)
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x8fa0ff, 2.2));
+    const dirLight = new THREE.DirectionalLight(0xfff2df, 2.0);
+    dirLight.position.set(-8, 16, 8);
     dirLight.castShadow = true;
     dirLight.shadow.mapSize.set(2048, 2048);
     const sc = dirLight.shadow.camera;
@@ -162,30 +165,94 @@ export const Corridor3DShowcase: React.FC<Corridor3DShowcaseProps> = ({
     ground.rotation.x = -Math.PI / 2;
     ground.castShadow = false;
 
-    // Stylized Chennai terrain & water/campus zones
-    const addBlob = (x: number, z: number, rx: number, rz: number, color: number) => {
-      const m = addMesh(
-        new THREE.CylinderGeometry(1, 1, 0.04, 48),
-        color,
-        x,
-        0.02,
-        z,
-      );
-      m.scale.set(rx, 1, rz);
+    // Stylized Chennai terrain & irregular wavy lakes (staggered Y heights to prevent z-fighting)
+    const addWavyPatch = (
+      cx: number,
+      cz: number,
+      pts: [number, number][],
+      color: number,
+      y: number,
+    ) => {
+      const shape = new THREE.Shape();
+      const vecs = pts.map(([px, pz]) => new THREE.Vector2(px, pz));
+      const curve = new THREE.SplineCurve([...vecs, vecs[0]]);
+      const sampled = curve.getPoints(48);
+      shape.moveTo(sampled[0].x, sampled[0].y);
+      sampled.slice(1).forEach((p) => shape.lineTo(p.x, p.y));
+      const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.04, bevelEnabled: false });
+      const m = addMesh(geo, color, cx, y, cz);
+      m.rotation.x = -Math.PI / 2;
       m.castShadow = false;
     };
-    addBlob(-7, -2, 4.4, 2.0, 0x1d4ed8);
-    addBlob(5, 3, 5.2, 2.1, 0x0284c7);
-    addBlob(6, 3.2, 3.1, 1.3, 0x38bdf8);
-    addBlob(-11, 4, 4.2, 2.0, 0x1e40af);
 
-    // Low-poly hills
+    addWavyPatch(
+      -7,
+      -2.5,
+      [
+        [-4.2, -0.6],
+        [-1.8, -2.0],
+        [1.6, -1.7],
+        [4.1, -0.3],
+        [3.2, 1.5],
+        [-0.4, 2.0],
+        [-3.6, 1.3],
+      ],
+      0x2952d9,
+      0.015,
+    );
+    addWavyPatch(
+      5.2,
+      2.6,
+      [
+        [-5.0, -0.5],
+        [-2.4, -1.9],
+        [1.4, -1.4],
+        [4.6, -1.7],
+        [5.2, 0.4],
+        [2.6, 2.0],
+        [-1.2, 1.7],
+        [-4.4, 1.4],
+      ],
+      0x0ea5e9,
+      0.02,
+    );
+    addWavyPatch(
+      6.1,
+      2.7,
+      [
+        [-2.8, -0.3],
+        [-1.0, -1.2],
+        [1.3, -0.9],
+        [2.9, 0.1],
+        [1.8, 1.2],
+        [-0.8, 1.0],
+        [-2.4, 0.7],
+      ],
+      0x38bdf8,
+      0.065,
+    );
+    addWavyPatch(
+      -10.8,
+      3.8,
+      [
+        [-3.8, -0.5],
+        [-1.2, -1.7],
+        [2.1, -1.4],
+        [3.8, 0.2],
+        [2.2, 1.6],
+        [-1.5, 1.5],
+      ],
+      0x2563eb,
+      0.015,
+    );
+
+    // Low-poly hills (lowered right peak so it clears the search card)
     [
-      [-9, -4.2, 2.5],
-      [-7.4, -4.6, 1.7],
-      [3, -5.0, 2.8],
-      [4.8, -4.6, 1.9],
-      [13, 1.5, 2.2],
+      [-9.2, -4.4, 2.3],
+      [-7.4, -4.8, 1.6],
+      [3.0, -4.6, 1.85],
+      [4.8, -4.4, 1.45],
+      [13.0, 1.5, 1.7],
     ].forEach(([x, z, h]) => {
       addMesh(
         new THREE.ConeGeometry(h * 0.6, h, 4),
@@ -196,28 +263,29 @@ export const Corridor3DShowcase: React.FC<Corridor3DShowcaseProps> = ({
       );
     });
 
-    // Emerald campus trees
+    // Emerald campus trees (positioned off to the sides/back so no tree blocks the car)
     [
-      [-4, -2.6],
-      [-3.2, -3.1],
-      [0, 3.6],
-      [9, 0.8],
-      [-13, 0],
-      [8, -4],
-      [-8.5, 3.4],
+      [-6.8, -4.0],
+      [-3.4, -4.2],
+      [-13.6, 1.8],
+      [13.4, -0.4],
+      [-13.2, -1.2],
+      [8.2, -4.2],
+      [-10.8, -3.2],
     ].forEach(([x, z]) => {
       addMesh(new THREE.CylinderGeometry(0.1, 0.1, 0.5, 8), 0x78350f, x, 0.25, z);
       addMesh(new THREE.SphereGeometry(0.5, 20, 16), 0x10b981, x, 0.9, z);
     });
 
-    // Corridor road spline
+    // Corridor road spline (extended cleanly to the right edge)
     const curvePoints = [
-      [-12, 2.2],
+      [-12.5, 2.2],
       [-6, 0.2],
       [-1, 2],
       [4, -0.6],
       [7, -2],
       [11, -1.6],
+      [15.2, -1.1],
     ].map(([x, z]) => new THREE.Vector3(x, 0.08, z));
     const path = new THREE.CatmullRomCurve3(curvePoints);
 
@@ -241,13 +309,19 @@ export const Corridor3DShowcase: React.FC<Corridor3DShowcaseProps> = ({
       dash.castShadow = false;
     }
 
-    // Destination 3D pins
-    const pulseRings: THREE.Mesh[] = [];
+    // Bright white 3D destination pins (no floating rings)
+    const brightWhiteMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      roughness: 0.25,
+      metalness: 0.02,
+      emissive: 0xffffff,
+      emissiveIntensity: 0.12,
+    });
     CORRIDOR_STOPS.slice(1).forEach((stop) => {
-      addMesh(new THREE.SphereGeometry(0.52, 32, 24), 0xffffff, stop.x, 1.75, stop.z);
+      addMesh(new THREE.SphereGeometry(0.52, 32, 24), brightWhiteMat, stop.x, 1.75, stop.z);
       const cone = addMesh(
         new THREE.ConeGeometry(0.46, 1.05, 32),
-        0xffffff,
+        brightWhiteMat,
         stop.x,
         0.88,
         stop.z,
@@ -255,158 +329,161 @@ export const Corridor3DShowcase: React.FC<Corridor3DShowcaseProps> = ({
       cone.rotation.x = Math.PI;
       addMesh(
         new THREE.SphereGeometry(0.26, 24, 16),
-        makeMat(stop.pinColor, stop.pinColor, 0.35),
+        makeMat(stop.pinColor, stop.pinColor, 0.2),
         stop.x,
         1.8,
         stop.z + 0.36,
       );
-      const ring = addMesh(
-        new THREE.RingGeometry(0.45, 0.65, 32),
-        new THREE.MeshBasicMaterial({
-          color: stop.pinColor,
-          transparent: true,
-          opacity: 0.45,
-          side: THREE.DoubleSide,
-        }),
-        stop.x,
-        0.07,
-        stop.z,
-      );
-      ring.rotation.x = -Math.PI / 2;
-      ring.castShadow = false;
-      pulseRings.push(ring);
     });
 
-    // VIT Chennai Campus landmark building
-    addBox(2.1, 1.05, 1.25, 0xffffff, -11, 0.52, 0.2);
-    const roof = addMesh(
-      new THREE.ConeGeometry(1.55, 0.78, 4),
-      0xf59e0b,
+    // VIT Chennai Campus landmark (wider wing + taller central academic tower & more windows)
+    addMesh(new THREE.BoxGeometry(2.8, 0.95, 1.3), brightWhiteMat, -11, 0.48, 0.2);
+    addMesh(new THREE.BoxGeometry(1.35, 1.85, 1.35), brightWhiteMat, -11, 0.92, 0.2);
+    const sideRoof = addBox(2.92, 0.14, 1.42, 0xfbbf24, -11, 1.0, 0.2);
+    sideRoof.castShadow = false;
+    const mainRoof = addMesh(
+      new THREE.ConeGeometry(1.18, 0.72, 4),
+      0xfbbf24,
       -11,
-      1.42,
+      2.2,
       0.2,
     );
-    roof.rotation.y = Math.PI / 4;
-    roof.scale.z = 0.65;
-    [-11.6, -11, -10.4].forEach((wx) => {
-      addBox(0.28, 0.5, 0.05, 0x2563eb, wx, 0.44, 0.85);
+    mainRoof.rotation.y = Math.PI / 4;
+    mainRoof.scale.z = 0.85;
+    // Lower wing windows
+    [-12.05, -11.55, -10.45, -9.95].forEach((wx) => {
+      addBox(0.22, 0.34, 0.05, 0x2563eb, wx, 0.56, 0.87);
+    });
+    // Central tower windows (2 rows x 2 cols)
+    [0.75, 1.35].forEach((wy) => {
+      [-11.28, -10.72].forEach((wx) => {
+        addBox(0.24, 0.3, 0.05, 0x2563eb, wx, wy, 0.9);
+      });
     });
 
-    // Detailed VIT Carpool vehicle
+    // Sleek rounded VIT Carpool car with sloped cabin & split side windows
     const car = new THREE.Group();
     scene.add(car);
 
-    const extrudePart = (
-      pts: [number, number][],
-      depth: number,
-      color: number,
-      y: number,
-    ) => {
-      const shape = new THREE.Shape();
-      shape.moveTo(pts[0][0], pts[0][1]);
-      pts.slice(1).forEach(([px, py]) => shape.lineTo(px, py));
-      const geo = new THREE.ExtrudeGeometry(shape, {
-        depth,
-        bevelEnabled: true,
-        bevelSize: 0.12,
-        bevelThickness: 0.12,
-        bevelSegments: 4,
-      });
-      return addMesh(geo, color, 0, y, -depth / 2, car);
+    // Rounded lower body (amber-gold)
+    addMesh(
+      new RoundedBoxGeometry(3.5, 0.7, 1.65, 4, 0.24),
+      0xf59e0b,
+      0,
+      0.72,
+      0,
+      car,
+    );
+
+    // Sloped cabin extruded along Z (front points +X)
+    const cabinShape = new THREE.Shape();
+    cabinShape.moveTo(-1.15, 0);
+    cabinShape.lineTo(1.05, 0);
+    cabinShape.lineTo(0.45, 0.72);
+    cabinShape.lineTo(-0.82, 0.72);
+    cabinShape.closePath();
+    const cabinGeo = new THREE.ExtrudeGeometry(cabinShape, {
+      depth: 1.36,
+      bevelEnabled: true,
+      bevelSize: 0.1,
+      bevelThickness: 0.1,
+      bevelSegments: 4,
+    });
+    cabinGeo.translate(0, 1.02, -0.68);
+    addMesh(cabinGeo, brightWhiteMat, 0, 0, 0, car);
+
+    // Two split sloped side windows (rear + front) on each side
+    const windowMat = makeMat(0x1e3a8a, 0x0f172a, 0.1);
+    const makeSlopedWindow = (pts: [number, number][], zPos: number) => {
+      const ws = new THREE.Shape();
+      ws.moveTo(pts[0][0], pts[0][1]);
+      pts.slice(1).forEach(([px, py]) => ws.lineTo(px, py));
+      ws.closePath();
+      const wg = new THREE.ExtrudeGeometry(ws, { depth: 0.04, bevelEnabled: false });
+      return addMesh(wg, windowMat, 0, 1.07, zPos, car);
     };
 
-    // Lower body in brand amber-gold + white cabin
-    extrudePart(
-      [
-        [-1.7, 0],
-        [1.7, 0],
-        [1.75, 0.55],
-        [1.1, 0.7],
-        [-1.7, 0.7],
-      ],
-      1.6,
-      0xf59e0b,
-      0.45,
-    );
-    extrudePart(
-      [
-        [-1.55, 0],
-        [0.95, 0],
-        [0.35, 0.8],
-        [-1.4, 0.8],
-      ],
-      1.45,
-      0xffffff,
-      1.18,
-    );
-
-    const headlightMat = makeMat(0xfef08a, 0xfef08a, 0.7);
+    const headlightMat = makeMat(0xfef08a, 0xfef08a, 0.9);
     [1, -1].forEach((side) => {
-      extrudePart(
+      const zOff = side > 0 ? 0.76 : -0.8;
+      // Rear window
+      makeSlopedWindow(
         [
-          [-1.35, 0.08],
-          [-0.55, 0.08],
-          [-0.55, 0.66],
-          [-1.25, 0.66],
+          [-0.96, 0.06],
+          [-0.14, 0.06],
+          [-0.14, 0.58],
+          [-0.74, 0.58],
         ],
-        0.02,
-        0x1e3a8a,
-        1.2,
-      ).position.z = side * 0.83;
-      extrudePart(
+        zOff,
+      );
+      // Front window (sloped windscreen pillar)
+      makeSlopedWindow(
         [
-          [-0.35, 0.08],
-          [0.65, 0.08],
-          [0.28, 0.66],
-          [-0.35, 0.66],
+          [-0.02, 0.06],
+          [0.86, 0.06],
+          [0.36, 0.58],
+          [-0.02, 0.58],
         ],
-        0.02,
-        0x1e3a8a,
-        1.2,
-      ).position.z = side * 0.83;
+        zOff,
+      );
 
-      [-1.05, 1.05].forEach((wx) => {
+      [-1.02, 1.02].forEach((wx) => {
         const tire = addMesh(
-          new THREE.CylinderGeometry(0.42, 0.42, 0.35, 32),
+          new THREE.CylinderGeometry(0.38, 0.38, 0.32, 32),
           0x0f172a,
           wx,
-          0.42,
-          side * 0.82,
+          0.38,
+          side * 0.8,
           car,
         );
         tire.rotation.x = Math.PI / 2;
         const rim = addMesh(
-          new THREE.CylinderGeometry(0.18, 0.18, 0.38, 24),
+          new THREE.CylinderGeometry(0.17, 0.17, 0.35, 24),
           0xe2e8f0,
           wx,
-          0.42,
-          side * 0.82,
+          0.38,
+          side * 0.8,
           car,
         );
         rim.rotation.x = Math.PI / 2;
       });
 
+      // Headlights at the front (+X) only
       addMesh(
-        new THREE.BoxGeometry(0.08, 0.18, 0.34),
+        new RoundedBoxGeometry(0.14, 0.18, 0.32, 2, 0.05),
         headlightMat,
-        1.86,
-        0.85,
+        1.74,
+        0.78,
         side * 0.5,
         car,
       );
     });
 
-    // Roof luggage
-    addBox(0.9, 0.34, 1.0, 0x2563eb, -0.95, 2.28, 0, car);
-    addBox(0.68, 0.28, 0.8, 0x10b981, 0.02, 2.24, 0, car);
-    car.scale.set(0.9, 0.9, 0.9);
+    // Compact rounded roof luggage
+    addMesh(
+      new RoundedBoxGeometry(0.48, 0.18, 0.6, 3, 0.06),
+      0x2563eb,
+      -0.44,
+      1.86,
+      0,
+      car,
+    );
+    addMesh(
+      new RoundedBoxGeometry(0.36, 0.15, 0.48, 3, 0.05),
+      0x10b981,
+      0.06,
+      1.84,
+      0,
+      car,
+    );
+    car.scale.set(1.06, 1.06, 1.06);
 
     const updateSize = () => {
       if (!el) return;
       const w = el.clientWidth;
       const h = el.clientHeight;
       if (w === 0 || h === 0) return;
-      const half = Math.max(14, (6 * w) / h);
+      const half = w < 640 ? 12.6 : Math.max(11.8, (4.8 * w) / h);
       const v = (half * h) / w;
       renderer.setSize(w, h);
       camera.left = -half;
@@ -436,23 +513,22 @@ export const Corridor3DShowcase: React.FC<Corridor3DShowcaseProps> = ({
       car.position.set(q.x, 0.1 + bob, q.z);
       car.rotation.y = Math.atan2(-t.z, t.x);
 
-      pulseRings.forEach((ring, idx) => {
-        const scale = reducedMotion.matches
-          ? 1
-          : 1 + 0.32 * Math.sin(ms * 0.004 + idx);
-        ring.scale.set(scale, scale, 1);
-      });
-
       renderer.render(scene, camera);
       rafId = requestAnimationFrame(animate);
     };
 
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => updateSize())
+        : null;
+    resizeObserver?.observe(el);
     window.addEventListener('resize', updateSize);
     updateSize();
     rafId = requestAnimationFrame(animate);
 
     return () => {
       cancelAnimationFrame(rafId);
+      resizeObserver?.disconnect();
       window.removeEventListener('resize', updateSize);
       renderer.dispose();
       if (renderer.domElement.parentNode === el) {
@@ -468,9 +544,9 @@ export const Corridor3DShowcase: React.FC<Corridor3DShowcaseProps> = ({
         ref={containerRef}
         style={{
           position: 'relative',
-          height: 'clamp(280px, 38vw, 460px)',
+          flex: 1,
+          minHeight: '320px',
           width: '100%',
-          marginTop: '-16px',
           zIndex: 1,
           pointerEvents: 'auto',
         }}

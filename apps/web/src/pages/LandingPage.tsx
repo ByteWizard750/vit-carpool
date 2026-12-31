@@ -1,6 +1,6 @@
 import React, { Suspense, lazy } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ShieldCheck, Sparkles, ArrowRight } from 'lucide-react';
+import { ShieldCheck, ArrowRight, ChevronDown } from 'lucide-react';
 import { RideSearchPanel, SearchPanelParams } from '../features/search/RideSearchPanel';
 import { SeparationBanner } from '../features/safety/SeparationBanner';
 import { PopularRoutesGrid } from '../features/search/PopularRoutesGrid';
@@ -44,67 +44,95 @@ export const LandingPage: React.FC = () => {
 
   return (
     <div>
-      {/* Hero Section with Integrated 3D Route Map */}
+      {/* Full-Screen Edge-to-Edge Hero with Integrated 3D Route Map */}
       <section
         id="hero"
         style={{
-          padding: '12px 12px 32px',
-          background: 'linear-gradient(180deg, #f8fafc 0%, #ffffff 100%)',
+          minHeight: 'calc(100svh - 64px)',
+          display: 'flex',
+          flexDirection: 'column',
+          background: 'linear-gradient(155deg, #1e3a8a 0%, #2563eb 52%, #1d4ed8 100%)',
+          borderRadius: '0 0 32px 32px',
+          paddingTop: '46px',
+          boxShadow: '0 22px 55px rgba(30, 58, 138, 0.22)',
+          position: 'relative',
+          overflow: 'visible',
         }}
       >
+        <div className="container" style={{ position: 'relative', zIndex: 30 }}>
+          <div className="hero-header" style={{ marginBottom: '26px' }}>
+            <h1
+              className="hero-title"
+              style={{ color: '#ffffff', marginBottom: '8px' }}
+            >
+              Going the Same Way? Ride Together.
+            </h1>
+            <p
+              className="hero-lead"
+              style={{ color: '#dbeafe', marginBottom: '0' }}
+            >
+              Share rides and fuel costs with verified VIT Chennai students and faculty.
+            </p>
+          </div>
+
+          {/* Prominent Ride Search Panel (high z-index so autocomplete dropdowns float over 3D map) */}
+          <div style={{ position: 'relative', zIndex: 35 }}>
+            <RideSearchPanel
+              onSearch={handleSearch}
+              onOfferRide={() => navigate('/offer-ride')}
+            />
+          </div>
+        </div>
+
+        {/* 3D Animated VIT Chennai -> Kelambakkam -> Tambaram -> Airport Map */}
         <div
           style={{
-            background: 'linear-gradient(155deg, #1e3a8a 0%, #2563eb 52%, #1d4ed8 100%)',
-            borderRadius: '28px',
-            paddingTop: '40px',
-            paddingBottom: '0px',
-            boxShadow: '0 24px 60px rgba(30, 58, 138, 0.22)',
+            flex: 1,
+            display: 'flex',
+            flexDirection: 'column',
+            minHeight: '320px',
+            overflow: 'hidden',
+            borderRadius: '0 0 32px 32px',
             position: 'relative',
-            overflow: 'visible',
           }}
         >
-          <div className="container" style={{ position: 'relative', zIndex: 30 }}>
-            <div className="hero-header" style={{ marginBottom: '26px' }}>
-              <div
-                className="hero-kicker-badge"
-                style={{
-                  backgroundColor: 'rgba(255, 255, 255, 0.14)',
-                  borderColor: 'rgba(255, 255, 255, 0.28)',
-                  color: '#ffffff',
-                }}
-              >
-                <Sparkles size={13} />
-                <span>Campus Carpool &bull; VIT Chennai</span>
-              </div>
-              <h1
-                className="hero-title"
-                style={{ color: '#ffffff' }}
-              >
-                Going the Same Way? Ride Together.
-              </h1>
-              <p
-                className="hero-lead"
-                style={{ color: '#dbeafe' }}
-              >
-                Connect with VIT Chennai students and faculty travelling along your route. Share fuel costs, find commute companions and make every journey easier.
-              </p>
-            </div>
+          <Suspense fallback={<div style={{ flex: 1, minHeight: '320px' }} />}>
+            <Corridor3DShowcase variant="hero" onSelectRoute={handleSelectRoute} />
+          </Suspense>
 
-            {/* Prominent Ride Search Panel (high z-index so autocomplete dropdowns float over 3D map) */}
-            <div style={{ position: 'relative', zIndex: 35 }}>
-              <RideSearchPanel
-                onSearch={handleSearch}
-                onOfferRide={() => navigate('/offer-ride')}
-              />
-            </div>
-          </div>
-
-          {/* 3D Animated VIT Chennai -> Kelambakkam -> Tambaram -> Airport Map */}
-          <div style={{ overflow: 'hidden', borderBottomLeftRadius: '28px', borderBottomRightRadius: '28px' }}>
-            <Suspense fallback={<div style={{ height: '300px' }} />}>
-              <Corridor3DShowcase variant="hero" onSelectRoute={handleSelectRoute} />
-            </Suspense>
-          </div>
+          {/* Subtle Scroll-to-Explore Indicator */}
+          <button
+            type="button"
+            onClick={() =>
+              window.scrollTo({
+                top: window.innerHeight - 64,
+                behavior: 'smooth',
+              })
+            }
+            aria-label="Scroll to explore more"
+            style={{
+              position: 'absolute',
+              bottom: '12px',
+              left: '50%',
+              transform: 'translateX(-50%)',
+              zIndex: 10,
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '5px',
+              padding: '5px 12px',
+              borderRadius: '999px',
+              border: '1px solid rgba(255, 255, 255, 0.22)',
+              backgroundColor: 'rgba(15, 23, 42, 0.34)',
+              backdropFilter: 'blur(6px)',
+              color: '#e2e8f0',
+              fontSize: '0.74rem',
+              fontWeight: 600,
+              cursor: 'pointer',
+            }}
+          >
+            <span>Scroll to explore</span>
+            <ChevronDown size={14} />
+          </button>
         </div>
       </section>
 
