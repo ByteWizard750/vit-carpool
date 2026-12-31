@@ -318,6 +318,45 @@ export const Corridor3DShowcase: React.FC<Corridor3DShowcaseProps> = ({
       emissiveIntensity: 0.12,
     });
     CORRIDOR_STOPS.slice(1).forEach((stop) => {
+      if (stop.id === 'airport') {
+        // Stylized 3D Airport Terminal + Control Tower + Airplane
+        const airportGroup = new THREE.Group();
+        airportGroup.position.set(stop.x, 0, stop.z);
+        scene.add(airportGroup);
+
+        // Terminal building
+        addMesh(new RoundedBoxGeometry(2.1, 0.72, 1.15, 3, 0.12), brightWhiteMat, 0, 0.36, 0, airportGroup);
+        addMesh(new RoundedBoxGeometry(1.7, 0.28, 0.08, 2, 0.03), 0x1e3a8a, 0, 0.42, 0.56, airportGroup);
+        // Control tower
+        addMesh(new THREE.CylinderGeometry(0.18, 0.24, 1.35, 16), brightWhiteMat, -0.75, 0.68, -0.35, airportGroup);
+        addMesh(new THREE.CylinderGeometry(0.34, 0.22, 0.32, 16), 0x1e3a8a, -0.75, 1.42, -0.35, airportGroup);
+        addMesh(new THREE.CylinderGeometry(0.38, 0.38, 0.08, 16), brightWhiteMat, -0.75, 1.6, -0.35, airportGroup);
+
+        // Sleek stylized 3D Airplane hovering at takeoff angle
+        const plane = new THREE.Group();
+        plane.position.set(0.35, 1.65, 0.15);
+        plane.rotation.set(0.12, -0.35, 0.22);
+        airportGroup.add(plane);
+
+        // Fuselage & nose cone
+        const fuselage = addMesh(new THREE.CylinderGeometry(0.22, 0.18, 1.75, 20), brightWhiteMat, 0, 0, 0, plane);
+        fuselage.rotation.z = Math.PI / 2;
+        const nose = addMesh(new THREE.ConeGeometry(0.22, 0.45, 20), brightWhiteMat, 1.08, 0, 0, plane);
+        nose.rotation.z = -Math.PI / 2;
+        // Cockpit glass
+        addMesh(new RoundedBoxGeometry(0.28, 0.14, 0.24, 2, 0.04), 0x1e3a8a, 0.72, 0.12, 0, plane);
+        // Main swept wings
+        const wingL = addMesh(new RoundedBoxGeometry(0.55, 0.06, 1.15, 2, 0.02), brightWhiteMat, 0.05, -0.04, 0.62, plane);
+        wingL.rotation.y = -0.28;
+        const wingR = addMesh(new RoundedBoxGeometry(0.55, 0.06, 1.15, 2, 0.02), brightWhiteMat, 0.05, -0.04, -0.62, plane);
+        wingR.rotation.y = 0.28;
+        // Red tail fin & horizontal stabilizers
+        const tailFin = addMesh(new RoundedBoxGeometry(0.36, 0.44, 0.06, 2, 0.02), makeMat(0xef4444, 0xef4444, 0.15), -0.72, 0.24, 0, plane);
+        tailFin.rotation.z = 0.25;
+        addMesh(new RoundedBoxGeometry(0.24, 0.05, 0.72, 2, 0.02), brightWhiteMat, -0.74, 0.04, 0, plane);
+        return;
+      }
+
       addMesh(new THREE.SphereGeometry(0.52, 32, 24), brightWhiteMat, stop.x, 1.75, stop.z);
       const cone = addMesh(
         new THREE.ConeGeometry(0.46, 1.05, 32),
