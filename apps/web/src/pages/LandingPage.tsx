@@ -1,6 +1,6 @@
 import React, { Suspense, lazy } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ShieldCheck, GraduationCap, Car, Sparkles, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { ShieldCheck, Sparkles, ArrowRight } from 'lucide-react';
 import { RideSearchPanel, SearchPanelParams } from '../features/search/RideSearchPanel';
 import { SeparationBanner } from '../features/safety/SeparationBanner';
 import { PopularRoutesGrid } from '../features/search/PopularRoutesGrid';
@@ -48,8 +48,8 @@ export const LandingPage: React.FC = () => {
       <section
         id="hero"
         style={{
-          padding: '12px 12px 24px',
-          backgroundColor: '#ffffff',
+          padding: '12px 12px 32px',
+          background: 'linear-gradient(180deg, #f8fafc 0%, #ffffff 100%)',
         }}
       >
         <div
@@ -57,7 +57,7 @@ export const LandingPage: React.FC = () => {
             background: 'linear-gradient(155deg, #1e3a8a 0%, #2563eb 52%, #1d4ed8 100%)',
             borderRadius: '28px',
             paddingTop: '40px',
-            paddingBottom: '18px',
+            paddingBottom: '0px',
             boxShadow: '0 24px 60px rgba(30, 58, 138, 0.22)',
             position: 'relative',
             overflow: 'visible',
@@ -101,41 +101,9 @@ export const LandingPage: React.FC = () => {
 
           {/* 3D Animated VIT Chennai -> Kelambakkam -> Tambaram -> Airport Map */}
           <div style={{ overflow: 'hidden', borderBottomLeftRadius: '28px', borderBottomRightRadius: '28px' }}>
-            <Suspense fallback={<div style={{ height: '240px' }} />}>
+            <Suspense fallback={<div style={{ height: '300px' }} />}>
               <Corridor3DShowcase variant="hero" onSelectRoute={handleSelectRoute} />
             </Suspense>
-
-            {/* Trust Invariants Strip inside bottom of hero */}
-            <div className="container" style={{ paddingBottom: '8px', position: 'relative', zIndex: 5 }}>
-              <div
-                className="trust-strip"
-                style={{
-                  marginTop: '4px',
-                  backgroundColor: 'rgba(15, 23, 42, 0.26)',
-                  border: '1px solid rgba(255, 255, 255, 0.16)',
-                  borderRadius: '14px',
-                  padding: '10px 14px',
-                  color: '#e2e8f0',
-                }}
-              >
-                <div className="trust-item" style={{ color: '#f1f5f9' }}>
-                  <ShieldCheck size={14} style={{ color: '#93c5fd' }} />
-                  <span>Separate Student &amp; Faculty Communities</span>
-                </div>
-                <div className="trust-item" style={{ color: '#f1f5f9' }}>
-                  <GraduationCap size={14} style={{ color: '#93c5fd' }} />
-                  <span>Institutional Email Authentication</span>
-                </div>
-                <div className="trust-item" style={{ color: '#f1f5f9' }}>
-                  <Car size={14} style={{ color: '#93c5fd' }} />
-                  <span>Driver-Approved Bookings</span>
-                </div>
-                <div className="trust-item" style={{ color: '#f1f5f9' }}>
-                  <CheckCircle2 size={14} style={{ color: '#93c5fd' }} />
-                  <span>Direct Fuel Cost Sharing</span>
-                </div>
-              </div>
-            </div>
           </div>
         </div>
       </section>
