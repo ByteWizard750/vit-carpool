@@ -481,7 +481,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-top: 1px solid var(--border-light);
-  height: var(--bottom-nav-height);
+  height: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom));
   display: flex;
   align-items: stretch;
   padding-bottom: env(safe-area-inset-bottom);
@@ -705,6 +705,40 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     grid-template-columns: 1.4fr 1.4fr 1.1fr 0.9fr auto;
     align-items: center;
     gap: 10px;
+  }
+}
+
+@media (max-width: 640px) {
+  #hero {
+    padding-top: 20px !important;
+  }
+  #hero .hero-title {
+    font-size: 28px !important;
+  }
+  .hero-title-line2 {
+    display: block;
+  }
+  #hero .hero-scene {
+    min-height: 240px !important;
+  }
+  #hero .hero-scroll-pill {
+    display: none !important;
+  }
+  .search-segments-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .search-segment-origin,
+  .search-segment-destination,
+  .search-segment-submit {
+    grid-column: 1 / -1;
+  }
+  .search-segment {
+    padding: 6px 12px;
+    min-height: 52px;
+  }
+  .search-drive-prompt {
+    display: none !important;
   }
 }
 
