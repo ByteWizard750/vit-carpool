@@ -12,9 +12,9 @@ interface ChatItem {
 
 const STARTER_QUESTIONS = [
   'How do Shared Cabs work?',
-  'How do I get my account verified?',
+  'What if there are no exact rides for my stop?',
   'Where do I find my Boarding OTP?',
-  'Why can I only see student or faculty rides?',
+  'What if the final cab fare changes?',
 ];
 
 const WELCOME_MESSAGE: ChatItem = {
