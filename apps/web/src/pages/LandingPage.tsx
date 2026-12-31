@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ShieldCheck, GraduationCap, Car, Sparkles, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { RideSearchPanel, SearchPanelParams } from '../features/search/RideSearchPanel';
@@ -8,6 +8,12 @@ import { HowItWorksSection } from '../features/how-it-works/HowItWorksSection';
 import { TrustCharterSection } from '../features/safety/TrustCharterSection';
 import { Button } from '../components/common/Button';
 import { useAuth } from '../features/auth/AuthContext';
+
+const Corridor3DShowcase = lazy(() =>
+  import('../components/home/Corridor3DShowcase').then((m) => ({
+    default: m.Corridor3DShowcase,
+  })),
+);
 
 export const LandingPage: React.FC = () => {
   const navigate = useNavigate();
@@ -81,6 +87,11 @@ export const LandingPage: React.FC = () => {
           </div>
         </div>
       </section>
+
+      {/* Interactive 3D Campus Corridor Map (Lazy-loaded) */}
+      <Suspense fallback={null}>
+        <Corridor3DShowcase onSelectRoute={handleSelectRoute} />
+      </Suspense>
 
       {/* Student & Faculty Separation Section */}
       <SeparationBanner />
