@@ -7,9 +7,9 @@ export interface FaqEntry {
 
 export const DEFAULT_SUGGESTED_QUESTIONS: string[] = [
   'How do Shared Cabs work?',
-  'How do I get my account verified?',
+  'What if there are no exact rides for my stop?',
   'Where do I find my Boarding OTP?',
-  'Why can I only see student or faculty rides?',
+  'What if the final cab fare changes?',
 ];
 
 export const GUARDRAIL_REFUSAL_REPLY =
@@ -117,7 +117,8 @@ const FAQ_ENTRIES: FaqEntry[] = [
       /\bcorridor\b/i,
       /\bnearby\b/i,
       /\bvandalur\b.*\btambaram\b|\btambaram\b.*\bvandalur\b/i,
-      /\bno rides\b/i,
+      /\bno (exact )?rides\b/i,
+      /\bmy stop\b/i,
     ],
     reply:
       'If there are 0 exact matches on **Find Rides**, VIT Carpool automatically checks for **Nearby / Corridor Suggestions** (for example, showing a VIT Chennai → Tambaram ride when you search Vandalur).\n' +
@@ -126,6 +127,25 @@ const FAQ_ENTRIES: FaqEntry[] = [
       'How do Shared Cabs work?',
       'How do I set a Ride Alert?',
       'How do I message a driver?',
+    ],
+  },
+  {
+    id: 'cab_fare_change',
+    patterns: [
+      /\bfinal (cab )?fare\b/i,
+      /\bfare chang/i,
+      /\bactual fare\b/i,
+      /\brev(ise|ision)\b.*\bfare\b/i,
+    ],
+    reply:
+      'If the actual Uber/Ola/Taxi bill differs from the estimate on a **Shared Cab**:\n' +
+      '• The cab organiser can update the **Final Total Fare** from **My Trips → Driving**.\n' +
+      '• The per-person share recalculates automatically in whole rupees among confirmed participants.\n' +
+      '• Passengers see the updated split and tap **Acknowledge Updated Fare** in **My Trips → Bookings**.',
+    suggestedQuestions: [
+      'How do Shared Cabs work?',
+      'What if there are no exact rides for my stop?',
+      'Where do I find my Boarding OTP?',
     ],
   },
   {
