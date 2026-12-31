@@ -44,54 +44,101 @@ export const LandingPage: React.FC = () => {
 
   return (
     <div>
-      {/* Hero Section */}
-      <section className="hero-section" id="hero">
-        <div className="container">
-          <div className="hero-header">
-            <div className="hero-kicker-badge">
-              <Sparkles size={13} />
-              <span>Campus Carpool &bull; VIT Chennai</span>
+      {/* Hero Section with Integrated 3D Route Map */}
+      <section
+        id="hero"
+        style={{
+          padding: '12px 12px 24px',
+          backgroundColor: '#ffffff',
+        }}
+      >
+        <div
+          style={{
+            background: 'linear-gradient(155deg, #1e3a8a 0%, #2563eb 52%, #1d4ed8 100%)',
+            borderRadius: '28px',
+            paddingTop: '40px',
+            paddingBottom: '18px',
+            boxShadow: '0 24px 60px rgba(30, 58, 138, 0.22)',
+            position: 'relative',
+            overflow: 'visible',
+          }}
+        >
+          <div className="container" style={{ position: 'relative', zIndex: 30 }}>
+            <div className="hero-header" style={{ marginBottom: '26px' }}>
+              <div
+                className="hero-kicker-badge"
+                style={{
+                  backgroundColor: 'rgba(255, 255, 255, 0.14)',
+                  borderColor: 'rgba(255, 255, 255, 0.28)',
+                  color: '#ffffff',
+                }}
+              >
+                <Sparkles size={13} />
+                <span>Campus Carpool &bull; VIT Chennai</span>
+              </div>
+              <h1
+                className="hero-title"
+                style={{ color: '#ffffff' }}
+              >
+                Going the Same Way? Ride Together.
+              </h1>
+              <p
+                className="hero-lead"
+                style={{ color: '#dbeafe' }}
+              >
+                Connect with VIT Chennai students and faculty travelling along your route. Share fuel costs, find commute companions and make every journey easier.
+              </p>
             </div>
-            <h1 className="hero-title">
-              Going the Same Way? Ride Together.
-            </h1>
-            <p className="hero-lead">
-              Connect with VIT Chennai students and faculty travelling along your route. Share fuel costs, find commute companions and make every journey easier.
-            </p>
+
+            {/* Prominent Ride Search Panel (high z-index so autocomplete dropdowns float over 3D map) */}
+            <div style={{ position: 'relative', zIndex: 35 }}>
+              <RideSearchPanel
+                onSearch={handleSearch}
+                onOfferRide={() => navigate('/offer-ride')}
+              />
+            </div>
           </div>
 
-          {/* Prominent Ride Search Panel */}
-          <RideSearchPanel
-            onSearch={handleSearch}
-            onOfferRide={() => navigate('/offer-ride')}
-          />
+          {/* 3D Animated VIT Chennai -> Kelambakkam -> Tambaram -> Airport Map */}
+          <div style={{ overflow: 'hidden', borderBottomLeftRadius: '28px', borderBottomRightRadius: '28px' }}>
+            <Suspense fallback={<div style={{ height: '240px' }} />}>
+              <Corridor3DShowcase variant="hero" onSelectRoute={handleSelectRoute} />
+            </Suspense>
 
-          {/* Trust Invariants Strip */}
-          <div className="trust-strip">
-            <div className="trust-item">
-              <ShieldCheck size={14} style={{ color: 'var(--color-brand-600)' }} />
-              <span>Separate Student &amp; Faculty Communities</span>
-            </div>
-            <div className="trust-item">
-              <GraduationCap size={14} style={{ color: 'var(--color-brand-600)' }} />
-              <span>Institutional Email Authentication</span>
-            </div>
-            <div className="trust-item">
-              <Car size={14} style={{ color: 'var(--color-brand-600)' }} />
-              <span>Driver-Approved Bookings</span>
-            </div>
-            <div className="trust-item">
-              <CheckCircle2 size={14} style={{ color: 'var(--color-brand-600)' }} />
-              <span>Direct Fuel Cost Sharing</span>
+            {/* Trust Invariants Strip inside bottom of hero */}
+            <div className="container" style={{ paddingBottom: '8px', position: 'relative', zIndex: 5 }}>
+              <div
+                className="trust-strip"
+                style={{
+                  marginTop: '4px',
+                  backgroundColor: 'rgba(15, 23, 42, 0.26)',
+                  border: '1px solid rgba(255, 255, 255, 0.16)',
+                  borderRadius: '14px',
+                  padding: '10px 14px',
+                  color: '#e2e8f0',
+                }}
+              >
+                <div className="trust-item" style={{ color: '#f1f5f9' }}>
+                  <ShieldCheck size={14} style={{ color: '#93c5fd' }} />
+                  <span>Separate Student &amp; Faculty Communities</span>
+                </div>
+                <div className="trust-item" style={{ color: '#f1f5f9' }}>
+                  <GraduationCap size={14} style={{ color: '#93c5fd' }} />
+                  <span>Institutional Email Authentication</span>
+                </div>
+                <div className="trust-item" style={{ color: '#f1f5f9' }}>
+                  <Car size={14} style={{ color: '#93c5fd' }} />
+                  <span>Driver-Approved Bookings</span>
+                </div>
+                <div className="trust-item" style={{ color: '#f1f5f9' }}>
+                  <CheckCircle2 size={14} style={{ color: '#93c5fd' }} />
+                  <span>Direct Fuel Cost Sharing</span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </section>
-
-      {/* Interactive 3D Campus Corridor Map (Lazy-loaded) */}
-      <Suspense fallback={null}>
-        <Corridor3DShowcase onSelectRoute={handleSelectRoute} />
-      </Suspense>
 
       {/* Student & Faculty Separation Section */}
       <SeparationBanner />
