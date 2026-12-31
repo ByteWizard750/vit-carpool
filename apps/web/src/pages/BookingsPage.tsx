@@ -15,6 +15,7 @@ import {
   Star,
   Radio,
   Car,
+  ShieldCheck,
 } from 'lucide-react';
 import { Button } from '../components/common/Button';
 import { Modal } from '../components/common/Modal';
@@ -71,6 +72,37 @@ export const BookingsPage: React.FC = () => {
 
   // Cab fare revision acknowledgement state
   const [acknowledgingBookingId, setAcknowledgingBookingId] = useState<string | null>(null);
+
+  const handleShareTripSafety = (b: PassengerBookingResponseDto) => {
+    const dep = new Date(b.ride.departureTime);
+    const dateStr = dep.toLocaleDateString('en-IN', {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+    });
+    const timeStr = dep.toLocaleTimeString('en-IN', {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+    const isCab = b.ride.rideType === 'CAB_SHARE';
+    const roleLabel = isCab ? 'Cab Organiser' : 'Driver';
+    const rideMode = isCab ? 'Shared Cab' : 'VIT Carpool Ride';
+    const trackUrl = `${window.location.origin}/rides/${b.ride.id}/track`;
+    const lines = [
+      `🛡️ *VIT Carpool Trip Safety Details*`,
+      `Route: ${b.ride.origin} → ${b.ride.destination}`,
+      `Departure: ${dateStr} at ${timeStr}`,
+      `Type: ${rideMode}`,
+      `${roleLabel}: ${b.ride.driverName}`,
+      `Status: ${b.ride.status}`,
+      `Track / Details: ${trackUrl}`,
+    ];
+    window.open(
+      `https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`,
+      '_blank',
+      'noopener,noreferrer',
+    );
+  };
 
   // View public profile state
   const [viewProfileUserId, setViewProfileUserId] = useState<string | null>(null);
@@ -815,6 +847,19 @@ export const BookingsPage: React.FC = () => {
                                 {isCab ? 'Chat with Organiser' : 'Chat with Driver'}
                               </Button>
                             </Link>
+
+                            {isConfirmed && !isCompleted && (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => handleShareTripSafety(b)}
+                                leftIcon={<ShieldCheck size={13} style={{ color: '#16a34a' }} />}
+                                id={`btn-share-safety-${b.id}`}
+                                title="Share driver and trip details with family or friends on WhatsApp"
+                              >
+                                Share Trip
+                              </Button>
+                            )}
                           </div>
 
                           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
