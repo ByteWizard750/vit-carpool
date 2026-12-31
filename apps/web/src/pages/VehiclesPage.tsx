@@ -169,16 +169,28 @@ export const VehiclesPage: React.FC = () => {
         if (selectedImageFile && vehicleId) {
           const formData = new FormData();
           formData.append('file', selectedImageFile);
-          await fetch(`/api/vehicles/${vehicleId}/image`, {
+          const imgRes = await fetch(`/api/vehicles/${vehicleId}/image`, {
             method: 'POST',
             headers: { Authorization: `Bearer ${token}` },
             body: formData,
           });
+          if (!imgRes.ok) {
+            const imgErr = await imgRes.json().catch(() => ({}));
+            setError(imgErr.message || 'Vehicle saved, but failed to upload car photo.');
+            fetchVehicles();
+            return;
+          }
         } else if (formMode === 'EDIT' && !imagePreviewUrl && editingVehicleId) {
-          await fetch(`/api/vehicles/${editingVehicleId}/image`, {
+          const delRes = await fetch(`/api/vehicles/${editingVehicleId}/image`, {
             method: 'DELETE',
             headers: { Authorization: `Bearer ${token}` },
           });
+          if (!delRes.ok) {
+            const delErr = await delRes.json().catch(() => ({}));
+            setError(delErr.message || 'Vehicle saved, but failed to remove car photo.');
+            fetchVehicles();
+            return;
+          }
         }
 
         setSuccessMsg(formMode === 'EDIT' ? 'Vehicle updated successfully!' : 'Vehicle registered successfully!');

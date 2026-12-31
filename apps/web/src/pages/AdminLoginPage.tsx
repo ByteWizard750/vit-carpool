@@ -261,7 +261,7 @@ export const AdminLoginPage: React.FC = () => {
                     spellCheck="false"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder={GLOBAL_ADMIN_RESERVED_EMAIL}
+                    placeholder={import.meta.env.DEV ? GLOBAL_ADMIN_RESERVED_EMAIL : 'Enter administrator email'}
                     required
                     className="admin-input-field"
                   />
@@ -270,18 +270,20 @@ export const AdminLoginPage: React.FC = () => {
                     className="admin-input-icon"
                   />
                 </div>
-                {/* Mobile Convenience Quick-Fill Chip */}
-                <div>
-                  <button
-                    type="button"
-                    className="admin-quick-fill-chip"
-                    onClick={() => setEmail(GLOBAL_ADMIN_RESERVED_EMAIL)}
-                    id="btn-quick-fill-admin-email"
-                  >
-                    <ShieldCheck size={13} style={{ color: '#60a5fa' }} />
-                    <span>Use {GLOBAL_ADMIN_RESERVED_EMAIL}</span>
-                  </button>
-                </div>
+                {/* Dev-only Convenience Quick-Fill Chip */}
+                {import.meta.env.DEV && (
+                  <div>
+                    <button
+                      type="button"
+                      className="admin-quick-fill-chip"
+                      onClick={() => setEmail(GLOBAL_ADMIN_RESERVED_EMAIL)}
+                      id="btn-quick-fill-admin-email"
+                    >
+                      <ShieldCheck size={13} style={{ color: '#60a5fa' }} />
+                      <span>Use {GLOBAL_ADMIN_RESERVED_EMAIL}</span>
+                    </button>
+                  </div>
+                )}
               </div>
 
               <Button

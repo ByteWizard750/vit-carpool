@@ -726,7 +726,7 @@ export const MyRidesPage: React.FC = () => {
             const hasPending = (ride.pendingBookingsCount || 0) > 0;
             const editable = isEditable(ride);
             const lockNotice = isLockNoticeApplicable(ride);
-            const confirmedCount = ride.confirmedBookingsCount ?? Math.max(0, (ride.totalSeats ?? 0) - ride.availableSeats);
+            const confirmedCount = Math.max(0, (ride.totalSeats ?? 0) - ride.availableSeats);
 
             return (
               <div
@@ -985,8 +985,8 @@ export const MyRidesPage: React.FC = () => {
                       </Button>
                     )}
 
-                    {/* Edit Ride Button */}
-                    {ride.status === 'SCHEDULED' && activeTab === 'UPCOMING' && (
+                    {/* Edit Ride Button (Own Vehicle rides only) */}
+                    {ride.rideType !== 'CAB_SHARE' && ride.status === 'SCHEDULED' && activeTab === 'UPCOMING' && (
                       <Link
                         to={editable ? `/offer-ride?edit=${ride.id}` : '#'}
                         style={{

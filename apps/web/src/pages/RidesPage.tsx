@@ -146,6 +146,10 @@ export const RidesPage: React.FC = () => {
   // Auto-fetch and open shared ride if rideId parameter is present
   useEffect(() => {
     if (!targetRideId || !token) return;
+    if (user?.verificationStatus !== 'VERIFIED') {
+      setSharedRideError('Please complete campus verification to view this shared ride.');
+      return;
+    }
 
     let isMounted = true;
     fetch(`/api/rides/${targetRideId}`, {
@@ -513,9 +517,22 @@ export const RidesPage: React.FC = () => {
     setRadiusKm(3);
     setSortBy('departureTime');
     setSortOrder('asc');
+    setRideTypeFilter('ALL');
     setSearchParams({});
     if (token && user?.verificationStatus === 'VERIFIED') {
-      executeSearch(1);
+      executeSearch(1, {
+        origin: '',
+        destination: '',
+        originLoc: null,
+        destLoc: null,
+        date: '',
+        seats: 1,
+        maxCost: '',
+        radiusKm: 3,
+        sortBy: 'departureTime',
+        sortOrder: 'asc',
+        rideType: 'ALL',
+      });
     }
   };
 

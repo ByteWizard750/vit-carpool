@@ -640,8 +640,8 @@ export const RideTrackingPage: React.FC = () => {
       setShowCancelModal(false);
       navigate('/my-rides');
     } catch (err: any) {
-      setShowCompleteModal(false);
-      setGpsError(err.message || 'Unable to complete ride.');
+      setShowCancelModal(false);
+      setGpsError(err.message || 'Unable to cancel ride.');
     } finally {
       setActionLoading(false);
     }
