@@ -65,7 +65,7 @@ export const LandingPage: React.FC = () => {
               className="hero-title"
               style={{ color: '#ffffff', marginBottom: '8px' }}
             >
-              Going the Same Way? Ride Together.
+              Going the Same Way? <span className="hero-title-line2">Ride Together.</span>
             </h1>
             <p
               className="hero-lead"
@@ -86,6 +86,7 @@ export const LandingPage: React.FC = () => {
 
         {/* 3D Animated VIT Chennai -> Kelambakkam -> Tambaram -> Airport Map */}
         <div
+          className="hero-scene"
           style={{
             flex: 1,
             display: 'flex',
@@ -100,9 +101,10 @@ export const LandingPage: React.FC = () => {
             <Corridor3DShowcase variant="hero" onSelectRoute={handleSelectRoute} />
           </Suspense>
 
-          {/* Subtle Scroll-to-Explore Indicator */}
+          {/* Subtle Scroll-to-Explore Indicator (hidden on mobile where BottomNav sits) */}
           <button
             type="button"
+            className="hero-scroll-pill"
             onClick={() =>
               window.scrollTo({
                 top: window.innerHeight - 64,

@@ -79,7 +79,7 @@ export const RideSearchPanel: React.FC<RideSearchPanelProps> = ({ onSearch, onOf
       <form onSubmit={handleSubmit} noValidate className="search-box-card" style={{ overflow: 'visible' }}>
         <div className="search-segments-grid" style={{ overflow: 'visible' }}>
           {/* Origin Segment */}
-          <div className="search-segment" style={{ position: 'relative', overflow: 'visible' }}>
+          <div className="search-segment search-segment-origin" style={{ position: 'relative', overflow: 'visible' }}>
             <span className="search-segment-label">
               <MapPin size={12} style={{ color: '#2563eb' }} />
               Leaving From
@@ -101,7 +101,7 @@ export const RideSearchPanel: React.FC<RideSearchPanelProps> = ({ onSearch, onOf
           </div>
 
           {/* Destination Segment */}
-          <div className="search-segment" style={{ position: 'relative', overflow: 'visible' }}>
+          <div className="search-segment search-segment-destination" style={{ position: 'relative', overflow: 'visible' }}>
             <span className="search-segment-label">
               <Navigation size={12} style={{ color: '#16a34a' }} />
               Going To
@@ -160,7 +160,7 @@ export const RideSearchPanel: React.FC<RideSearchPanelProps> = ({ onSearch, onOf
           </div>
 
           {/* Action Button */}
-          <div style={{ display: 'flex', height: '100%', alignItems: 'center' }}>
+          <div className="search-segment-submit" style={{ display: 'flex', height: '100%', alignItems: 'center' }}>
             <Button
               type="submit"
               variant="primary"
@@ -209,7 +209,7 @@ export const RideSearchPanel: React.FC<RideSearchPanelProps> = ({ onSearch, onOf
             <span>Swap Origin & Destination</span>
           </button>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <div className="search-drive-prompt" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <span>Planning to drive?</span>
             <button
               type="button"

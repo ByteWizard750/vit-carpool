@@ -361,145 +361,176 @@ export const Corridor3DShowcase: React.FC<Corridor3DShowcaseProps> = ({
       });
     });
 
-    // Sleek rounded VIT Carpool car with sloped cabin & split side windows
+    // Stylish sporty crimson-red car with white sloped cabin, side mirrors, rear spoiler & front grille
     const car = new THREE.Group();
     scene.add(car);
 
-    // Rounded lower body (amber-gold)
+    // Smooth rounded lower body (vivid crimson red)
     addMesh(
-      new RoundedBoxGeometry(3.5, 0.7, 1.65, 4, 0.24),
-      0xf59e0b,
+      new RoundedBoxGeometry(3.55, 0.66, 1.66, 5, 0.26),
+      makeMat(0xef4444, 0xef4444, 0.14),
       0,
-      0.72,
+      0.7,
       0,
       car,
     );
 
-    // Sloped cabin extruded along Z (front points +X)
+    // Sporty front splitter / grille
+    addMesh(
+      new RoundedBoxGeometry(0.14, 0.22, 1.15, 2, 0.05),
+      0x0f172a,
+      1.76,
+      0.56,
+      0,
+      car,
+    );
+
+    // Sleek bright white fastback cabin extruded along Z (front points +X)
     const cabinShape = new THREE.Shape();
-    cabinShape.moveTo(-1.15, 0);
-    cabinShape.lineTo(1.05, 0);
-    cabinShape.lineTo(0.45, 0.72);
-    cabinShape.lineTo(-0.82, 0.72);
+    cabinShape.moveTo(-1.18, 0);
+    cabinShape.lineTo(1.02, 0);
+    cabinShape.lineTo(0.36, 0.68);
+    cabinShape.lineTo(-0.76, 0.68);
     cabinShape.closePath();
     const cabinGeo = new THREE.ExtrudeGeometry(cabinShape, {
-      depth: 1.36,
+      depth: 1.34,
       bevelEnabled: true,
       bevelSize: 0.1,
       bevelThickness: 0.1,
       bevelSegments: 4,
     });
-    cabinGeo.translate(0, 1.02, -0.68);
+    cabinGeo.translate(0, 0.96, -0.67);
     addMesh(cabinGeo, brightWhiteMat, 0, 0, 0, car);
 
-    // Two split sloped side windows (rear + front) on each side
-    const windowMat = makeMat(0x1e3a8a, 0x0f172a, 0.1);
+    // Distinct dark-blue windows: sloped front windshield + 2 split side windows
+    const windowMat = makeMat(0x1e3a8a, 0x0f172a, 0.12);
+    const frontGlass = addMesh(
+      new RoundedBoxGeometry(0.14, 0.48, 1.16, 2, 0.04),
+      windowMat,
+      0.72,
+      1.32,
+      0,
+      car,
+    );
+    frontGlass.rotation.z = 0.72;
+
     const makeSlopedWindow = (pts: [number, number][], zPos: number) => {
       const ws = new THREE.Shape();
       ws.moveTo(pts[0][0], pts[0][1]);
       pts.slice(1).forEach(([px, py]) => ws.lineTo(px, py));
       ws.closePath();
       const wg = new THREE.ExtrudeGeometry(ws, { depth: 0.04, bevelEnabled: false });
-      return addMesh(wg, windowMat, 0, 1.07, zPos, car);
+      return addMesh(wg, windowMat, 0, 1.01, zPos, car);
     };
 
     const headlightMat = makeMat(0xfef08a, 0xfef08a, 0.9);
     [1, -1].forEach((side) => {
-      const zOff = side > 0 ? 0.76 : -0.8;
-      // Rear window
+      const zOff = side > 0 ? 0.75 : -0.79;
       makeSlopedWindow(
         [
-          [-0.96, 0.06],
-          [-0.14, 0.06],
-          [-0.14, 0.58],
-          [-0.74, 0.58],
+          [-0.96, 0.05],
+          [-0.14, 0.05],
+          [-0.14, 0.52],
+          [-0.7, 0.52],
         ],
         zOff,
       );
-      // Front window (sloped windscreen pillar)
       makeSlopedWindow(
         [
-          [-0.02, 0.06],
-          [0.86, 0.06],
-          [0.36, 0.58],
-          [-0.02, 0.58],
+          [-0.02, 0.05],
+          [0.8, 0.05],
+          [0.3, 0.52],
+          [-0.02, 0.52],
         ],
         zOff,
       );
 
-      [-1.02, 1.02].forEach((wx) => {
+      // Side mirrors
+      addMesh(
+        new RoundedBoxGeometry(0.18, 0.12, 0.22, 2, 0.04),
+        makeMat(0xef4444, 0xef4444, 0.14),
+        0.58,
+        1.02,
+        side * 0.88,
+        car,
+      );
+
+      [-1.04, 1.04].forEach((wx) => {
         const tire = addMesh(
-          new THREE.CylinderGeometry(0.38, 0.38, 0.32, 32),
+          new THREE.CylinderGeometry(0.39, 0.39, 0.32, 32),
           0x0f172a,
           wx,
-          0.38,
+          0.39,
           side * 0.8,
           car,
         );
         tire.rotation.x = Math.PI / 2;
         const rim = addMesh(
-          new THREE.CylinderGeometry(0.17, 0.17, 0.35, 24),
-          0xe2e8f0,
+          new THREE.CylinderGeometry(0.2, 0.2, 0.35, 24),
+          0xf1f5f9,
           wx,
-          0.38,
+          0.39,
           side * 0.8,
           car,
         );
         rim.rotation.x = Math.PI / 2;
       });
 
-      // Headlights at the front (+X) only
+      // LED headlights at the front (+X) only
       addMesh(
-        new RoundedBoxGeometry(0.14, 0.18, 0.32, 2, 0.05),
+        new RoundedBoxGeometry(0.14, 0.16, 0.32, 2, 0.05),
         headlightMat,
-        1.74,
-        0.78,
-        side * 0.5,
+        1.76,
+        0.74,
+        side * 0.52,
         car,
       );
     });
 
-    // Compact rounded roof luggage
-    addMesh(
-      new RoundedBoxGeometry(0.48, 0.18, 0.6, 3, 0.06),
-      0x2563eb,
-      -0.44,
-      1.86,
-      0,
-      car,
-    );
-    addMesh(
-      new RoundedBoxGeometry(0.36, 0.15, 0.48, 3, 0.05),
-      0x10b981,
-      0.06,
-      1.84,
-      0,
-      car,
-    );
     car.scale.set(1.06, 1.06, 1.06);
+
+    let isMobileViewport = el.clientWidth < 640;
+    let viewWidth = el.clientWidth;
+    let viewHeight = el.clientHeight;
+
+    const projectTags = () => {
+      if (viewWidth === 0 || viewHeight === 0) return;
+      CORRIDOR_STOPS.forEach((stop, idx) => {
+        const tag = tagRefs.current[idx];
+        if (!tag) return;
+        const p = new THREE.Vector3(stop.x, 2.55, stop.z).project(camera);
+        const px = ((p.x + 1) / 2) * viewWidth;
+        const py = ((1 - p.y) / 2) * viewHeight;
+        const outOfBounds = px < 28 || px > viewWidth - 28;
+        tag.style.left = `${px}px`;
+        tag.style.top = `${py}px`;
+        tag.style.opacity = outOfBounds ? '0' : '1';
+        tag.style.pointerEvents = outOfBounds ? 'none' : 'auto';
+      });
+    };
 
     const updateSize = () => {
       if (!el) return;
       const w = el.clientWidth;
       const h = el.clientHeight;
       if (w === 0 || h === 0) return;
-      const half = w < 640 ? 12.6 : Math.max(11.8, (4.8 * w) / h);
+      viewWidth = w;
+      viewHeight = h;
+      isMobileViewport = w < 640;
+      const half = Math.max(11.8, (4.8 * w) / h);
       const v = (half * h) / w;
       renderer.setSize(w, h);
       camera.left = -half;
       camera.right = half;
       camera.top = v;
       camera.bottom = -v;
+      camera.zoom = isMobileViewport ? 1.85 : 1;
+      if (!isMobileViewport) {
+        camera.position.x = 0;
+      }
       camera.updateProjectionMatrix();
       camera.updateMatrixWorld();
-
-      CORRIDOR_STOPS.forEach((stop, idx) => {
-        const tag = tagRefs.current[idx];
-        if (!tag) return;
-        const p = new THREE.Vector3(stop.x, 2.55, stop.z).project(camera);
-        tag.style.left = `${((p.x + 1) / 2) * w}px`;
-        tag.style.top = `${((1 - p.y) / 2) * h}px`;
-      });
+      projectTags();
     };
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -512,6 +543,12 @@ export const Corridor3DShowcase: React.FC<Corridor3DShowcaseProps> = ({
       const bob = reducedMotion.matches ? 0 : Math.sin(ms * 0.012) * 0.03;
       car.position.set(q.x, 0.1 + bob, q.z);
       car.rotation.y = Math.atan2(-t.z, t.x);
+
+      if (isMobileViewport) {
+        camera.position.x = car.position.x;
+        camera.updateMatrixWorld();
+      }
+      projectTags();
 
       renderer.render(scene, camera);
       rafId = requestAnimationFrame(animate);
