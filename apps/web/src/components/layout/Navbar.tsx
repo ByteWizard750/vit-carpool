@@ -15,6 +15,7 @@ import {
   Bell,
   Sparkles,
   HelpCircle,
+  MessageSquare,
 } from 'lucide-react';
 import { Button } from '../common/Button';
 import { AccountMenu } from '../navigation/AccountMenu';
@@ -456,6 +457,18 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenVerification }) => {
               <Link to="/how-it-works" className="nav-link" onClick={() => setMobileMenuOpen(false)} id="mobile-drawer-guide">
                 <HelpCircle size={16} style={{ marginRight: '8px' }} /> How It Works
               </Link>
+              <button
+                type="button"
+                className="nav-link"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  window.dispatchEvent(new CustomEvent('app:open_assistant'));
+                }}
+                id="mobile-drawer-assistant"
+                style={{ background: 'none', border: 'none', width: '100%', textAlign: 'left', cursor: 'pointer', display: 'flex', alignItems: 'center' }}
+              >
+                <MessageSquare size={16} style={{ marginRight: '8px' }} /> Help
+              </button>
 
               {['ADMIN', 'SUPER_ADMIN', 'MODERATOR'].includes(user.role) && (
                 <>
@@ -502,6 +515,17 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenVerification }) => {
               <Link to="/safety" className="nav-link" onClick={() => setMobileMenuOpen(false)}>
                 Separation & Safety
               </Link>
+              <button
+                type="button"
+                className="nav-link"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  window.dispatchEvent(new CustomEvent('app:open_assistant'));
+                }}
+                style={{ background: 'none', border: 'none', width: '100%', textAlign: 'left', cursor: 'pointer', display: 'flex', alignItems: 'center' }}
+              >
+                <MessageSquare size={16} style={{ marginRight: '8px' }} /> Help
+              </button>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', paddingTop: '8px' }}>
                 <Link to="/offer-ride" onClick={() => setMobileMenuOpen(false)}>
                   <Button variant="outline" size="md" style={{ width: '100%' }}>

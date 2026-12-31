@@ -59,8 +59,13 @@ export const CarpoolAssistantWidget: React.FC = () => {
 
   useEffect(() => {
     const onResize = () => setIsMobile(window.innerWidth <= 768);
+    const onOpenAssistant = () => setIsOpen(true);
     window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
+    window.addEventListener('app:open_assistant', onOpenAssistant);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('app:open_assistant', onOpenAssistant);
+    };
   }, []);
 
   useEffect(() => {
@@ -159,7 +164,7 @@ export const CarpoolAssistantWidget: React.FC = () => {
 
   return (
     <>
-      {!isOpen && (
+      {!isOpen && !isMobile && (
         <button
           type="button"
           id="btn-open-assistant"

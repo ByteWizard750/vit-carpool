@@ -100,6 +100,17 @@ export const RideSearchPanel: React.FC<RideSearchPanelProps> = ({ onSearch, onOf
             />
           </div>
 
+          {/* Mobile Compact Round Swap Button (between Leaving From & Going To) */}
+          <button
+            type="button"
+            className="mobile-swap-btn"
+            onClick={handleSwap}
+            aria-label="Swap origin and destination"
+            title="Swap origin and destination"
+          >
+            <ArrowRightLeft size={14} style={{ transform: 'rotate(90deg)' }} />
+          </button>
+
           {/* Destination Segment */}
           <div className="search-segment search-segment-destination" style={{ position: 'relative', overflow: 'visible' }}>
             <span className="search-segment-label">
@@ -176,6 +187,7 @@ export const RideSearchPanel: React.FC<RideSearchPanelProps> = ({ onSearch, onOf
 
         {/* Secondary controls strip */}
         <div
+          className="search-secondary-row"
           style={{
             display: 'flex',
             alignItems: 'center',
