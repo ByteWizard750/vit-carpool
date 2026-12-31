@@ -44,6 +44,7 @@ export interface TrackingMapProps {
   }>;
   isStale?: boolean;
   className?: string;
+  height?: string;
 }
 
 function hasValidCoords<T extends { latitude?: number | null; longitude?: number | null } | null | undefined>(
@@ -81,84 +82,59 @@ function easeOutCubic(t: number): number {
 }
 
 /**
- * Classy, executive top-down sports sedan SVG asset (Porsche / Audi e-tron aesthetic)
- * Featuring metallic obsidian lacquer, sculpted aero curves, xenon light beams, and continuous rear LED lightbar.
+ * Cute, modern top-down electric-blue carpool car SVG asset
+ * Rounded silhouette, white panoramic roof, friendly headlights, and crisp shadow.
  */
 function renderTopDownCarSvg(isStale: boolean): string {
-  const beamColor = isStale ? '#f59e0b' : '#38bdf8';
+  const beamColor = isStale ? '#f59e0b' : '#60a5fa';
+  const bodyPrimary = isStale ? '#f59e0b' : '#2563eb';
+  const bodyDark = isStale ? '#b45309' : '#1d4ed8';
   return `
-    <svg width="44" height="76" viewBox="0 0 44 76" fill="none" xmlns="http://www.w3.org/2000/svg" style="filter: drop-shadow(0 10px 22px rgba(0,0,0,0.55));">
+    <svg width="46" height="72" viewBox="0 0 46 72" fill="none" xmlns="http://www.w3.org/2000/svg" style="filter: drop-shadow(0 8px 14px rgba(30, 58, 138, 0.35));">
       <defs>
-        <linearGradient id="bodyLacquer" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stop-color="#0b0f19" />
-          <stop offset="20%" stop-color="#1e293b" />
-          <stop offset="45%" stop-color="#334155" />
-          <stop offset="55%" stop-color="#1e293b" />
-          <stop offset="80%" stop-color="#334155" />
-          <stop offset="100%" stop-color="#0b0f19" />
+        <linearGradient id="cuteCarBody" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#3b82f6" />
+          <stop offset="55%" stop-color="${bodyPrimary}" />
+          <stop offset="100%" stop-color="${bodyDark}" />
         </linearGradient>
-
-        <linearGradient id="glassCanopy" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="#020617" stop-opacity="0.95" />
-          <stop offset="35%" stop-color="#0f172a" stop-opacity="0.85" />
-          <stop offset="70%" stop-color="#1e293b" stop-opacity="0.8" />
-          <stop offset="100%" stop-color="#020617" stop-opacity="0.95" />
-        </linearGradient>
-
-        <linearGradient id="specularSheen" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="rgba(255,255,255,0.45)" />
-          <stop offset="50%" stop-color="rgba(255,255,255,0.05)" />
-          <stop offset="100%" stop-color="rgba(255,255,255,0)" />
-        </linearGradient>
-
-        <linearGradient id="headlightBeam" x1="0%" y1="100%" x2="0%" y2="0%">
-          <stop offset="0%" stop-color="${beamColor}" stop-opacity="0.75" />
-          <stop offset="70%" stop-color="${beamColor}" stop-opacity="0.2" />
+        <linearGradient id="cuteHeadlightBeam" x1="0%" y1="100%" x2="0%" y2="0%">
+          <stop offset="0%" stop-color="${beamColor}" stop-opacity="0.5" />
           <stop offset="100%" stop-color="${beamColor}" stop-opacity="0" />
         </linearGradient>
       </defs>
 
-      <!-- Forward High-Intensity Projection Light Beams -->
-      <polygon points="11,18 2,0 18,0" fill="url(#headlightBeam)" opacity="0.8" />
-      <polygon points="33,18 26,0 42,0" fill="url(#headlightBeam)" opacity="0.8" />
+      <!-- Soft Forward Headlight Glow -->
+      <polygon points="12,16 4,0 20,0" fill="url(#cuteHeadlightBeam)" />
+      <polygon points="34,16 26,0 42,0" fill="url(#cuteHeadlightBeam)" />
 
-      <!-- Performance Low-Profile Wheels -->
-      <rect x="3" y="20" width="4" height="10" rx="1.5" fill="#020617" />
-      <rect x="37" y="20" width="4" height="10" rx="1.5" fill="#020617" />
-      <rect x="3" y="50" width="4" height="10" rx="1.5" fill="#020617" />
-      <rect x="37" y="50" width="4" height="10" rx="1.5" fill="#020617" />
+      <!-- Rounded Wheels -->
+      <rect x="4" y="19" width="4.5" height="10" rx="2.2" fill="#0f172a" />
+      <rect x="37.5" y="19" width="4.5" height="10" rx="2.2" fill="#0f172a" />
+      <rect x="4" y="45" width="4.5" height="10" rx="2.2" fill="#0f172a" />
+      <rect x="37.5" y="45" width="4.5" height="10" rx="2.2" fill="#0f172a" />
 
-      <!-- Sculpted Aerodynamic Monocoque Body -->
-      <path d="M14 13 C17 11.5, 27 11.5, 30 13 C33 15, 36.5 19, 36.5 28 C37 36, 35.5 44, 37 53 C37.5 59, 34.5 65.5, 31 66.5 C28 67.5, 16 67.5, 13 66.5 C9.5 65.5, 6.5 59, 7 53 C8.5 44, 7 36, 7.5 28 C7.5 19, 11 15, 14 13 Z" fill="url(#bodyLacquer)" stroke="#475569" stroke-width="0.8" />
+      <!-- Cute Rounded Side Mirrors -->
+      <rect x="2.5" y="29" width="5.5" height="3.8" rx="1.9" fill="#ffffff" stroke="${bodyDark}" stroke-width="0.9" />
+      <rect x="38" y="29" width="5.5" height="3.8" rx="1.9" fill="#ffffff" stroke="${bodyDark}" stroke-width="0.9" />
 
-      <!-- High-Gloss Hood Creases -->
-      <path d="M15 14 L17.5 24 M29 14 L26.5 24" stroke="rgba(255,255,255,0.35)" stroke-width="0.8" stroke-linecap="round" />
-      <path d="M22 13 L22 23" stroke="rgba(255,255,255,0.18)" stroke-width="0.6" stroke-linecap="round" />
+      <!-- Main Rounded Car Body -->
+      <rect x="7" y="12" width="32" height="50" rx="13" fill="url(#cuteCarBody)" stroke="#ffffff" stroke-width="1.6" />
 
-      <!-- Aerodynamic Side Mirrors with Chrome Turn Indicators -->
-      <path d="M6.5 28 C3.5 28, 2.5 31, 5.5 33 L7.5 33 Z" fill="#1e293b" stroke="#64748b" stroke-width="0.5" />
-      <line x1="4" y1="29.5" x2="6" y2="31" stroke="#f8fafc" stroke-width="0.7" stroke-linecap="round" />
+      <!-- Front Windshield & Rear Window (Dark Slate Glass) -->
+      <path d="M11.5 24 C13.5 19.5, 32.5 19.5, 34.5 24 L35 28.5 C29 27, 17 27, 11 28.5 Z" fill="#0f172a" />
+      <path d="M12.5 48.5 C18 47.2, 28 47.2, 33.5 48.5 L32.5 53 C30 55, 16 55, 13.5 53 Z" fill="#0f172a" />
 
-      <path d="M37.5 28 C40.5 28, 41.5 31, 38.5 33 L36.5 33 Z" fill="#1e293b" stroke="#64748b" stroke-width="0.5" />
-      <line x1="40" y1="29.5" x2="38" y2="31" stroke="#f8fafc" stroke-width="0.7" stroke-linecap="round" />
+      <!-- Cute Glossy White Roof + Subtle Sky Tint Sunroof -->
+      <rect x="12" y="27.5" width="22" height="21" rx="7" fill="#ffffff" />
+      <rect x="15.5" y="31.5" width="15" height="11" rx="3.5" fill="#bae6fd" stroke="#93c5fd" stroke-width="0.8" />
 
-      <!-- Panoramic Dark Tint Glasshouse Canopy -->
-      <path d="M12.5 27 C15 25, 29 25, 31.5 27 L32.5 48 C30 50.5, 14 50.5, 11.5 48 Z" fill="url(#glassCanopy)" stroke="#090d16" stroke-width="0.6" />
+      <!-- Friendly Rounded Headlights -->
+      <ellipse cx="13.5" cy="15.5" rx="3" ry="1.8" fill="#fef08a" />
+      <ellipse cx="32.5" cy="15.5" rx="3" ry="1.8" fill="#fef08a" />
 
-      <!-- Specular Glass Highlight Glazing -->
-      <path d="M13.5 27.5 L24 27.5 L17 48 L12.5 47 Z" fill="url(#specularSheen)" opacity="0.6" />
-
-      <!-- Tinted Sunroof Glass -->
-      <rect x="15" y="32" width="14" height="12" rx="1.5" fill="#020617" stroke="rgba(56,189,248,0.4)" stroke-width="0.6" />
-
-      <!-- Dual Xenon LED Headlight Blades -->
-      <path d="M11.5 15.5 L16.5 14" stroke="#e0f2fe" stroke-width="2.2" stroke-linecap="round" style="filter: drop-shadow(0 0 3px #38bdf8);" />
-      <path d="M32.5 15.5 L27.5 14" stroke="#e0f2fe" stroke-width="2.2" stroke-linecap="round" style="filter: drop-shadow(0 0 3px #38bdf8);" />
-
-      <!-- Continuous Precision Red Neon LED Taillight Bar -->
-      <path d="M12 65 C17 66, 27 66, 32 65" stroke="#ef4444" stroke-width="2.4" stroke-linecap="round" style="filter: drop-shadow(0 0 4px #ef4444);" />
-      <circle cx="12.5" cy="65" r="1" fill="#ff8888" />
-      <circle cx="31.5" cy="65" r="1" fill="#ff8888" />
+      <!-- Cute Red Tail Lights -->
+      <rect x="11.5" y="59" width="6" height="2.4" rx="1.2" fill="#ef4444" />
+      <rect x="28.5" y="59" width="6" height="2.4" rx="1.2" fill="#ef4444" />
     </svg>
   `;
 }
@@ -173,6 +149,7 @@ export const TrackingMap: React.FC<TrackingMapProps> = ({
   otherPickups = [],
   isStale = false,
   className = '',
+  height = '480px',
 }) => {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -222,7 +199,6 @@ export const TrackingMap: React.FC<TrackingMapProps> = ({
 
   // Framing & Navigation state
   const isUserPannedRef = useRef<boolean>(false);
-  const [isUserInteracting, setIsUserInteracting] = useState<boolean>(false);
   const [isExpanded, setIsExpanded] = useState<boolean>(false);
   const [showLegend, setShowLegend] = useState<boolean>(true);
   const initialFitDoneRef = useRef<boolean>(false);
@@ -379,7 +355,6 @@ export const TrackingMap: React.FC<TrackingMapProps> = ({
     const handleUserInteraction = (e: L.LeafletEvent) => {
       if (e.type === 'dragstart' || (e as any).originalEvent) {
         isUserPannedRef.current = true;
-        setIsUserInteracting(true);
       }
     };
 
@@ -910,7 +885,6 @@ export const TrackingMap: React.FC<TrackingMapProps> = ({
     if (!mapRef.current) return;
     if (hasValidCoords(driverLocation)) {
       isUserPannedRef.current = false;
-      setIsUserInteracting(false);
       const targetLat = animStateRef.current.isInitialized
         ? animStateRef.current.currentLat
         : driverLocation.latitude;
@@ -965,9 +939,9 @@ export const TrackingMap: React.FC<TrackingMapProps> = ({
         right: isExpanded ? 0 : 'auto',
         bottom: isExpanded ? 0 : 'auto',
         width: '100%',
-        height: isExpanded ? '100vh' : '480px',
+        height: isExpanded ? '100vh' : height,
         zIndex: isExpanded ? 9999 : 1,
-        borderRadius: isExpanded ? '0' : '16px',
+        borderRadius: isExpanded ? '0' : '22px',
         overflow: 'hidden',
         border: isExpanded ? 'none' : '1px solid rgba(226, 232, 240, 0.9)',
         boxShadow: isExpanded ? 'none' : '0 8px 24px rgba(15,23,42,0.08)',
@@ -1115,49 +1089,6 @@ export const TrackingMap: React.FC<TrackingMapProps> = ({
           {isExpanded ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
         </button>
       </div>
-
-      {/* Manual Pan Notification Pill */}
-      {isUserInteracting && (
-        <div
-          id="map-free-pan-pill"
-          data-testid="map-free-pan-indicator"
-          style={{
-            position: 'absolute',
-            top: '56px',
-            left: '16px',
-            zIndex: 1000,
-            background: 'rgba(15, 23, 42, 0.88)',
-            color: '#ffffff',
-            padding: '6px 12px',
-            borderRadius: '20px',
-            fontSize: '12px',
-            fontWeight: 600,
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            backdropFilter: 'blur(8px)',
-            boxShadow: '0 4px 12px rgba(0,0,0,0.25)',
-          }}
-        >
-          <span>Free Pan Active</span>
-          <button
-            type="button"
-            onClick={handleRecenterDriver}
-            style={{
-              background: '#2563eb',
-              color: 'white',
-              border: 'none',
-              borderRadius: '12px',
-              padding: '2px 8px',
-              fontSize: '11px',
-              fontWeight: 700,
-              cursor: 'pointer',
-            }}
-          >
-            Re-center
-          </button>
-        </div>
-      )}
 
       {/* Bottom Floating Bar: Re-center Driver Action */}
       {driverLocation && (
