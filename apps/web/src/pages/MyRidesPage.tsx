@@ -22,6 +22,7 @@ import {
   MessageSquare,
   Radio,
   IndianRupee,
+  Share2,
 } from 'lucide-react';
 import { Button } from '../components/common/Button';
 import { Modal } from '../components/common/Modal';
@@ -119,6 +120,26 @@ export const MyRidesPage: React.FC = () => {
   useDataSync(() => {
     fetchMyRides(true);
   }, 7000);
+
+  const handleShareWhatsApp = (ride: DriverRideResponseDto) => {
+    const dateStr = new Date(ride.departureTime).toLocaleDateString('en-IN', {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+    });
+    const timeStr = new Date(ride.departureTime).toLocaleTimeString('en-IN', {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+    const shareUrl = `${window.location.origin}/rides?rideId=${ride.id}`;
+    const modeLabel = ride.rideType === 'CAB_SHARE' ? '🚕 Shared Cab' : '🚗 VIT Carpool Ride';
+    const perSeatCost =
+      ride.rideType === 'CAB_SHARE' && ride.cabShare
+        ? Math.ceil((ride.cabShare.finalTotalFare ?? ride.cabShare.estimatedTotalFare) / Math.max(1, ride.cabShare.totalCapacity))
+        : ride.costPerSeat;
+    const text = `${modeLabel}\n${ride.origin} → ${ride.destination}\n📅 ${dateStr} at ${timeStr}\n💺 ${ride.availableSeats} seat${ride.availableSeats === 1 ? '' : 's'} left | ~₹${perSeatCost}/seat\n\nJoin here: ${shareUrl}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+  };
 
   // Fetch booking requests for selected ride
   const fetchRideRequests = useCallback(async (rideId: string) => {
@@ -999,6 +1020,20 @@ export const MyRidesPage: React.FC = () => {
                           {ride.status === 'IN_PROGRESS' ? 'Live Tracking' : 'Start & Track'}
                         </Button>
                       </Link>
+                    )}
+
+                    {/* Share to WhatsApp Button */}
+                    {(ride.status === 'SCHEDULED' || ride.status === 'IN_PROGRESS') && ride.availableSeats > 0 && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => handleShareWhatsApp(ride)}
+                        leftIcon={<Share2 size={13} style={{ color: '#16a34a' }} />}
+                        id={`btn-share-${ride.id}`}
+                        title="Share ride link to WhatsApp"
+                      >
+                        Share
+                      </Button>
                     )}
 
                     {/* Complete Ride Button */}

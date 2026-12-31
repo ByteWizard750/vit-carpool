@@ -264,5 +264,6 @@ export {
 
 export * from './admin.contract';
 export * from './events.contract';
+export * from './assistant.contract';
 
 
