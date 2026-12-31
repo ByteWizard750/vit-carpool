@@ -63,10 +63,12 @@ const CORRIDOR_STOPS: CorridorStop[] = [
 
 interface Corridor3DShowcaseProps {
   onSelectRoute: (origin: string, destination: string) => void;
+  variant?: 'hero' | 'section';
 }
 
 export const Corridor3DShowcase: React.FC<Corridor3DShowcaseProps> = ({
   onSelectRoute,
+  variant = 'section',
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const tagRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -458,6 +460,68 @@ export const Corridor3DShowcase: React.FC<Corridor3DShowcaseProps> = ({
       }
     };
   }, []);
+
+  if (variant === 'hero') {
+    if (!webglSupported) return null;
+    return (
+      <div
+        ref={containerRef}
+        style={{
+          position: 'relative',
+          height: 'clamp(230px, 31vw, 370px)',
+          width: '100%',
+          marginTop: '-22px',
+          zIndex: 1,
+          pointerEvents: 'auto',
+        }}
+        role="img"
+        aria-label="3D animated map of a carpool vehicle traveling from VIT Chennai past Kelambakkam and Tambaram to Chennai Airport"
+      >
+        {CORRIDOR_STOPS.map((stop, idx) => {
+          const isSelected = stop.id === selectedStopId;
+          return (
+            <button
+              key={stop.id}
+              ref={(el) => {
+                tagRefs.current[idx] = el;
+              }}
+              type="button"
+              onClick={() => {
+                setSelectedStopId(stop.id);
+                onSelectRoute(
+                  'VIT Chennai Campus',
+                  stop.id === 'vit' ? 'Tambaram Railway Station' : stop.searchQuery,
+                );
+              }}
+              title={
+                stop.id === 'vit'
+                  ? 'Explore rides from VIT Chennai'
+                  : `Find rides from VIT Chennai to ${stop.label}`
+              }
+              style={{
+                position: 'absolute',
+                transform: 'translate(-50%, -100%)',
+                backgroundColor: isSelected ? '#0f172a' : '#ffffff',
+                color: isSelected ? '#ffffff' : '#0f172a',
+                border: isSelected
+                  ? '2px solid #f59e0b'
+                  : '1px solid rgba(15,23,42,0.12)',
+                fontSize: '0.76rem',
+                fontWeight: 700,
+                padding: '4px 10px',
+                borderRadius: '999px',
+                whiteSpace: 'nowrap',
+                boxShadow: '0 6px 16px rgba(15,23,42,0.28)',
+                cursor: 'pointer',
+              }}
+            >
+              {stop.label}
+            </button>
+          );
+        })}
+      </div>
+    );
+  }
 
   return (
     <section
