@@ -468,9 +468,9 @@ export const Corridor3DShowcase: React.FC<Corridor3DShowcaseProps> = ({
         ref={containerRef}
         style={{
           position: 'relative',
-          height: 'clamp(230px, 31vw, 370px)',
+          height: 'clamp(280px, 38vw, 460px)',
           width: '100%',
-          marginTop: '-22px',
+          marginTop: '-16px',
           zIndex: 1,
           pointerEvents: 'auto',
         }}
