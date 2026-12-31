@@ -21,6 +21,7 @@ import { ModerationModule } from './modules/moderation/moderation.module';
 import { TrackingModule } from './modules/tracking/tracking.module';
 import { UploadsModule } from './modules/uploads/uploads.module';
 import { EventsModule } from './modules/events/events.module';
+import { AssistantModule } from './modules/assistant/assistant.module';
 
 @Module({
   imports: [
@@ -50,6 +51,7 @@ import { EventsModule } from './modules/events/events.module';
     TrackingModule,
     EventsModule,
     HealthModule,
+    AssistantModule,
   ],
 })
 export class AppModule {}

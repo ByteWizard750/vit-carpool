@@ -128,6 +128,15 @@ export const EnvSchema = z.object({
   CORRIDOR_SEARCH_MODE: z.enum(['ENDPOINT', 'SHADOW', 'CORRIDOR']).default('CORRIDOR'),
   CORRIDOR_MAX_PICKUP_METERS: z.coerce.number().positive().default(1500),
   CORRIDOR_MAX_DROPOFF_METERS: z.coerce.number().positive().default(1500),
+
+  // AI Carpool Assistant Configuration (Optional; deterministic FAQ works without key)
+  AI_ASSISTANT_PROVIDER: z.enum(['auto', 'gemini', 'groq', 'openai', 'none']).default('auto'),
+  GEMINI_API_KEY: z.string().optional().or(z.literal('')),
+  GEMINI_MODEL: z.string().default('gemini-3.5-flash-lite'),
+  GROQ_API_KEY: z.string().optional().or(z.literal('')),
+  GROQ_MODEL: z.string().default('llama-3.1-8b-instant'),
+  OPENAI_API_KEY: z.string().optional().or(z.literal('')),
+  OPENAI_MODEL: z.string().default('gpt-4o-mini'),
 }).refine(
   (data) => !(data.STORAGE_PROVIDER === 's3' && (!data.S3_BUCKET_NAME || !data.S3_BUCKET_NAME.trim())),
   {
