@@ -160,11 +160,13 @@ export const CarpoolAssistantWidget: React.FC = () => {
     setError(null);
   };
 
-  const launcherBottom = isMobile ? '78px' : '24px';
+  const launcherBottom = isMobile
+    ? 'calc(var(--bottom-nav-height, 64px) + 12px + env(safe-area-inset-bottom, 0px))'
+    : '24px';
 
   return (
     <>
-      {!isOpen && !isMobile && (
+      {!isOpen && (
         <button
           type="button"
           id="btn-open-assistant"
@@ -172,24 +174,24 @@ export const CarpoolAssistantWidget: React.FC = () => {
           aria-label="Open VIT Carpool Help Assistant"
           style={{
             position: 'fixed',
-            right: isMobile ? '16px' : '24px',
+            right: isMobile ? '12px' : '24px',
             bottom: launcherBottom,
             zIndex: 45,
             display: 'inline-flex',
             alignItems: 'center',
-            gap: '8px',
-            padding: isMobile ? '10px 14px' : '11px 16px',
+            gap: isMobile ? '6px' : '8px',
+            padding: isMobile ? '8px 12px' : '11px 16px',
             borderRadius: '999px',
             border: '1px solid #1d4ed8',
             background: 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)',
             color: '#ffffff',
             fontWeight: 600,
-            fontSize: '0.85rem',
+            fontSize: isMobile ? '0.8rem' : '0.85rem',
             boxShadow: '0 8px 24px rgba(37, 99, 235, 0.35)',
             cursor: 'pointer',
           }}
         >
-          <MessageCircleQuestion size={18} />
+          <MessageCircleQuestion size={isMobile ? 16 : 18} />
           <span>Help</span>
         </button>
       )}
