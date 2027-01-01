@@ -546,7 +546,12 @@ export const BookingsPage: React.FC = () => {
                 const isConfirmed = b.status === 'CONFIRMED';
                 const isPending = b.status === 'PENDING';
                 const isCab = b.ride.rideType === 'CAB_SHARE' || Boolean(b.ride.cabShare);
-                const displayCost = isCab && b.ride.cabShare
+                const isPendingCab = isCab && b.status === 'PENDING' && b.ride.cabShare;
+                const cabTotalFare = b.ride.cabShare ? (b.ride.cabShare.finalTotalFare ?? b.ride.cabShare.estimatedTotalFare) : 0;
+                const cabConfirmedPax = b.ride.cabShare?.totalConfirmedParticipants || 1;
+                const displayCost = isPendingCab
+                  ? Math.ceil(cabTotalFare / (cabConfirmedPax + b.requestedSeats)) * b.requestedSeats
+                  : isCab && b.ride.cabShare
                   ? b.ride.cabShare.currentPerPerson * b.requestedSeats
                   : (b.ride.costPerSeat || 0) * b.requestedSeats;
 
@@ -607,10 +612,10 @@ export const BookingsPage: React.FC = () => {
 
                       <div style={{ textAlign: 'right' }}>
                         <span style={{ fontSize: '1.25rem', fontWeight: 800, color: isCab ? '#92400e' : 'var(--color-brand-700)' }}>
-                          ₹{displayCost}
+                          {isPendingCab ? '~' : ''}₹{displayCost}
                         </span>
                         <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block' }}>
-                          {isCab ? 'Cab Cost Share' : 'Fuel Contribution'}
+                          {isPendingCab ? 'Est. share (if confirmed)' : isCab ? 'Cab Cost Share' : 'Fuel Contribution'}
                         </span>
                       </div>
                     </div>

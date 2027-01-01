@@ -726,7 +726,11 @@ export const MyRidesPage: React.FC = () => {
             const hasPending = (ride.pendingBookingsCount || 0) > 0;
             const editable = isEditable(ride);
             const lockNotice = isLockNoticeApplicable(ride);
-            const confirmedCount = Math.max(0, (ride.totalSeats ?? 0) - ride.availableSeats);
+            const totalPassengerCapacity =
+              ride.rideType === 'CAB_SHARE' && ride.cabShare
+                ? Math.max(0, ride.cabShare.totalCapacity - 1)
+                : (ride.totalSeats ?? 0);
+            const confirmedCount = Math.max(0, totalPassengerCapacity - ride.availableSeats);
 
             return (
               <div
