@@ -1452,10 +1452,10 @@ export const RidesPage: React.FC = () => {
                           {ride.rideType === 'CAB_SHARE' && ride.cabShare ? (
                             <>
                               <span style={{ fontSize: '1.2rem', fontWeight: 800, color: '#92400e' }}>
-                                ₹{ride.cabShare.currentPerPerson}
+                                ~₹{ride.cabShare.estimatedPerPersonIfFull ?? ride.cabShare.currentPerPerson}
                               </span>
                               <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', display: 'block' }}>
-                                Est. /person
+                                Est. /person (if full)
                               </span>
                             </>
                           ) : (
