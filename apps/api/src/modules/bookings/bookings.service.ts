@@ -552,13 +552,6 @@ export class BookingsService {
         throw new BadRequestException('Cannot approve booking for a ride that has already departed.');
       }
 
-      if (ride.rideType === RideType.CAB_SHARE) {
-        const cabDetail = await tx.cabShareDetail.findUnique({ where: { rideId: ride.id } });
-        if (cabDetail && cabDetail.bookingDeadline.getTime() <= Date.now()) {
-          throw new BadRequestException('The booking deadline for this cab share journey has passed.');
-        }
-      }
-
       // 4. Validate seat availability
       if (ride.availableSeats < booking.requestedSeats) {
         throw new ConflictException(

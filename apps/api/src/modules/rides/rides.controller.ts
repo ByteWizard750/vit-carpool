@@ -118,6 +118,19 @@ export class RidesController {
     return this.ridesService.updateCabShareFare(user, id, parsed.data);
   }
 
+  @Patch(':id/cab-deadline')
+  @ApiOperation({ summary: 'Update booking deadline for a shared cab (Organizer only)' })
+  async updateCabShareDeadline(
+    @CurrentUser() user: User,
+    @Param('id') id: string,
+    @Body() body: { bookingDeadline?: string },
+  ): Promise<DriverRideResponseDto> {
+    if (!body?.bookingDeadline || typeof body.bookingDeadline !== 'string') {
+      throw new BadRequestException('bookingDeadline is required.');
+    }
+    return this.ridesService.updateCabShareDeadline(user, id, body.bookingDeadline);
+  }
+
   @Get('mine')
   @ApiOperation({ summary: 'List all rides published by the authenticated driver' })
   async listMyRides(@CurrentUser() user: User): Promise<DriverRideResponseDto[]> {

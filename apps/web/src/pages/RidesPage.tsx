@@ -1803,7 +1803,7 @@ export const RidesPage: React.FC = () => {
                 >
                   <AlertCircle size={16} style={{ flexShrink: 0, marginTop: '2px', color: '#d97706' }} />
                   <div>
-                    <strong>Confirm Route with Driver:</strong> This ride travels along a nearby corridor ({selectedRide.origin} &rarr; {selectedRide.destination}). After sending your request, please message <strong>{selectedRide.driverName}</strong> in Inbox to confirm your exact pickup/drop-off point.
+                    <strong>Confirm Route with Host:</strong> This ride travels along a nearby corridor ({selectedRide.origin} &rarr; {selectedRide.destination}). After sending your request, please message <strong>{selectedRide.driverName}</strong> in Inbox to confirm your exact pickup/drop-off point.
                   </div>
                 </div>
               )}

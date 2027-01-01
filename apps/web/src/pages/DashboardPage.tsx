@@ -1003,7 +1003,7 @@ export const DashboardPage: React.FC = () => {
                       overflowWrap: 'break-word',
                     }}
                   >
-                    Driver: {b.ride.driverName}
+                    Host: {b.ride.driverName}
                   </h3>
                   <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
                     {b.ride.vehicle

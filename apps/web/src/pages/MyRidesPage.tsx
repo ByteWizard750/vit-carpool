@@ -78,6 +78,12 @@ export const MyRidesPage: React.FC = () => {
   const [updatingFare, setUpdatingFare] = useState(false);
   const [fareModalError, setFareModalError] = useState<string | null>(null);
 
+  // Edit Cab Booking Deadline Modal State
+  const [deadlineModalRide, setDeadlineModalRide] = useState<DriverRideResponseDto | null>(null);
+  const [newBookingDeadline, setNewBookingDeadline] = useState<string>('');
+  const [updatingDeadline, setUpdatingDeadline] = useState(false);
+  const [deadlineModalError, setDeadlineModalError] = useState<string | null>(null);
+
   const fetchMyRides = useCallback(async (silent = false) => {
     if (!token) return;
     if (!silent) {
@@ -430,9 +436,7 @@ export const MyRidesPage: React.FC = () => {
   const upcomingRides = rides.filter(
     (r) => r.status === 'IN_PROGRESS' || (r.status === 'SCHEDULED' && new Date(r.departureTime).getTime() > now)
   );
-  const completedRides = rides.filter(
-    (r) => r.status === 'COMPLETED' || (r.status === 'SCHEDULED' && new Date(r.departureTime).getTime() <= now)
-  );
+  const completedRides = rides.filter((r) => r.status === 'COMPLETED');
   const cancelledRides = rides.filter((r) => r.status === 'CANCELLED');
 
   const displayedRides =
@@ -450,7 +454,7 @@ export const MyRidesPage: React.FC = () => {
   return (
     <PageShell width="content">
       <PageHeader
-        title="Driver Ride Management"
+        title="Hosted Rides & Cabs"
         description="Manage your published campus commutes, review passenger seat requests, and monitor upcoming rides."
         tabs={<MyTripsTabs counts={{ driving: rides.length }} />}
         action={
@@ -931,7 +935,8 @@ export const MyRidesPage: React.FC = () => {
                 {/* Bottom Card Actions */}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', borderTop: '1px solid var(--border-light)', paddingTop: '14px' }}>
                   <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
-                    {/* View Passenger Requests Button */}
+                    {/* View Passenger Requests Button (Active/Upcoming rides only) */}
+                    {(ride.status === 'SCHEDULED' || ride.status === 'IN_PROGRESS') && (
                     <button
                       type="button"
                       onClick={() => setSelectedRideForRequests(ride)}
@@ -974,9 +979,10 @@ export const MyRidesPage: React.FC = () => {
                         </span>
                       )}
                     </button>
+                    )}
 
-                    {/* Update Final Cab Fare Button (Organiser only) */}
-                    {ride.rideType === 'CAB_SHARE' && ride.status !== 'CANCELLED' && (
+                    {/* Update Final Cab Fare Button (Organiser only, active rides) */}
+                    {ride.rideType === 'CAB_SHARE' && (ride.status === 'SCHEDULED' || ride.status === 'IN_PROGRESS') && (
                       <Button
                         variant="outline"
                         size="sm"
@@ -986,6 +992,29 @@ export const MyRidesPage: React.FC = () => {
                         style={{ borderColor: '#fde68a', color: '#92400e', backgroundColor: '#fffbeb' }}
                       >
                         {ride.cabShare?.finalTotalFare ? 'Revise Fare' : 'Update Final Fare'}
+                      </Button>
+                    )}
+
+                    {/* Edit Booking Deadline Button (Organiser only, before departure) */}
+                    {ride.rideType === 'CAB_SHARE' && ride.status === 'SCHEDULED' && activeTab === 'UPCOMING' && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          setDeadlineModalRide(ride);
+                          setDeadlineModalError(null);
+                          const currentDl = ride.cabShare?.bookingDeadline
+                            ? new Date(ride.cabShare.bookingDeadline)
+                            : new Date(Date.now() + 15 * 60 * 1000);
+                          const pad = (n: number) => String(n).padStart(2, '0');
+                          setNewBookingDeadline(
+                            `${currentDl.getFullYear()}-${pad(currentDl.getMonth() + 1)}-${pad(currentDl.getDate())}T${pad(currentDl.getHours())}:${pad(currentDl.getMinutes())}`,
+                          );
+                        }}
+                        leftIcon={<Clock size={13} style={{ color: '#2563eb' }} />}
+                        id={`btn-edit-deadline-${ride.id}`}
+                      >
+                        Edit Deadline
                       </Button>
                     )}
 
@@ -1052,26 +1081,6 @@ export const MyRidesPage: React.FC = () => {
                       >
                         Mark Completed
                       </Button>
-                    )}
-
-                    {ride.status === 'COMPLETED' && (
-                      <span
-                        style={{
-                          fontSize: '0.75rem',
-                          color: '#166534',
-                          fontWeight: 600,
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '4px',
-                          padding: '4px 8px',
-                          backgroundColor: '#f0fdf4',
-                          borderRadius: '6px',
-                          border: '1px solid #bbf7d0',
-                        }}
-                      >
-                        <CheckCircle2 size={13} style={{ color: '#16a34a' }} />
-                        Completed
-                      </span>
                     )}
 
                     {/* Cancel Ride Button */}
@@ -1658,6 +1667,99 @@ export const MyRidesPage: React.FC = () => {
               </Button>
               <Button variant="primary" size="sm" type="submit" disabled={updatingFare}>
                 {updatingFare ? 'Submitting...' : 'Confirm Fare Update'}
+              </Button>
+            </div>
+          </form>
+        </Modal>
+      )}
+
+      {/* =========================================================================
+          MODAL 4: EDIT CAB BOOKING DEADLINE MODAL
+          ========================================================================= */}
+      {deadlineModalRide && (
+        <Modal
+          isOpen={Boolean(deadlineModalRide)}
+          onClose={() => setDeadlineModalRide(null)}
+          title="Edit Booking Deadline"
+          maxWidth="440px"
+        >
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (!token || !deadlineModalRide || !newBookingDeadline) return;
+              setUpdatingDeadline(true);
+              setDeadlineModalError(null);
+              try {
+                const iso = new Date(newBookingDeadline).toISOString();
+                const res = await fetch(`/api/rides/${deadlineModalRide.id}/cab-deadline`, {
+                  method: 'PATCH',
+                  headers: {
+                    Authorization: `Bearer ${token}`,
+                    'Content-Type': 'application/json',
+                    Accept: 'application/json',
+                  },
+                  body: JSON.stringify({ bookingDeadline: iso }),
+                });
+                const body = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                  throw new Error(body.message || 'Unable to update booking deadline.');
+                }
+                setActionSuccess('Shared cab booking deadline updated!');
+                setDeadlineModalRide(null);
+                await fetchMyRides();
+              } catch (err: any) {
+                setDeadlineModalError(err.message || 'Failed to update booking deadline.');
+              } finally {
+                setUpdatingDeadline(false);
+              }
+            }}
+            style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}
+          >
+            <div style={{ padding: '12px 14px', backgroundColor: '#eff6ff', borderRadius: '8px', border: '1px solid #bfdbfe', fontSize: '0.85rem', color: '#1e40af' }}>
+              <div style={{ fontWeight: 700, marginBottom: '4px' }}>
+                {deadlineModalRide.origin} &rarr; {deadlineModalRide.destination}
+              </div>
+              <div>
+                Departure: <strong>{formatDeparture(deadlineModalRide.departureTime)}</strong>
+              </div>
+            </div>
+
+            <div>
+              <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: '6px' }}>
+                New Booking Deadline <span style={{ color: '#dc2626' }}>*</span>
+              </label>
+              <input
+                type="datetime-local"
+                required
+                id="input-edit-cab-deadline"
+                value={newBookingDeadline}
+                onChange={(e) => setNewBookingDeadline(e.target.value)}
+                style={{
+                  width: '100%',
+                  padding: '10px 12px',
+                  borderRadius: '8px',
+                  border: '1px solid var(--border-medium)',
+                  fontSize: '0.9rem',
+                  boxSizing: 'border-box',
+                }}
+              />
+              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '4px', display: 'block' }}>
+                Must be in the future and before the departure time.
+              </span>
+            </div>
+
+            {deadlineModalError && (
+              <div style={{ padding: '8px 12px', backgroundColor: '#fee2e2', border: '1px solid #fecaca', borderRadius: '6px', color: '#991b1b', fontSize: '0.8rem' }}>
+                {deadlineModalError}
+              </div>
+            )}
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', borderTop: '1px solid var(--border-light)', paddingTop: '12px' }}>
+              <Button variant="outline" size="sm" type="button" onClick={() => setDeadlineModalRide(null)} disabled={updatingDeadline}>
+                Cancel
+              </Button>
+              <Button variant="primary" size="sm" type="submit" disabled={updatingDeadline} id="btn-save-cab-deadline">
+                {updatingDeadline ? 'Saving...' : 'Save Deadline'}
               </Button>
             </div>
           </form>

@@ -97,7 +97,7 @@ export const RateDriverModal: React.FC<RateDriverModalProps> = ({
           }}
         >
           <div>
-            <strong>Driver:</strong> {driverName}
+            <strong>Host:</strong> {driverName}
           </div>
           <div>
             <strong>Trip:</strong> {rideOrigin} &rarr; {rideDestination}

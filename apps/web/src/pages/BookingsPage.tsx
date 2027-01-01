@@ -457,7 +457,7 @@ export const BookingsPage: React.FC = () => {
           }}
           id="tab-bookings-driver"
         >
-          <Users size={16} /> Driver Requests
+          <Users size={16} /> Host Requests
         </button>
       </div>
 
@@ -688,7 +688,7 @@ export const BookingsPage: React.FC = () => {
                             <CheckCircle2 size={15} style={{ color: isCab ? '#d97706' : '#16a34a' }} />
                           )}
                           <span style={{ textDecoration: 'underline', textDecorationColor: '#cbd5e1' }}>
-                            {isCab ? 'Confirmed Journey Organiser:' : 'Confirmed Driver Contact:'} {b.ride.driverName}
+                            {isCab ? 'Confirmed Journey Organiser:' : 'Confirmed Ride Host:'} {b.ride.driverName}
                           </span>
                         </div>
                         {b.ride.pickupDescription && (
@@ -807,8 +807,8 @@ export const BookingsPage: React.FC = () => {
                         }}
                       >
                         {new Date(b.ride.departureTime).getTime() <= Date.now()
-                          ? 'This ride has departed without driver confirmation. The request has lapsed.'
-                          : `Waiting for driver ${b.ride.driverName} to confirm your seat request.`}
+                          ? `This ride has departed without ${isCab ? 'organiser' : 'host'} confirmation. The request has lapsed.`
+                          : `Waiting for ${isCab ? 'organiser' : 'host'} ${b.ride.driverName} to confirm your seat request.`}
                       </div>
                     )}
 
@@ -837,7 +837,7 @@ export const BookingsPage: React.FC = () => {
                                   leftIcon={<Radio size={13} style={b.ride.status === 'IN_PROGRESS' ? { animation: 'map-pulse 1.5s infinite' } : undefined} />}
                                   id={`btn-track-booking-${b.id}`}
                                 >
-                                  {b.ride.status === 'IN_PROGRESS' ? 'Track Driver Live' : 'View Tracking'}
+                                  {b.ride.status === 'IN_PROGRESS' ? 'Track Ride Live' : 'View Tracking'}
                                 </Button>
                               </Link>
                             )}
@@ -849,7 +849,7 @@ export const BookingsPage: React.FC = () => {
                                 leftIcon={<MessageSquare size={13} style={{ color: '#2563eb' }} />}
                                 id={`btn-chat-driver-${b.id}`}
                               >
-                                {isCab ? 'Chat with Organiser' : 'Chat with Driver'}
+                                {isCab ? 'Chat with Organiser' : 'Chat with Host'}
                               </Button>
                             </Link>
 
@@ -860,7 +860,7 @@ export const BookingsPage: React.FC = () => {
                                 onClick={() => handleShareTripSafety(b)}
                                 leftIcon={<ShieldCheck size={13} style={{ color: '#16a34a' }} />}
                                 id={`btn-share-safety-${b.id}`}
-                                title="Share driver and trip details with family or friends on WhatsApp"
+                                title="Share host and trip details with family or friends on WhatsApp"
                               >
                                 Share Trip
                               </Button>
@@ -896,7 +896,7 @@ export const BookingsPage: React.FC = () => {
                                   style={{ backgroundColor: '#eab308', borderColor: '#eab308', color: '#ffffff' }}
                                   id={`btn-rate-driver-${b.id}`}
                                 >
-                                  Rate Driver
+                                  Rate Host
                                 </Button>
                               )
                             )}
@@ -1273,7 +1273,7 @@ export const BookingsPage: React.FC = () => {
             setRatedBookings((prev) => ({ ...prev, [bookingToRate.id]: rating }));
             setActionMessage({
               type: 'success',
-              text: `Thank you for rating driver ${bookingToRate.ride.driverName}! Your review was saved.`,
+              text: `Thank you for rating host ${bookingToRate.ride.driverName}! Your review was saved.`,
             });
           }}
         />
