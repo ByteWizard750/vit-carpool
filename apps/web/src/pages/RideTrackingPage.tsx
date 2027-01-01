@@ -1307,24 +1307,6 @@ export const RideTrackingPage: React.FC = () => {
             <span>{isDriver ? 'Open ride messages with passengers' : 'Chat with your driver'}</span>
             <MessageSquare size={17} color="#2563eb" />
           </Link>
-          <a
-            href="tel:04439931555"
-            title="VIT Chennai Control Room Helpline"
-            style={{
-              width: '44px',
-              height: '44px',
-              borderRadius: '14px',
-              background: '#eff6ff',
-              border: '1px solid #bfdbfe',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: '#2563eb',
-              flexShrink: 0,
-            }}
-          >
-            <Phone size={17} />
-          </a>
         </div>
       </div>
 
