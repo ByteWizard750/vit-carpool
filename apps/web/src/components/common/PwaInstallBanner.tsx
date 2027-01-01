@@ -7,7 +7,9 @@ interface BeforeInstallPromptEvent extends Event {
 }
 
 const DISMISS_STORAGE_KEY = 'vit_pwa_install_dismissed_at';
-const DISMISS_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
+const DISMISS_COUNT_KEY = 'vit_pwa_install_dismiss_count';
+const FIRST_DISMISS_TTL_MS = 24 * 60 * 60 * 1000; // 1 day after first dismiss
+const REPEAT_DISMISS_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days after subsequent dismisses
 
 function isRunningStandalone(): boolean {
   if (typeof window === 'undefined') return true;
@@ -30,7 +32,9 @@ function wasRecentlyDismissed(): boolean {
     const raw = localStorage.getItem(DISMISS_STORAGE_KEY);
     if (!raw) return false;
     const ts = Number(raw);
-    return Number.isFinite(ts) && Date.now() - ts < DISMISS_TTL_MS;
+    const count = Number(localStorage.getItem(DISMISS_COUNT_KEY) || '1');
+    const ttl = count <= 1 ? FIRST_DISMISS_TTL_MS : REPEAT_DISMISS_TTL_MS;
+    return Number.isFinite(ts) && Date.now() - ts < ttl;
   } catch {
     return false;
   }
@@ -78,6 +82,8 @@ export const PwaInstallBanner: React.FC = () => {
   const handleDismiss = () => {
     setVisible(false);
     try {
+      const prevCount = Number(localStorage.getItem(DISMISS_COUNT_KEY) || '0');
+      localStorage.setItem(DISMISS_COUNT_KEY, String(prevCount + 1));
       localStorage.setItem(DISMISS_STORAGE_KEY, String(Date.now()));
     } catch {
       // Ignore storage errors
