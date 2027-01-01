@@ -287,8 +287,8 @@ export const ProfilePage: React.FC = () => {
               />
             </div>
 
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '2px' }}>
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '2px' }}>
                 <h2 style={{ fontSize: '1.25rem', fontWeight: 700, margin: 0, color: 'var(--text-primary)' }}>
                   {user?.fullName}
                 </h2>
@@ -305,7 +305,7 @@ export const ProfilePage: React.FC = () => {
                   {isFaculty ? 'Faculty Member' : 'Student Member'}
                 </span>
               </div>
-              <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+              <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)', overflowWrap: 'anywhere', wordBreak: 'break-word' }}>
                 {user?.email}
               </div>
             </div>
