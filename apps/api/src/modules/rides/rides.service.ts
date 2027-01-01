@@ -831,6 +831,90 @@ export class RidesService {
   }
 
   /**
+   * Update booking deadline for a scheduled Cab Share journey (Organizer only).
+   * Allowed anytime before the ride departs, even within 15 minutes of departure.
+   */
+  async updateCabShareDeadline(
+    user: User,
+    rideId: string,
+    bookingDeadlineIso: string,
+  ): Promise<DriverRideResponseDto> {
+    const ride = await this.prisma.ride.findFirst({
+      where: {
+        id: rideId,
+        driverId: user.id,
+        rideType: RideType.CAB_SHARE,
+      },
+      include: {
+        cabShareDetail: true,
+      },
+    });
+
+    if (!ride || !ride.cabShareDetail) {
+      throw new NotFoundException('Cab share journey not found or you are not the organiser.');
+    }
+
+    if (ride.status !== RideStatus.SCHEDULED) {
+      throw new BadRequestException('Can only update booking deadline for scheduled cab share journeys.');
+    }
+
+    const nowMs = Date.now();
+    if (ride.departureTime.getTime() <= nowMs) {
+      throw new BadRequestException('Cannot update booking deadline after the ride has departed.');
+    }
+
+    const parsedDeadline = new Date(bookingDeadlineIso);
+    if (Number.isNaN(parsedDeadline.getTime())) {
+      throw new BadRequestException('Please provide a valid booking deadline date and time.');
+    }
+
+    if (parsedDeadline.getTime() <= nowMs) {
+      throw new BadRequestException('Booking deadline must be in the future.');
+    }
+
+    if (parsedDeadline.getTime() >= ride.departureTime.getTime()) {
+      throw new BadRequestException('Booking deadline must be before the scheduled departure time.');
+    }
+
+    const updated = await this.prisma.$transaction(async (tx) => {
+      await tx.cabShareDetail.update({
+        where: { id: ride.cabShareDetail!.id },
+        data: { bookingDeadline: parsedDeadline },
+      });
+
+      const refreshed = await tx.ride.findUniqueOrThrow({
+        where: { id: ride.id },
+        include: {
+          driver: true,
+          vehicle: true,
+          cabShareDetail: true,
+          bookings: {
+            select: { id: true, status: true, requestedSeats: true },
+          },
+        },
+      });
+
+      await this.audit.log(
+        {
+          actorId: user.id,
+          actorRole: user.role,
+          action: 'RIDE_UPDATED',
+          targetType: 'RIDE',
+          targetId: ride.id,
+          changes: {
+            bookingDeadline: parsedDeadline.toISOString(),
+          },
+        },
+        tx,
+      );
+
+      return refreshed;
+    });
+
+    return this.toDriverRideDto(updated);
+  }
+
+  /**
    * Search available rides matching peer query parameters.
    * Strictly filtered to the authenticated user's audience and non-cancelled future rides.
    */

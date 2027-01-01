@@ -1094,7 +1094,7 @@ export const RideTrackingPage: React.FC = () => {
                 />
               ) : null}
               <span>
-                Driver: <strong id="passenger-card-driver-name" style={{ color: '#0f172a' }}>{driverName}</strong>
+                Host: <strong id="passenger-card-driver-name" style={{ color: '#0f172a' }}>{driverName}</strong>
               </span>
               {vehicle?.registrationNumber && (
                 <span
@@ -1304,7 +1304,7 @@ export const RideTrackingPage: React.FC = () => {
               minHeight: '44px',
             }}
           >
-            <span>{isDriver ? 'Open ride messages with passengers' : 'Chat with your driver'}</span>
+            <span>{isDriver ? 'Open ride messages with passengers' : 'Chat with your host'}</span>
             <MessageSquare size={17} color="#2563eb" />
           </Link>
         </div>
@@ -1801,7 +1801,7 @@ export const RideTrackingPage: React.FC = () => {
                 gap: '6px',
               }}
             >
-              <MessageSquare size={14} /> Message Driver
+              <MessageSquare size={14} /> Message Host
             </button>
             {myPickup.boardingStatus !== 'MISSED' && (
               <button

@@ -7,6 +7,7 @@ import {
   HttpStatus,
   Logger,
   OnModuleInit,
+  OnModuleDestroy,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -29,12 +30,14 @@ import {
 import { WebPushService } from '../notifications/web-push.service';
 
 @Injectable()
-export class TrackingService implements OnModuleInit {
+export class TrackingService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(TrackingService.name);
   private readonly staleThresholdMs: number;
   private readonly proximityEtaMinutes: number;
   private readonly proximityRadiusMeters: number;
   private readonly lastUpdateMap = new Map<string, number>();
+  private readonly destinationArrivedAtMap = new Map<string, number>();
+  private lifecycleInterval: NodeJS.Timeout | null = null;
 
   constructor(
     private readonly prisma: PrismaService,
@@ -61,6 +64,89 @@ export class TrackingService implements OnModuleInit {
       await this.reconcileSessionsOnStartup();
     } catch (err) {
       this.logger.warn(`Startup tracking reconciliation non-critical notice: ${err}`);
+    }
+
+    if (process.env.NODE_ENV !== 'test') {
+      this.lifecycleInterval = setInterval(() => {
+        this.runRideLifecycleSweep().catch((err) => {
+          this.logger.warn(`Ride lifecycle sweep notice: ${err}`);
+        });
+      }, 60 * 1000);
+    }
+  }
+
+  onModuleDestroy(): void {
+    if (this.lifecycleInterval) {
+      clearInterval(this.lifecycleInterval);
+      this.lifecycleInterval = null;
+    }
+  }
+
+  /**
+   * Periodic sweeper:
+   * 1) Auto-completes IN_PROGRESS rides 5 minutes after driver reaches destination (within 300m).
+   * 2) Auto-cancels SCHEDULED rides never started within 30 minutes after departureTime.
+   */
+  async runRideLifecycleSweep(): Promise<void> {
+    const nowMs = Date.now();
+
+    // 1. Auto-complete arrived rides after 5 minutes
+    for (const [rideId, arrivedAt] of Array.from(this.destinationArrivedAtMap.entries())) {
+      if (nowMs - arrivedAt >= 5 * 60 * 1000) {
+        const ride = await this.prisma.ride.findUnique({
+          where: { id: rideId },
+          select: { id: true, status: true },
+        });
+        if (!ride || ride.status !== RideStatus.IN_PROGRESS) {
+          this.destinationArrivedAtMap.delete(rideId);
+          continue;
+        }
+        await this.prisma.$transaction(async (tx) => {
+          await tx.ride.update({
+            where: { id: rideId },
+            data: { status: RideStatus.COMPLETED },
+          });
+          await tx.rideTrackingSession.updateMany({
+            where: { rideId, endedAt: null },
+            data: { endedAt: new Date(), isStale: false },
+          });
+        });
+        this.destinationArrivedAtMap.delete(rideId);
+        this.logger.log(`[TrackingService] Auto-completed ride ${rideId} 5m after destination arrival.`);
+      }
+    }
+
+    // 2. Auto-cancel stale SCHEDULED rides 30 minutes past departure
+    const thirtyMinsAgo = new Date(nowMs - 30 * 60 * 1000);
+    const expiredScheduled = await this.prisma.ride.findMany({
+      where: {
+        status: RideStatus.SCHEDULED,
+        departureTime: { lte: thirtyMinsAgo },
+      },
+      select: { id: true },
+      take: 25,
+    });
+
+    for (const staleRide of expiredScheduled) {
+      await this.prisma.$transaction(async (tx) => {
+        await tx.ride.update({
+          where: { id: staleRide.id },
+          data: {
+            status: RideStatus.CANCELLED,
+          },
+        });
+        await tx.booking.updateMany({
+          where: {
+            rideId: staleRide.id,
+            status: BookingStatus.PENDING,
+          },
+          data: {
+            status: BookingStatus.CANCELLED,
+            cancellationReason: 'Ride automatically cancelled after scheduled departure.',
+          },
+        });
+      });
+      this.logger.log(`[TrackingService] Auto-cancelled unstarted ride ${staleRide.id} (30m past departure).`);
     }
   }
 
@@ -224,6 +310,23 @@ export class TrackingService implements OnModuleInit {
         recordedAt: now,
       },
     });
+
+    // Track destination arrival for 5-minute auto-completion
+    if (ride.destinationLatitude != null && ride.destinationLongitude != null) {
+      const distToDest = this.locationsService.haversine(
+        dto.latitude,
+        dto.longitude,
+        ride.destinationLatitude,
+        ride.destinationLongitude,
+      );
+      if (distToDest <= this.proximityRadiusMeters) {
+        if (!this.destinationArrivedAtMap.has(rideId)) {
+          this.destinationArrivedAtMap.set(rideId, nowTime);
+        }
+      } else if (distToDest > this.proximityRadiusMeters * 1.5) {
+        this.destinationArrivedAtMap.delete(rideId);
+      }
+    }
 
     // 2. Upsert tracking session
     await this.prisma.rideTrackingSession.upsert({

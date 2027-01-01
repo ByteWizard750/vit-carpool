@@ -552,7 +552,7 @@ export const MessagesPage: React.FC = () => {
                               color: isDriver ? '#166534' : '#6b21a8',
                             }}
                           >
-                            {isDriver ? 'DRIVER' : 'PASSENGER'}
+                            {isDriver ? 'HOST' : 'PASSENGER'}
                           </span>
                         </span>
                       </div>
