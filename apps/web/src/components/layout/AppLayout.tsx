@@ -10,6 +10,7 @@ import { VerificationRequestModal } from '../../features/modals/VerificationRequ
 import { TermsUpdateModal } from '../auth/TermsUpdateModal';
 import { NotificationPromptModal } from '../notifications/NotificationPromptModal';
 import { CarpoolAssistantWidget } from '../assistant/CarpoolAssistantWidget';
+import { PwaInstallBanner } from '../common/PwaInstallBanner';
 import { useAuth } from '../../features/auth/AuthContext';
 import { ShieldAlert, AlertTriangle } from 'lucide-react';
 
@@ -133,6 +134,8 @@ export const AppLayout: React.FC = () => {
       <NotificationPromptModal />
 
       <CarpoolAssistantWidget />
+
+      <PwaInstallBanner />
 
       <BottomNav />
     </div>
