@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useSearchParams, Link, useLocation } from 'react-router-dom';
 import {
   Search,
@@ -130,6 +130,7 @@ export const RidesPage: React.FC = () => {
   const [viewProfileUserId, setViewProfileUserId] = useState<string | null>(null);
   const [requestedSeats, setRequestedSeats] = useState<number>(1);
   const [bookingLoading, setBookingLoading] = useState<boolean>(false);
+  const bookingSubmittingRef = useRef<boolean>(false);
   const [bookingSuccess, setBookingSuccess] = useState<string | null>(null);
   const [bookingError, setBookingError] = useState<string | null>(null);
 
@@ -161,12 +162,15 @@ export const RidesPage: React.FC = () => {
     fetchMyActiveBookings();
   }, [fetchMyActiveBookings]);
 
-  // Reset booking state when selected ride changes
+  // Reset booking state when selected ride changes and refresh active bookings
   useEffect(() => {
     setRequestedSeats(1);
     setBookingSuccess(null);
     setBookingError(null);
-  }, [selectedRide]);
+    if (selectedRide) {
+      fetchMyActiveBookings();
+    }
+  }, [selectedRide, fetchMyActiveBookings]);
 
   const location = useLocation();
   const targetRideId = searchParams.get('rideId');
@@ -490,23 +494,31 @@ export const RidesPage: React.FC = () => {
     }
   }, [token, user?.verificationStatus]);
 
-  // Real-time ride event subscription: immediately re-fetch when any ride is created, modified, or cancelled
+  // Real-time ride & booking event subscription: immediately re-fetch when any ride or booking changes
   useEffect(() => {
-    const handleRideEvent = () => {
-      if (token && user?.verificationStatus === 'VERIFIED' && !selectedRide) {
-        executeSearch(1, { silent: true });
+    const handleSyncEvent = () => {
+      if (token && user?.verificationStatus === 'VERIFIED') {
+        fetchMyActiveBookings();
+        if (!selectedRide) {
+          executeSearch(1, { silent: true });
+        }
       }
     };
-    window.addEventListener('app:ride_event', handleRideEvent);
+    window.addEventListener('app:ride_event', handleSyncEvent);
+    window.addEventListener('app:booking_event', handleSyncEvent);
     return () => {
-      window.removeEventListener('app:ride_event', handleRideEvent);
+      window.removeEventListener('app:ride_event', handleSyncEvent);
+      window.removeEventListener('app:booking_event', handleSyncEvent);
     };
-  }, [token, user?.verificationStatus, selectedRide, executeSearch]);
+  }, [token, user?.verificationStatus, selectedRide, executeSearch, fetchMyActiveBookings]);
 
-  // Periodic quiet search refresh when tab is active
+  // Periodic quiet search + booking status refresh when tab is active
   useDataSync(() => {
-    if (token && user?.verificationStatus === 'VERIFIED' && !selectedRide) {
-      executeSearch(currentPage, { silent: true });
+    if (token && user?.verificationStatus === 'VERIFIED') {
+      fetchMyActiveBookings();
+      if (!selectedRide) {
+        executeSearch(currentPage, { silent: true });
+      }
     }
   }, 9000);
 
@@ -566,7 +578,8 @@ export const RidesPage: React.FC = () => {
   };
 
   const handleRequestBooking = async () => {
-    if (!token || !selectedRide) return;
+    if (!token || !selectedRide || bookingSubmittingRef.current) return;
+    bookingSubmittingRef.current = true;
     setBookingLoading(true);
     setBookingSuccess(null);
     setBookingError(null);
@@ -605,6 +618,7 @@ export const RidesPage: React.FC = () => {
     } catch (err: any) {
       setBookingError(err.message || 'Unable to submit seat request. Please try again.');
     } finally {
+      bookingSubmittingRef.current = false;
       setBookingLoading(false);
     }
   };

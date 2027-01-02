@@ -452,7 +452,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenVerification }) => {
 
               <div className="mobile-nav-heading">Campus Community</div>
               <Link to="/safety" className="nav-link" onClick={() => setMobileMenuOpen(false)} id="mobile-drawer-safety">
-                <ShieldCheck size={16} style={{ marginRight: '8px' }} /> Separation &amp; Safety
+                <ShieldCheck size={16} style={{ marginRight: '8px' }} /> Safety
               </Link>
               <Link to="/how-it-works" className="nav-link" onClick={() => setMobileMenuOpen(false)} id="mobile-drawer-guide">
                 <HelpCircle size={16} style={{ marginRight: '8px' }} /> How It Works

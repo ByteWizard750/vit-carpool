@@ -1061,7 +1061,7 @@ export const MyRidesPage: React.FC = () => {
                           title={editable ? 'Edit ride schedule/seats' : 'Editing disabled within 15 minutes of departure'}
                           leftIcon={<Edit2 size={13} />}
                           id={`btn-edit-${ride.id}`}
-                          style={{ minHeight: '44px' }}
+                          style={{ minWidth: '44px', minHeight: '44px' }}
                         >
                           Edit
                         </Button>
@@ -1125,7 +1125,7 @@ export const MyRidesPage: React.FC = () => {
                         }}
                         leftIcon={<Trash2 size={13} style={{ color: '#dc2626' }} />}
                         id={`btn-cancel-${ride.id}`}
-                        style={{ minHeight: '44px', borderColor: '#fecaca', color: '#dc2626' }}
+                        style={{ minWidth: '44px', minHeight: '44px', borderColor: '#fecaca', color: '#dc2626' }}
                       >
                         Cancel
                       </Button>

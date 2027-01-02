@@ -72,7 +72,8 @@ export const BookingsPage: React.FC = () => {
 
   // Cab fare revision acknowledgement state
   const [acknowledgingBookingId, setAcknowledgingBookingId] = useState<string | null>(null);
-  const [publishedRidesCount, setPublishedRidesCount] = useState<number>(0);
+  const [publishedRidesCount, setPublishedRidesCount] = useState<number | null>(null);
+  const [drivingCountError, setDrivingCountError] = useState<boolean>(false);
 
   const handleShareTripSafety = (b: PassengerBookingResponseDto) => {
     const dep = new Date(b.ride.departureTime);
@@ -174,13 +175,21 @@ export const BookingsPage: React.FC = () => {
       fetch('/api/rides/my', {
         headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
       })
-        .then((r) => (r.ok ? r.json() : null))
+        .then(async (r) => {
+          if (!r.ok) {
+            throw new Error(`HTTP ${r.status}`);
+          }
+          return r.json();
+        })
         .then((myRides) => {
           if (Array.isArray(myRides)) {
             setPublishedRidesCount(myRides.length);
+            setDrivingCountError(false);
           }
         })
-        .catch(() => {});
+        .catch(() => {
+          setDrivingCountError(true);
+        });
     } catch (err: any) {
       if (!silent) {
         setDriverError(err.message || 'Unable to retrieve booking requests.');
@@ -408,11 +417,41 @@ export const BookingsPage: React.FC = () => {
           <MyTripsTabs
             counts={{
               bookings: passengerBookings.length,
-              driving: publishedRidesCount,
+              driving: publishedRidesCount ?? undefined,
             }}
           />
         }
       />
+
+      {drivingCountError && (
+        <div
+          id="driving-count-error-banner"
+          style={{
+            marginBottom: '16px',
+            padding: '10px 14px',
+            borderRadius: '10px',
+            backgroundColor: '#fef2f2',
+            border: '1px solid #fecaca',
+            color: '#991b1b',
+            fontSize: '0.82rem',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '10px',
+            flexWrap: 'wrap',
+          }}
+        >
+          <span>Couldn&apos;t load your Driving ride count right now.</span>
+          <Button
+            variant="outline"
+            size="sm"
+            id="btn-retry-driving-count"
+            onClick={() => fetchDriverBookings(false)}
+          >
+            Retry
+          </Button>
+        </div>
+      )}
 
       {/* Segmented Tab Bar */}
       <div

@@ -6,8 +6,8 @@ import { RidesService } from '../src/modules/rides/rides.service';
 import { AuthService } from '../src/modules/auth/auth.service';
 import { signTestJwt } from '../src/modules/auth/jwt-keys.fixture';
 
-describe('Mobile Test Report Regressions (H1, H3, M2)', () => {
-  describe('H1: Duplicate / overlapping active booking & ride guards', () => {
+describe('Mobile Test Report & Retest Regressions (H1, H3, M2, M4, L3)', () => {
+  describe('H1 & L3: Duplicate / overlapping active booking & ride guards', () => {
     it('rejects a second active booking on the same ride without changing availableSeats', async () => {
       const updateRideMock = jest.fn();
       const createBookingMock = jest.fn();
@@ -90,7 +90,6 @@ describe('Mobile Test Report Regressions (H1, H3, M2)', () => {
       const decoded = jwt.decode(token) as { exp: number; iat: number; tokenVersion: number };
       expect(decoded).toBeTruthy();
       expect(decoded.tokenVersion).toBe(1);
-      // Must remain valid well past 16 minutes (960s) -> 7 days = 604800s
       expect(decoded.exp - decoded.iat).toBeGreaterThanOrEqual(7 * 24 * 60 * 60 - 5);
     });
 
@@ -102,36 +101,27 @@ describe('Mobile Test Report Regressions (H1, H3, M2)', () => {
         iss: 'https://vit-carpool.test/auth/v1',
         exp: -60,
       });
-      expect(() => jwt.decode(expiredToken)).not.toThrow();
       const decoded = jwt.decode(expiredToken) as { exp: number };
       expect(decoded.exp).toBeLessThan(Math.floor(Date.now() / 1000));
     });
   });
 
-  describe('M2: Reliability penalty skips fresh rides and rides without confirmed riders', () => {
-    it('counts only confirmed-rider rides cancelled after the 15-minute grace window', async () => {
+  describe('M2: Reliability penalty grace window (before/at/after 15m) & confirmed riders filter', () => {
+    it('excludes cancellations before and at 15m, and counts only > 15m after posting', async () => {
       const now = Date.now();
-      const mockPrisma: any = {
-        ride: {
-          findMany: jest.fn().mockResolvedValue([
-            // Cancelled within 5 minutes of creation -> skipped (grace window)
-            {
-              driverId: 'rani-1',
-              createdAt: new Date(now - 5 * 60 * 1000),
-              updatedAt: new Date(now),
-            },
-            // Cancelled 2 hours after creation -> counted
-            {
-              driverId: 'rani-1',
-              createdAt: new Date(now - 120 * 60 * 1000),
-              updatedAt: new Date(now),
-            },
-          ]),
-        },
-      };
+      const findManyMock = jest.fn().mockResolvedValue([
+        // 14m 59s -> excluded
+        { driverId: 'rani-1', createdAt: new Date(now - (15 * 60 * 1000 - 1000)), updatedAt: new Date(now) },
+        // Exactly 15m 00s -> excluded (> 15m required)
+        { driverId: 'rani-1', createdAt: new Date(now - 15 * 60 * 1000), updatedAt: new Date(now) },
+        // 15m 01s -> counted (#1)
+        { driverId: 'rani-1', createdAt: new Date(now - (15 * 60 * 1000 + 1000)), updatedAt: new Date(now) },
+        // 45m -> counted (#2)
+        { driverId: 'rani-1', createdAt: new Date(now - 45 * 60 * 1000), updatedAt: new Date(now) },
+      ]);
 
       const ridesService = new RidesService(
-        mockPrisma,
+        { ride: { findMany: findManyMock } } as any,
         {} as any,
         {} as any,
         {} as any,
@@ -142,7 +132,74 @@ describe('Mobile Test Report Regressions (H1, H3, M2)', () => {
       );
 
       const counts = await (ridesService as any).getDriverCancellationCounts(['rani-1']);
-      expect(counts.get('rani-1')).toBe(1);
+      expect(counts.get('rani-1')).toBe(2);
+      const queryArg = findManyMock.mock.calls[0][0];
+      expect(queryArg.where.bookings.some.OR).toEqual([
+        { status: BookingStatus.CONFIRMED },
+        { confirmedAt: { not: null } },
+      ]);
+
+      const dtoBelowThreshold = (ridesService as any).toPublicRideDto(
+        {
+          id: 'r1',
+          rideType: 'VEHICLE_RIDE',
+          driverId: 'rani-1',
+          audience: 'FACULTY',
+          origin: 'A',
+          destination: 'B',
+          departureTime: new Date(),
+          availableSeats: 2,
+          costPerSeat: 100,
+          status: RideStatus.SCHEDULED,
+          routeStatus: 'READY',
+          createdAt: new Date(),
+        },
+        null,
+        null,
+        2,
+      );
+      expect(dtoBelowThreshold.driverFrequentCanceller).toBe(false);
+
+      const dtoAtThreshold = (ridesService as any).toPublicRideDto(
+        {
+          id: 'r1',
+          rideType: 'VEHICLE_RIDE',
+          driverId: 'rani-1',
+          audience: 'FACULTY',
+          origin: 'A',
+          destination: 'B',
+          departureTime: new Date(),
+          availableSeats: 2,
+          costPerSeat: 100,
+          status: RideStatus.SCHEDULED,
+          routeStatus: 'READY',
+          createdAt: new Date(),
+        },
+        null,
+        null,
+        3,
+      );
+      expect(dtoAtThreshold.driverFrequentCanceller).toBe(true);
+    });
+  });
+
+  describe('M4: listMyRides handles zero rides cleanly', () => {
+    it('returns an empty array when the host has 0 published rides', async () => {
+      const ridesService = new RidesService(
+        { ride: { findMany: jest.fn().mockResolvedValue([]) } } as any,
+        {} as any,
+        {} as any,
+        {} as any,
+        {} as any,
+        {} as any,
+        {} as any,
+        {} as any,
+      );
+      const mockRatings: any = { getDriverRatingAggregates: jest.fn().mockResolvedValue(new Map()) };
+      (ridesService as any).ratingsService = mockRatings;
+
+      const result = await ridesService.listMyRides({ id: 'rani-1' } as any);
+      expect(result).toEqual([]);
     });
   });
 });
