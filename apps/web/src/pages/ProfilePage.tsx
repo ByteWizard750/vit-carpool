@@ -13,9 +13,7 @@ import {
   Loader2,
   Home,
   Camera,
-  Upload,
   Trash2,
-  Eye,
 } from 'lucide-react';
 import { Button } from '../components/common/Button';
 import { Modal } from '../components/common/Modal';
@@ -275,8 +273,8 @@ export const ProfilePage: React.FC = () => {
             <div style={{ position: 'relative' }}>
               <div
                 id="profile-avatar-display"
-                onClick={() => user?.avatarUrl && setAvatarPreviewOpen(true)}
-                title={user?.avatarUrl ? 'View Profile Photo' : undefined}
+                onClick={() => (user?.avatarUrl ? setAvatarPreviewOpen(true) : setAvatarPickerOpen(true))}
+                title={user?.avatarUrl ? 'View Profile Photo' : 'Upload Profile Photo'}
                 style={{
                   width: '64px',
                   height: '64px',
@@ -291,7 +289,7 @@ export const ProfilePage: React.FC = () => {
                   overflow: 'hidden',
                   border: '3px solid #ffffff',
                   boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
-                  cursor: user?.avatarUrl ? 'pointer' : 'default',
+                  cursor: 'pointer',
                 }}
               >
                 {user?.avatarUrl ? (
@@ -383,43 +381,6 @@ export const ProfilePage: React.FC = () => {
             </div>
           </div>
 
-          {/* Avatar Action Buttons */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-            {user?.avatarUrl && (
-              <Button
-                variant="outline"
-                size="sm"
-                id="btn-view-avatar"
-                leftIcon={<Eye size={14} />}
-                onClick={() => setAvatarPreviewOpen(true)}
-                disabled={avatarUploading}
-              >
-                View Photo
-              </Button>
-            )}
-            <Button
-              variant="outline"
-              size="sm"
-              id="btn-change-avatar"
-              leftIcon={<Upload size={14} />}
-              onClick={() => setAvatarPickerOpen(true)}
-              disabled={avatarUploading}
-            >
-              {user?.avatarUrl ? 'Change Photo' : 'Upload Photo'}
-            </Button>
-            {user?.avatarUrl && (
-              <Button
-                variant="ghost"
-                size="sm"
-                id="btn-remove-avatar"
-                leftIcon={<Trash2 size={14} style={{ color: '#ef4444' }} />}
-                onClick={handleRemoveAvatar}
-                disabled={avatarUploading}
-              >
-                <span style={{ color: '#ef4444' }}>Remove</span>
-              </Button>
-            )}
-          </div>
         </div>
 
         {/* Avatar Status Banners */}
@@ -922,18 +883,33 @@ export const ProfilePage: React.FC = () => {
         title="Profile Photo"
         maxWidth="440px"
         footer={
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', gap: '10px' }}>
-            <Button
-              variant="outline"
-              size="sm"
-              leftIcon={<Camera size={14} />}
-              onClick={() => {
-                setAvatarPreviewOpen(false);
-                setAvatarPickerOpen(true);
-              }}
-            >
-              Change Photo
-            </Button>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', gap: '10px', flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <Button
+                variant="outline"
+                size="sm"
+                leftIcon={<Camera size={14} />}
+                onClick={() => {
+                  setAvatarPreviewOpen(false);
+                  setAvatarPickerOpen(true);
+                }}
+              >
+                Change Photo
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                id="btn-remove-avatar"
+                leftIcon={<Trash2 size={14} style={{ color: '#ef4444' }} />}
+                onClick={() => {
+                  setAvatarPreviewOpen(false);
+                  handleRemoveAvatar();
+                }}
+                disabled={avatarUploading}
+              >
+                <span style={{ color: '#ef4444' }}>Remove</span>
+              </Button>
+            </div>
             <Button variant="primary" size="sm" onClick={() => setAvatarPreviewOpen(false)}>
               Close
             </Button>

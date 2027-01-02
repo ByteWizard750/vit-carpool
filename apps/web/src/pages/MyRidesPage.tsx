@@ -906,9 +906,21 @@ export const MyRidesPage: React.FC = () => {
                     </div>
 
                     {ride.rideType === 'CAB_SHARE' && ride.cabShare && (
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: '6px', borderTop: '1px dashed var(--border-light)', fontSize: '0.78rem', color: '#92400e' }}>
-                        <span>Current split ({confirmedCount + 1} pax):</span>
-                        <strong>~₹{Math.ceil((ride.cabShare.finalTotalFare ?? ride.cabShare.estimatedTotalFare) / (confirmedCount + 1))} / person</strong>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', paddingTop: '6px', borderTop: '1px dashed var(--border-light)' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.78rem', color: '#92400e' }}>
+                          <span>Current split ({confirmedCount + 1} pax):</span>
+                          <strong>~₹{Math.ceil((ride.cabShare.finalTotalFare ?? ride.cabShare.estimatedTotalFare) / (confirmedCount + 1))} / person</strong>
+                        </div>
+                        {(ride.status === 'SCHEDULED' || ride.status === 'IN_PROGRESS') && (
+                          <div style={{ fontSize: '0.75rem', color: '#78350f', backgroundColor: '#fffbeb', border: '1px solid #fde68a', borderRadius: '8px', padding: '8px 10px', lineHeight: 1.45 }}>
+                            {ride.pickupDescription ? (
+                              <div style={{ marginBottom: '3px' }}>
+                                <strong>Meetup Spot:</strong> {ride.pickupDescription}
+                              </div>
+                            ) : null}
+                            <strong>Cab Safety:</strong> Share the cab number &amp; pickup spot with confirmed riders in chat before departure. All riders are verified campus peers.
+                          </div>
+                        )}
                       </div>
                     )}
                   </div>

@@ -16,8 +16,6 @@ import {
   Radio,
   Car,
   ShieldCheck,
-  IndianRupee,
-  Copy,
 } from 'lucide-react';
 import { Button } from '../components/common/Button';
 import { Modal } from '../components/common/Modal';
@@ -69,7 +67,6 @@ export const BookingsPage: React.FC = () => {
   const [passengerAckLateCancel, setPassengerAckLateCancel] = useState<boolean>(false);
 
   // Rating modal & cache for completed rides
-  const [copiedUpiBookingId, setCopiedUpiBookingId] = useState<string | null>(null);
   const [bookingToRate, setBookingToRate] = useState<PassengerBookingResponseDto | null>(null);
   const [ratedBookings, setRatedBookings] = useState<Record<string, DriverRatingResponseDto>>({});
 
@@ -703,6 +700,15 @@ export const BookingsPage: React.FC = () => {
                             <strong>Pickup Landmark:</strong> {b.ride.pickupDescription}
                           </div>
                         )}
+                        {isCab && b.ride.status !== 'COMPLETED' && (
+                          <div style={{ fontSize: '0.78rem', color: '#78350f', lineHeight: 1.45, paddingTop: '2px' }}>
+                            <strong>Cab Safety &amp; Meetup:</strong>{' '}
+                            {b.ride.cabShare?.totalConfirmedParticipants
+                              ? `${b.ride.cabShare.totalConfirmedParticipants} confirmed in this cab. `
+                              : ''}
+                            Confirm the cab number &amp; exact meetup point in chat before boarding, and use <strong>Share Trip</strong> to notify family.
+                          </div>
+                        )}
                       </div>
                     )}
 
@@ -822,14 +828,6 @@ export const BookingsPage: React.FC = () => {
                     {/* Action buttons bar */}
                     {(() => {
                       const isCompleted = b.ride.status === 'COMPLETED';
-                      const perSeatShare = isCab
-                        ? (b.ride.cabShare?.currentPerPerson ?? b.ride.costPerSeat ?? 0)
-                        : (b.ride.costPerSeat ?? 0);
-                      const upiAmount = Math.max(0, Math.round(perSeatShare * b.requestedSeats));
-                      const upiUri =
-                        isConfirmed && b.ride.driverUpiId && upiAmount > 0
-                          ? `upi://pay?pa=${encodeURIComponent(b.ride.driverUpiId)}&pn=${encodeURIComponent(b.ride.driverName)}&am=${upiAmount}&cu=INR&tn=${encodeURIComponent(`VIT Carpool ${b.ride.origin} to ${b.ride.destination}`.slice(0, 50))}`
-                          : null;
 
                       return (
                         <div
@@ -844,39 +842,6 @@ export const BookingsPage: React.FC = () => {
                           }}
                         >
                           <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
-                            {upiUri && (
-                              <>
-                                <a
-                                  href={upiUri}
-                                  style={{ textDecoration: 'none' }}
-                                  id={`btn-upi-pay-${b.id}`}
-                                >
-                                  <Button
-                                    variant="primary"
-                                    size="sm"
-                                    leftIcon={<IndianRupee size={13} />}
-                                  >
-                                    Pay ₹{upiAmount} via UPI
-                                  </Button>
-                                </a>
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  id={`btn-copy-upi-${b.id}`}
-                                  leftIcon={copiedUpiBookingId === b.id ? <Check size={13} style={{ color: '#16a34a' }} /> : <Copy size={13} />}
-                                  onClick={() => {
-                                    if (b.ride.driverUpiId) {
-                                      navigator.clipboard?.writeText(b.ride.driverUpiId);
-                                      setCopiedUpiBookingId(b.id);
-                                      setTimeout(() => setCopiedUpiBookingId((prev) => (prev === b.id ? null : prev)), 2000);
-                                    }
-                                  }}
-                                  title={`Copy host UPI ID: ${b.ride.driverUpiId}`}
-                                >
-                                  {copiedUpiBookingId === b.id ? 'UPI Copied' : b.ride.driverUpiId}
-                                </Button>
-                              </>
-                            )}
                             {isConfirmed && !isCab && !isCompleted && (
                               <Link to={`/rides/${b.ride.id}/track`} style={{ textDecoration: 'none' }}>
                                 <Button

@@ -23,6 +23,7 @@ import {
   Check,
   MapPin,
   Route,
+  IndianRupee,
 } from 'lucide-react';
 import { TrackingSessionStateDto, BoardingStatus } from '@vit-carpool/contracts';
 
@@ -88,6 +89,7 @@ export const RideTrackingPage: React.FC = () => {
   const [passengerOtpData, setPassengerOtpData] = useState<any>(null);
   const [otpLoading, setOtpLoading] = useState(false);
   const [otpCopied, setOtpCopied] = useState(false);
+  const [upiCopied, setUpiCopied] = useState(false);
   const [regenCooldown, setRegenCooldown] = useState(0);
 
   // Milestone 8: Driver Verification Modal state
@@ -1398,6 +1400,84 @@ export const RideTrackingPage: React.FC = () => {
             </Link>
           )}
         </div>
+
+        {/* Row 5: 1-Tap UPI Settlement (ONLY after passenger is BOARDED and before ride is COMPLETED) */}
+        {(() => {
+          const driverUpiId = (trackingState as any)?.driverUpiId as string | null | undefined;
+          const costPerSeat = Number((trackingState as any)?.costPerSeat ?? 0);
+          const seats = Number((myPickup as any)?.requestedSeats ?? 1);
+          const upiAmount = Math.max(0, Math.round(costPerSeat * seats));
+          if (
+            isDriver ||
+            myPickup?.boardingStatus !== 'BOARDED' ||
+            status === 'COMPLETED' ||
+            !driverUpiId ||
+            upiAmount <= 0
+          ) {
+            return null;
+          }
+          const upiUri = `upi://pay?pa=${encodeURIComponent(driverUpiId)}&pn=${encodeURIComponent(driverName)}&am=${upiAmount}&cu=INR&tn=${encodeURIComponent(`VIT Carpool ${origin} to ${destination}`.slice(0, 50))}`;
+          return (
+            <div
+              style={{
+                marginTop: '10px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                flexWrap: 'wrap',
+              }}
+            >
+              <a
+                href={upiUri}
+                id="btn-track-upi-pay"
+                style={{
+                  flex: '1 1 180px',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '6px',
+                  background: '#2563eb',
+                  color: '#ffffff',
+                  padding: '10px 16px',
+                  borderRadius: '12px',
+                  fontSize: '13px',
+                  fontWeight: 700,
+                  textDecoration: 'none',
+                  minHeight: '42px',
+                }}
+              >
+                <IndianRupee size={15} />
+                <span>Pay ₹{upiAmount} via UPI</span>
+              </a>
+              <button
+                type="button"
+                id="btn-track-copy-upi"
+                onClick={() => {
+                  navigator.clipboard?.writeText(driverUpiId);
+                  setUpiCopied(true);
+                  setTimeout(() => setUpiCopied(false), 2000);
+                }}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  background: '#f8fafc',
+                  color: '#334155',
+                  border: '1px solid #cbd5e1',
+                  padding: '10px 14px',
+                  borderRadius: '12px',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  minHeight: '42px',
+                }}
+              >
+                {upiCopied ? <Check size={14} color="#16a34a" /> : <Copy size={14} />}
+                <span>{upiCopied ? 'UPI Copied' : driverUpiId}</span>
+              </button>
+            </div>
+          );
+        })()}
       </div>
 
       {/* Screen Wake Lock Fallback Warning Banner if Unsupported */}

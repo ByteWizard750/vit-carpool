@@ -33,7 +33,7 @@ export class RideAlertsMatcherService {
         timeZone: 'Asia/Kolkata',
         hour: '2-digit',
         minute: '2-digit',
-        hour12: false,
+        hourCycle: 'h23',
       }).format(ride.departureTime);
 
       const kolkataDateDisplay = new Intl.DateTimeFormat('en-IN', {

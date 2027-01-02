@@ -89,6 +89,8 @@ export const TrackingSessionStateSchema = z.object({
   driverId: z.string().uuid(),
   driverName: z.string(),
   driverAvatarUrl: z.string().nullable().optional(),
+  driverUpiId: z.string().nullable().optional(),
+  costPerSeat: z.number().int().nullable().optional(),
   vehicle: z
     .object({
       make: z.string(),
@@ -112,6 +114,7 @@ export const TrackingSessionStateSchema = z.object({
   myPickup: z
     .object({
       bookingId: z.string().uuid(),
+      requestedSeats: z.number().int().optional(),
       pickupAddress: z.string().nullable().optional(),
       pickupLatitude: z.number().nullable().optional(),
       pickupLongitude: z.number().nullable().optional(),
