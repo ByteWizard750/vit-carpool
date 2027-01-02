@@ -562,7 +562,7 @@ describe('Comprehensive End-to-End Product Validation & User Journeys (A through
           weekdays: [1, 3, 5], // Monday, Wednesday, Friday
           departureTime: '08:30',
           startDate: todayKolkata,
-          endDate: '2026-12-31',
+          endDate: '2028-12-31',
           availableSeats: 3,
           costPerSeat: 40,
         })
@@ -641,6 +641,10 @@ describe('Comprehensive End-to-End Product Validation & User Journeys (A through
     });
 
     it('2. Driver publishes matching ride: triggers automated notification match', async () => {
+      await testPrisma.ride.updateMany({
+        where: { driverId: studentDriverId, status: { in: [RideStatus.SCHEDULED, RideStatus.IN_PROGRESS] } },
+        data: { status: RideStatus.CANCELLED },
+      });
       const tomorrow = new Date(Date.now() + 36 * 60 * 60 * 1000).toISOString();
       const rideRes = await request(app.getHttpServer())
         .post('/rides')

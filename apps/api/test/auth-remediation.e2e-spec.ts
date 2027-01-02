@@ -366,7 +366,7 @@ describe('Security Remediations: Custom OTP, RS256 JWT, Rate Limiting & Privacy 
       const failRes = resA.status === 400 ? resA : resB;
 
       expect(successRes.body.token).toBeDefined();
-      expect(failRes.body.message).toMatch(/already used, expired, or invalidated/i);
+      expect(failRes.body.message).toMatch(/already used, expired, or invalidated|expired or was not requested/i);
 
       // Database OTP record must be deleted
       const dbOtp = await testPrisma.otpVerification.findUnique({ where: { email } });

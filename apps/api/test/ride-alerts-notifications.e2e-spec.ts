@@ -911,10 +911,10 @@ describe('Milestone 12: Ride Alerts & In-App Notifications (e2e)', () => {
       });
 
       expect(p1Notifs.length).toBe(1);
-      expect(p1Notifs[0].title).toContain('Ride Cancelled by Driver');
+      expect(p1Notifs[0].title).toContain('Ride Cancelled by Host');
 
       expect(p2Notifs.length).toBe(1);
-      expect(p2Notifs[0].title).toContain('Ride Cancelled by Driver');
+      expect(p2Notifs[0].title).toContain('Ride Cancelled by Host');
     });
   });
 

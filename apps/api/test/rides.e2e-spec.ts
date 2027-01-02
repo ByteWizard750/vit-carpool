@@ -856,6 +856,13 @@ describe('Milestone 3.2: Ride Publishing & Management (e2e)', () => {
   // 7. Transactional Audit Logging & Atomic Rollback
   // ===========================================================================
   describe('7. Transactional Audit Logging & Atomic Rollback', () => {
+    beforeAll(async () => {
+      await testPrisma.ride.updateMany({
+        where: { driverId: studentDriverId, status: { in: [RideStatus.SCHEDULED, RideStatus.IN_PROGRESS] } },
+        data: { status: RideStatus.CANCELLED },
+      });
+    });
+
     it('rolls back ride publication if transactional audit logging fails', async () => {
       const auditService = app.get(AuditLogService);
       const auditSpy = jest
@@ -1575,6 +1582,13 @@ describe('Milestone 3.2: Ride Publishing & Management (e2e)', () => {
     let spatialRideId: string;
     const futureDeparture = new Date(Date.now() + 4 * 60 * 60 * 1000).toISOString();
 
+    beforeAll(async () => {
+      await testPrisma.ride.updateMany({
+        where: { driverId: studentDriverId, status: { in: [RideStatus.SCHEDULED, RideStatus.IN_PROGRESS] } },
+        data: { status: RideStatus.CANCELLED },
+      });
+    });
+
     it('publishes a ride with valid coordinates and persists spatial attributes', async () => {
       const response = await request(app.getHttpServer())
         .post('/rides')
@@ -2080,6 +2094,13 @@ describe('Milestone 3.2: Ride Publishing & Management (e2e)', () => {
 
   // 12. Quick Ride Templates & Repeat Last Ride Posting
   describe('12. Quick Ride Templates & Repeat Last Ride Posting', () => {
+    beforeEach(async () => {
+      await testPrisma.ride.updateMany({
+        where: { driverId: studentDriverId, status: { in: [RideStatus.SCHEDULED, RideStatus.IN_PROGRESS] } },
+        data: { status: RideStatus.CANCELLED },
+      });
+    });
+
     it('GET /rides/quick-templates returns empty state when driver has never published a ride', async () => {
       // Create fresh driver with active vehicle but no rides
       const freshAuthId = 'f9999999-9999-4999-8999-999999999999';
@@ -2234,6 +2255,16 @@ describe('Milestone 3.2: Ride Publishing & Management (e2e)', () => {
   // 13. Ride Creation Idempotency & Concurrency Safety
   // ===========================================================================
   describe('13. Ride Creation Idempotency', () => {
+    beforeEach(async () => {
+      await testPrisma.ride.updateMany({
+        where: {
+          driverId: { in: [studentDriverId, facultyDriverId] },
+          status: { in: [RideStatus.SCHEDULED, RideStatus.IN_PROGRESS] },
+        },
+        data: { status: RideStatus.CANCELLED },
+      });
+    });
+
     const baseRidePayload = () => ({
       vehicleId: studentVehicleId,
       origin: 'VIT Chennai Main Gate',
@@ -2381,6 +2412,11 @@ describe('Milestone 3.2: Ride Publishing & Management (e2e)', () => {
         .send(payload)
         .expect(201);
 
+      await testPrisma.ride.update({
+        where: { id: res1.body.id },
+        data: { status: RideStatus.CANCELLED },
+      });
+
       const res2 = await request(app.getHttpServer())
         .post('/rides')
         .set('Authorization', `Bearer ${studentDriverToken}`)
@@ -2486,6 +2522,11 @@ describe('Milestone 3.2: Ride Publishing & Management (e2e)', () => {
         .set('Idempotency-Key', key1)
         .send(payload1)
         .expect(201);
+
+      await testPrisma.ride.update({
+        where: { id: res1.body.id },
+        data: { status: RideStatus.CANCELLED },
+      });
 
       // Attempt 2 with modified payload (e.g. 2 seats instead of 3, cost 75) and fresh key2
       const key2 = `idemp-attempt2-${Date.now()}`;

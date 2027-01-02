@@ -422,6 +422,16 @@ describe('Milestone 4.2: Booking Requests & Seat Allocation (e2e)', () => {
   // 3. Booking Creation & Active Uniqueness Invariants
   // ===========================================================================
   describe('3. Booking Creation & Active Uniqueness Invariants', () => {
+    beforeEach(async () => {
+      await testPrisma.booking.updateMany({
+        where: {
+          passengerId: studentPassenger1Id,
+          status: { in: [BookingStatus.PENDING, BookingStatus.CONFIRMED] },
+        },
+        data: { status: BookingStatus.CANCELLED },
+      });
+    });
+
     it('creates a PENDING booking request without decrementing ride available seats', async () => {
       const ride = await createTestRide({ availableSeats: 3, totalSeats: 3 });
 

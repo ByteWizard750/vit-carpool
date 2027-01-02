@@ -217,9 +217,9 @@ describe('Milestone 7.7: Tracking Failure Handling, Recovery & Automatic Cleanup
   });
 
   describe('1. GPS Staleness & Active State Restoration', () => {
-    it('marks tracking STALE if no GPS update arrives within approximately 30 seconds and preserves last known location', async () => {
-      // Driver records a location update 35 seconds ago
-      const thirtyFiveSecsAgo = new Date(Date.now() - 35 * 1000);
+    it('marks tracking STALE if no GPS update arrives within approximately 150 seconds and preserves last known location', async () => {
+      // Driver records a location update 160 seconds ago (exceeds 150s threshold)
+      const thirtyFiveSecsAgo = new Date(Date.now() - 160 * 1000);
 
       await testPrisma.driverLocationSnapshot.create({
         data: {
@@ -361,8 +361,8 @@ describe('Milestone 7.7: Tracking Failure Handling, Recovery & Automatic Cleanup
 
   describe('4. Backend Restart & Startup Reconciliation', () => {
     it('reconciles existing tracking sessions on server startup without falsely completing rides', async () => {
-      // Simulate backend restart by setting session older than 30s
-      const staleTime = new Date(Date.now() - 40 * 1000);
+      // Simulate backend restart by setting session older than 150s threshold
+      const staleTime = new Date(Date.now() - 170 * 1000);
       await testPrisma.rideTrackingSession.update({
         where: { rideId: activeRideId },
         data: { lastUpdateAt: staleTime, isStale: false },

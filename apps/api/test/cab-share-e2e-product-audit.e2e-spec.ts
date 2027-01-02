@@ -3,7 +3,7 @@ import { INestApplication, ValidationPipe } from '@nestjs/common';
 import * as request from 'supertest';
 import * as jwt from 'jsonwebtoken';
 import { AppModule } from '../src/app.module';
-import { PrismaClient, UserRole, VerificationStatus, VerificationMethod, Audience, RideType, BookingStatus, NotificationType } from '@vit-carpool/db';
+import { PrismaClient, UserRole, VerificationStatus, VerificationMethod, Audience, RideType, RideStatus, BookingStatus, NotificationType } from '@vit-carpool/db';
 import { calculateCabFareSplit, isMaterialFareIncrease } from '@vit-carpool/contracts';
 import { signTestJwt } from '../src/modules/auth/jwt-keys.fixture';
 
@@ -270,6 +270,14 @@ describe('Milestone D: Cab Sharing End-to-End Product Audit & Stabilisation (e2e
     let cabShareRideId: string;
 
     beforeAll(async () => {
+      await testPrisma.ride.updateMany({
+        where: { driverId: studentOrganiserId, status: { in: [RideStatus.SCHEDULED, RideStatus.IN_PROGRESS] } },
+        data: { status: RideStatus.CANCELLED },
+      });
+      await testPrisma.booking.updateMany({
+        where: { passengerId: { in: [studentPassenger1Id, studentPassenger2Id] }, status: { in: [BookingStatus.PENDING, BookingStatus.CONFIRMED] } },
+        data: { status: BookingStatus.CANCELLED },
+      });
       const departureTime = new Date(Date.now() + 3 * 3600 * 1000).toISOString();
       const bookingDeadline = new Date(Date.now() + 2 * 3600 * 1000).toISOString();
 
@@ -370,6 +378,14 @@ describe('Milestone D: Cab Sharing End-to-End Product Audit & Stabilisation (e2e
     let passenger2BookingId: string;
 
     beforeAll(async () => {
+      await testPrisma.ride.updateMany({
+        where: { driverId: studentOrganiserId, status: { in: [RideStatus.SCHEDULED, RideStatus.IN_PROGRESS] } },
+        data: { status: RideStatus.CANCELLED },
+      });
+      await testPrisma.booking.updateMany({
+        where: { passengerId: { in: [studentPassenger1Id, studentPassenger2Id] }, status: { in: [BookingStatus.PENDING, BookingStatus.CONFIRMED] } },
+        data: { status: BookingStatus.CANCELLED },
+      });
       const departureTime = new Date(Date.now() + 3 * 3600 * 1000).toISOString();
       const bookingDeadline = new Date(Date.now() + 2 * 3600 * 1000).toISOString();
 
@@ -490,6 +506,14 @@ describe('Milestone D: Cab Sharing End-to-End Product Audit & Stabilisation (e2e
     let confirmedBookingId: string;
 
     beforeAll(async () => {
+      await testPrisma.ride.updateMany({
+        where: { driverId: studentOrganiserId, status: { in: [RideStatus.SCHEDULED, RideStatus.IN_PROGRESS] } },
+        data: { status: RideStatus.CANCELLED },
+      });
+      await testPrisma.booking.updateMany({
+        where: { passengerId: { in: [studentPassenger1Id, studentPassenger2Id] }, status: { in: [BookingStatus.PENDING, BookingStatus.CONFIRMED] } },
+        data: { status: BookingStatus.CANCELLED },
+      });
       const departureTime = new Date(Date.now() + 3 * 3600 * 1000).toISOString();
       const bookingDeadline = new Date(Date.now() + 2 * 3600 * 1000).toISOString();
 
@@ -641,6 +665,14 @@ describe('Milestone D: Cab Sharing End-to-End Product Audit & Stabilisation (e2e
     let confirmedBookingId: string;
 
     beforeAll(async () => {
+      await testPrisma.ride.updateMany({
+        where: { driverId: studentOrganiserId, status: { in: [RideStatus.SCHEDULED, RideStatus.IN_PROGRESS] } },
+        data: { status: RideStatus.CANCELLED },
+      });
+      await testPrisma.booking.updateMany({
+        where: { passengerId: { in: [studentPassenger1Id, studentPassenger2Id] }, status: { in: [BookingStatus.PENDING, BookingStatus.CONFIRMED] } },
+        data: { status: BookingStatus.CANCELLED },
+      });
       const departureTime = new Date(Date.now() + 3 * 3600 * 1000).toISOString();
       const bookingDeadline = new Date(Date.now() + 2 * 3600 * 1000).toISOString();
 

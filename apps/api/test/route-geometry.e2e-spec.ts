@@ -144,6 +144,13 @@ describe('Milestone 1: Route Geometry Foundation (e2e)', () => {
   const getFutureDeparture = (hoursAhead: number = 2) =>
     new Date(Date.now() + hoursAhead * 60 * 60 * 1000).toISOString();
 
+  beforeEach(async () => {
+    await testPrisma.ride.updateMany({
+      where: { driverId: studentDriverId, status: { in: ['SCHEDULED', 'IN_PROGRESS'] } },
+      data: { status: 'CANCELLED' },
+    });
+  });
+
   it('1. should publish a ride with coordinates and generate route geometry asynchronously', async () => {
     const res = await request(app.getHttpServer())
       .post('/rides')

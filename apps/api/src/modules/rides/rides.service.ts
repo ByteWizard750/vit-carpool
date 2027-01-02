@@ -361,16 +361,19 @@ export class RidesService {
     return crypto.createHash('sha256').update(JSON.stringify(canonical)).digest('hex');
   }
 
-  private async ensureNoActiveRideOrBooking(userId: string): Promise<void> {
+  private async ensureNoActiveRideOrBooking(
+    userId: string,
+    client: Prisma.TransactionClient | PrismaService = this.prisma,
+  ): Promise<void> {
     const [activeRide, activeBooking] = await Promise.all([
-      this.prisma.ride.findFirst({
+      client.ride.findFirst({
         where: {
           driverId: userId,
           status: { in: [RideStatus.SCHEDULED, RideStatus.IN_PROGRESS] },
         },
         select: { id: true },
       }),
-      this.prisma.booking.findFirst({
+      client.booking.findFirst({
         where: {
           passengerId: userId,
           status: { in: [BookingStatus.PENDING, BookingStatus.CONFIRMED] },
@@ -433,10 +436,7 @@ export class RidesService {
       }
     }
 
-    // 2. Verify no overlapping active ride or booking
-    await this.ensureNoActiveRideOrBooking(user.id);
-
-    // 2b. Verify vehicle ownership and active status
+    // 2. Verify vehicle ownership and active status
     if (!dto.vehicleId) {
       throw new BadRequestException('Selected vehicle is required for private vehicle rides.');
     }
@@ -497,6 +497,9 @@ export class RidesService {
             return existingInTx.responseBody as unknown as DriverRideResponseDto;
           }
         }
+
+        // Verify no overlapping active ride or booking atomically after idempotency check
+        await this.ensureNoActiveRideOrBooking(user.id, tx);
 
         const originCoords = await this.resolveCoordinatesIfMissing(
           dto.origin,
@@ -616,7 +619,12 @@ export class RidesService {
       return result;
     } catch (err: any) {
       // Concurrency safety: handle unique constraint race condition on [userId, key] (Prisma P2002)
-      if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002' && trimmedKey) {
+      // or an active-ride ConflictException raced against a concurrent idempotent commit.
+      if (
+        trimmedKey &&
+        ((err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') ||
+          err instanceof ConflictException)
+      ) {
         const raceExisting = await this.prisma.idempotencyKey.findUnique({
           where: {
             userId_key: {
