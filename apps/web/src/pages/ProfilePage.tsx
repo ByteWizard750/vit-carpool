@@ -41,6 +41,43 @@ export const ProfilePage: React.FC = () => {
   const [avatarPreviewOpen, setAvatarPreviewOpen] = useState(false);
   const [avatarError, setAvatarError] = useState<string | null>(null);
   const [avatarSuccess, setAvatarSuccess] = useState<string | null>(null);
+  const [upiInput, setUpiInput] = useState<string>(user?.upiId ?? '');
+  const [upiSaving, setUpiSaving] = useState(false);
+  const [upiError, setUpiError] = useState<string | null>(null);
+  const [upiSuccess, setUpiSuccess] = useState<string | null>(null);
+
+  React.useEffect(() => {
+    setUpiInput(user?.upiId ?? '');
+  }, [user?.upiId]);
+
+  const handleSaveUpi = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!token) return;
+    setUpiSaving(true);
+    setUpiError(null);
+    setUpiSuccess(null);
+    try {
+      const res = await fetch('/api/users/me', {
+        method: 'PATCH',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({ upiId: upiInput.trim() }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(body.message || 'Unable to save UPI ID.');
+      }
+      await refreshProfile();
+      setUpiSuccess(upiInput.trim() ? 'UPI ID saved for 1-tap ride settlement.' : 'UPI ID cleared.');
+    } catch (err: any) {
+      setUpiError(err.message || 'Unable to save UPI ID.');
+    } finally {
+      setUpiSaving(false);
+    }
+  };
 
   const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -147,6 +184,11 @@ export const ProfilePage: React.FC = () => {
     }
   };
 
+  const [cancellationStats, setCancellationStats] = React.useState<{
+    recentCancellationsCount: number;
+    frequentCanceller: boolean;
+  } | null>(null);
+
   React.useEffect(() => {
     if (!token || !user?.id) return;
     fetch(`/api/ratings/driver/${user.id}`, {
@@ -155,6 +197,20 @@ export const ProfilePage: React.FC = () => {
       .then((r) => r.json())
       .then((d) => {
         if (d?.totalReviews !== undefined) setDriverSummary(d);
+      })
+      .catch(() => {});
+
+    fetch(`/api/users/public/${user.id}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.stats) {
+          setCancellationStats({
+            recentCancellationsCount: d.stats.recentCancellationsCount ?? 0,
+            frequentCanceller: Boolean(d.stats.frequentCanceller),
+          });
+        }
       })
       .catch(() => {});
   }, [token, user?.id]);
@@ -304,6 +360,22 @@ export const ProfilePage: React.FC = () => {
                 >
                   {isFaculty ? 'Faculty Member' : 'Student Member'}
                 </span>
+                {cancellationStats?.frequentCanceller && (
+                  <span
+                    title={`${cancellationStats.recentCancellationsCount} rides with peer bookings cancelled in the last 30 days`}
+                    style={{
+                      fontSize: '0.72rem',
+                      fontWeight: 700,
+                      padding: '2px 8px',
+                      borderRadius: '12px',
+                      backgroundColor: '#fef2f2',
+                      color: '#b91c1c',
+                      border: '1px solid #fecaca',
+                    }}
+                  >
+                    Often Cancels Rides ({cancellationStats.recentCancellationsCount}/30d)
+                  </span>
+                )}
               </div>
               <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)', overflowWrap: 'anywhere', wordBreak: 'break-word' }}>
                 {user?.email}
@@ -471,6 +543,67 @@ export const ProfilePage: React.FC = () => {
             </div>
           )}
         </div>
+      </div>
+
+      {/* 1-Tap UPI Settlement Card */}
+      <div
+        style={{
+          backgroundColor: '#ffffff',
+          borderRadius: '16px',
+          border: '1px solid var(--border-light)',
+          padding: '20px 24px',
+          marginBottom: '24px',
+          boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
+        }}
+        id="upi-settlement-card"
+      >
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px', flexWrap: 'wrap', gap: '8px' }}>
+          <h3 style={{ fontSize: '1.05rem', fontWeight: 700, margin: 0, color: 'var(--text-primary)' }}>
+            UPI Settlement ID (Optional)
+          </h3>
+          {user?.upiId && (
+            <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#15803d', backgroundColor: '#dcfce7', padding: '2px 8px', borderRadius: '999px' }}>
+              Active
+            </span>
+          )}
+        </div>
+        <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', margin: '0 0 12px', lineHeight: 1.5 }}>
+          Add your UPI ID so confirmed passengers on your rides can pay their cost share in 1 tap (GPay, PhonePe, Paytm). Only revealed to confirmed riders.
+        </p>
+        <form onSubmit={handleSaveUpi} style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+          <input
+            type="text"
+            value={upiInput}
+            onChange={(e) => {
+              setUpiInput(e.target.value);
+              setUpiError(null);
+              setUpiSuccess(null);
+            }}
+            placeholder="e.g. yourname@okicici"
+            id="input-upi-id"
+            style={{
+              flex: '1 1 220px',
+              minWidth: 0,
+              padding: '9px 12px',
+              borderRadius: '8px',
+              border: '1px solid var(--border-medium)',
+              fontSize: '0.875rem',
+            }}
+          />
+          <Button type="submit" variant="primary" size="sm" disabled={upiSaving} id="btn-save-upi">
+            {upiSaving ? 'Saving...' : 'Save UPI ID'}
+          </Button>
+        </form>
+        {upiError && (
+          <div style={{ marginTop: '8px', fontSize: '0.8rem', color: '#dc2626', fontWeight: 600 }}>
+            {upiError}
+          </div>
+        )}
+        {upiSuccess && (
+          <div style={{ marginTop: '8px', fontSize: '0.8rem', color: '#15803d', fontWeight: 600 }}>
+            {upiSuccess}
+          </div>
+        )}
       </div>
 
       {/* Driver Reputation Section */}

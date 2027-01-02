@@ -309,6 +309,23 @@ export const PublicProfileModal: React.FC<PublicProfileModalProps> = ({
                     {isFaculty ? 'VIT Faculty' : 'VIT Student'}
                   </span>
 
+                  {profile.stats.frequentCanceller && (
+                    <span
+                      title={`${profile.stats.recentCancellationsCount ?? 3}+ rides with peer bookings cancelled in the last 30 days`}
+                      style={{
+                        fontSize: '0.72rem',
+                        fontWeight: 700,
+                        padding: '2px 8px',
+                        borderRadius: '12px',
+                        backgroundColor: '#fef2f2',
+                        color: '#b91c1c',
+                        border: '1px solid #fecaca',
+                      }}
+                    >
+                      Often Cancels Rides
+                    </span>
+                  )}
+
                   <span
                     style={{
                       fontSize: '0.75rem',

@@ -102,6 +102,12 @@ export const RideTrackingPage: React.FC = () => {
   const [noShowReason, setNoShowReason] = useState('');
   const [noShowLoading, setNoShowLoading] = useState(false);
 
+  // Group / Passenger Chat Modal state for host
+  const [showPassengerChatModal, setShowPassengerChatModal] = useState(false);
+  const [broadcastText, setBroadcastText] = useState('');
+  const [broadcastSending, setBroadcastSending] = useState(false);
+  const [broadcastStatus, setBroadcastStatus] = useState<string | null>(null);
+
   const socketRef = useRef<Socket | null>(null);
   const watchIdRef = useRef<number | null>(null);
   const wakeLockRef = useRef<any>(null);
@@ -903,7 +909,16 @@ export const RideTrackingPage: React.FC = () => {
     : 'Standby';
 
   return (
-    <div style={{ maxWidth: '1040px', margin: '0 auto', padding: '12px 14px 72px' }}>
+    <div
+      style={{
+        maxWidth: '1040px',
+        width: '100%',
+        boxSizing: 'border-box',
+        overflowX: 'hidden',
+        margin: '0 auto',
+        padding: '12px 14px 72px',
+      }}
+    >
       {/* Clean Map-First Header Bar */}
       <div
         style={{
@@ -935,11 +950,11 @@ export const RideTrackingPage: React.FC = () => {
           <ArrowLeft size={18} />
         </Link>
 
-        <div style={{ textAlign: 'center', minWidth: 0 }}>
+        <div style={{ textAlign: 'center', minWidth: 0, flex: 1 }}>
           <h1 style={{ fontSize: '18px', fontWeight: 800, color: '#0f172a', margin: 0, letterSpacing: '-0.02em' }}>
             Track Ride
           </h1>
-          <div style={{ fontSize: '12px', color: '#64748b', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '240px' }}>
+          <div style={{ fontSize: '12px', color: '#64748b', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', width: '100%' }}>
             {origin} → {destination}
           </div>
         </div>
@@ -1182,7 +1197,7 @@ export const RideTrackingPage: React.FC = () => {
                 </div>
               </div>
               {/* Sleek 3/4 Blue Car Vector Illustration */}
-              <svg viewBox="0 0 180 86" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ width: '140px', height: 'auto', flexShrink: 0 }} aria-hidden="true">
+              <svg viewBox="0 0 180 86" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ width: 'min(130px, 32vw)', height: 'auto', flexShrink: 0 }} aria-hidden="true">
                 <ellipse cx="90" cy="76" rx="74" ry="7" fill="#1E3A8A" fillOpacity="0.16" />
                 <path d="M22 52C22 44 28 38 38 36L56 18C62 12 72 10 86 10H116C130 10 140 16 148 28L160 36C166 39 169 44 168 52V58C168 62 164 65 159 65H29C24 65 22 62 22 58V52Z" fill="#2563EB" />
                 <path d="M56 35L68 18C72 14 78 13 86 13H114C124 13 132 18 138 28L142 35H56Z" fill="#DBEAFE" />
@@ -1285,28 +1300,103 @@ export const RideTrackingPage: React.FC = () => {
 
         {/* Row 4: Quick Chat Action Bar */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <Link
-            to={myPickup?.bookingId ? `/messages?bookingId=${myPickup.bookingId}` : '/messages'}
-            id="btn-message-driver"
-            style={{
-              flex: 1,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              background: '#f1f5f9',
-              color: '#334155',
-              padding: '11px 16px',
-              borderRadius: '14px',
-              fontSize: '14px',
-              fontWeight: 600,
-              textDecoration: 'none',
-              border: '1px solid #e2e8f0',
-              minHeight: '44px',
-            }}
-          >
-            <span>{isDriver ? 'Open ride messages with passengers' : 'Chat with your host'}</span>
-            <MessageSquare size={17} color="#2563eb" />
-          </Link>
+          {isDriver ? (
+            passengers.length === 0 ? (
+              <div
+                id="btn-message-driver"
+                style={{
+                  flex: 1,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  background: '#f8fafc',
+                  color: '#94a3b8',
+                  padding: '11px 16px',
+                  borderRadius: '14px',
+                  fontSize: '14px',
+                  fontWeight: 600,
+                  border: '1px solid #e2e8f0',
+                  minHeight: '44px',
+                }}
+              >
+                <span>No confirmed passengers to message yet</span>
+                <MessageSquare size={17} color="#cbd5e1" />
+              </div>
+            ) : passengers.length === 1 ? (
+              <Link
+                to={`/messages?bookingId=${passengers[0].bookingId}`}
+                id="btn-message-driver"
+                style={{
+                  flex: 1,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  background: '#f1f5f9',
+                  color: '#334155',
+                  padding: '11px 16px',
+                  borderRadius: '14px',
+                  fontSize: '14px',
+                  fontWeight: 600,
+                  textDecoration: 'none',
+                  border: '1px solid #e2e8f0',
+                  minHeight: '44px',
+                }}
+              >
+                <span>Message {passengers[0].passengerName}</span>
+                <MessageSquare size={17} color="#2563eb" />
+              </Link>
+            ) : (
+              <button
+                type="button"
+                id="btn-message-driver"
+                onClick={() => {
+                  setBroadcastStatus(null);
+                  setShowPassengerChatModal(true);
+                }}
+                style={{
+                  flex: 1,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  background: '#f1f5f9',
+                  color: '#334155',
+                  padding: '11px 16px',
+                  borderRadius: '14px',
+                  fontSize: '14px',
+                  fontWeight: 600,
+                  border: '1px solid #e2e8f0',
+                  minHeight: '44px',
+                  cursor: 'pointer',
+                }}
+              >
+                <span>Message Passengers ({passengers.length})</span>
+                <MessageSquare size={17} color="#2563eb" />
+              </button>
+            )
+          ) : (
+            <Link
+              to={myPickup?.bookingId ? `/messages?bookingId=${myPickup.bookingId}` : '/messages'}
+              id="btn-message-driver"
+              style={{
+                flex: 1,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                background: '#f1f5f9',
+                color: '#334155',
+                padding: '11px 16px',
+                borderRadius: '14px',
+                fontSize: '14px',
+                fontWeight: 600,
+                textDecoration: 'none',
+                border: '1px solid #e2e8f0',
+                minHeight: '44px',
+              }}
+            >
+              <span>Chat with your host</span>
+              <MessageSquare size={17} color="#2563eb" />
+            </Link>
+          )}
         </div>
       </div>
 
@@ -1827,7 +1917,7 @@ export const RideTrackingPage: React.FC = () => {
       )}
 
       {/* Passenger Boarding Roster & Pickup Details */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '16px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: '16px' }}>
         {/* Passenger Roster Card */}
         <div style={{ background: 'white', borderRadius: '12px', border: '1px solid #e2e8f0', padding: '20px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px', flexWrap: 'wrap', gap: '8px' }}>
@@ -2577,6 +2667,171 @@ export const RideTrackingPage: React.FC = () => {
               >
                 {noShowLoading ? 'Marking...' : 'Confirm No-Show'}
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Host Passenger Group Broadcast & Chat Picker Modal */}
+      {showPassengerChatModal && isDriver && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(15, 23, 42, 0.65)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 9999,
+            padding: '16px',
+            backdropFilter: 'blur(4px)',
+          }}
+        >
+          <div
+            style={{
+              background: 'white',
+              borderRadius: '16px',
+              maxWidth: '460px',
+              width: '100%',
+              padding: '22px',
+              boxShadow: '0 20px 25px -5px rgba(0,0,0,0.12)',
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+              <h3 style={{ fontSize: '17px', fontWeight: 800, color: '#0f172a', margin: 0 }}>
+                Ride Messages ({passengers.length} Riders)
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowPassengerChatModal(false)}
+                style={{
+                  background: '#f1f5f9',
+                  border: 'none',
+                  borderRadius: '8px',
+                  padding: '6px 10px',
+                  fontSize: '12px',
+                  fontWeight: 700,
+                  color: '#475569',
+                  cursor: 'pointer',
+                }}
+              >
+                Close
+              </button>
+            </div>
+
+            {/* Broadcast to all confirmed passengers */}
+            <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '12px', marginBottom: '16px' }}>
+              <div style={{ fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
+                Broadcast to All Confirmed Riders
+              </div>
+              <textarea
+                rows={2}
+                value={broadcastText}
+                onChange={(e) => {
+                  setBroadcastText(e.target.value);
+                  setBroadcastStatus(null);
+                }}
+                placeholder="e.g. Waiting near Main Gate in black Honda City..."
+                style={{
+                  width: '100%',
+                  padding: '9px 11px',
+                  borderRadius: '8px',
+                  border: '1px solid #cbd5e1',
+                  fontSize: '13px',
+                  boxSizing: 'border-box',
+                  resize: 'vertical',
+                }}
+              />
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '8px', gap: '8px' }}>
+                <span style={{ fontSize: '11px', color: broadcastStatus?.startsWith('Sent') ? '#15803d' : '#64748b', fontWeight: 600 }}>
+                  {broadcastStatus || `Sends to all ${passengers.length} confirmed passengers`}
+                </span>
+                <button
+                  type="button"
+                  disabled={broadcastSending || !broadcastText.trim()}
+                  onClick={async () => {
+                    if (!token || !broadcastText.trim()) return;
+                    setBroadcastSending(true);
+                    setBroadcastStatus(null);
+                    const content = broadcastText.trim();
+                    const results = await Promise.allSettled(
+                      passengers.map(async (p) => {
+                        const convRes = await fetch(`/api/chat/conversations/booking/${p.bookingId}`, {
+                          headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
+                        });
+                        if (!convRes.ok) throw new Error('conv failed');
+                        const conv = await convRes.json();
+                        const msgRes = await fetch(`/api/chat/conversations/${conv.id}/messages`, {
+                          method: 'POST',
+                          headers: {
+                            Authorization: `Bearer ${token}`,
+                            'Content-Type': 'application/json',
+                            Accept: 'application/json',
+                          },
+                          body: JSON.stringify({ content }),
+                        });
+                        if (!msgRes.ok) throw new Error('msg failed');
+                      }),
+                    );
+                    const okCount = results.filter((r) => r.status === 'fulfilled').length;
+                    setBroadcastSending(false);
+                    if (okCount > 0) {
+                      setBroadcastText('');
+                      setBroadcastStatus(`Sent to ${okCount}/${passengers.length} confirmed riders!`);
+                    } else {
+                      setBroadcastStatus('Could not send announcement right now.');
+                    }
+                  }}
+                  style={{
+                    background: '#2563eb',
+                    color: 'white',
+                    border: 'none',
+                    borderRadius: '8px',
+                    padding: '7px 14px',
+                    fontSize: '12px',
+                    fontWeight: 700,
+                    cursor: broadcastSending || !broadcastText.trim() ? 'not-allowed' : 'pointer',
+                    opacity: broadcastSending || !broadcastText.trim() ? 0.6 : 1,
+                  }}
+                >
+                  {broadcastSending ? 'Sending...' : 'Send to All'}
+                </button>
+              </div>
+            </div>
+
+            {/* Individual passenger chats */}
+            <div style={{ fontSize: '12px', fontWeight: 700, color: '#64748b', marginBottom: '8px' }}>
+              Or open a direct ride chat
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '220px', overflowY: 'auto' }}>
+              {passengers.map((p) => (
+                <Link
+                  key={p.bookingId}
+                  to={`/messages?bookingId=${p.bookingId}`}
+                  onClick={() => setShowPassengerChatModal(false)}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    padding: '10px 12px',
+                    borderRadius: '10px',
+                    border: '1px solid #e2e8f0',
+                    textDecoration: 'none',
+                    color: '#0f172a',
+                    background: '#ffffff',
+                  }}
+                >
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontSize: '13px', fontWeight: 700 }}>{p.passengerName}</div>
+                    <div style={{ fontSize: '11px', color: '#64748b', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      {p.pickupAddress || p.pickupDescription || origin}
+                    </div>
+                  </div>
+                  <span style={{ fontSize: '12px', fontWeight: 700, color: '#2563eb', flexShrink: 0 }}>
+                    Chat →
+                  </span>
+                </Link>
+              ))}
             </div>
           </div>
         </div>

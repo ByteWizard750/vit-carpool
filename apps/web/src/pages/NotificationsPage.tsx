@@ -393,17 +393,20 @@ export const NotificationsPage: React.FC = () => {
           primaryActionHref: '/bookings',
           primaryActionIcon: <ArrowRight size={13} />,
         };
-      case 'RIDE_CANCELLED':
+      case 'RIDE_CANCELLED': {
+        const isOrganiserAlert =
+          notif.title.includes('Warning') || notif.title.includes('Badge Active');
         return {
-          icon: <AlertTriangle size={18} color="#e11d48" />,
-          bg: '#fff1f2',
-          border: '#fecdd3',
-          badgeText: 'Ride Cancelled',
-          badgeColor: '#9f1239',
-          primaryActionText: 'Find Another Ride',
-          primaryActionHref: '/rides',
+          icon: <AlertTriangle size={18} color={isOrganiserAlert ? '#d97706' : '#e11d48'} />,
+          bg: isOrganiserAlert ? '#fffbeb' : '#fff1f2',
+          border: isOrganiserAlert ? '#fde68a' : '#fecdd3',
+          badgeText: isOrganiserAlert ? 'Cancellation Alert' : 'Ride Cancelled',
+          badgeColor: isOrganiserAlert ? '#92400e' : '#9f1239',
+          primaryActionText: isOrganiserAlert ? 'View My Rides' : 'Find Another Ride',
+          primaryActionHref: isOrganiserAlert ? '/my-rides' : '/rides',
           primaryActionIcon: <Car size={13} />,
         };
+      }
       case 'RIDE_MATCH':
         return {
           icon: <Sparkles size={18} color="#0d9488" />,

@@ -14,6 +14,7 @@ describe('Public User Profile Feature', () => {
     email: 'viewer@vitstudent.ac.in',
     fullName: 'Viewer Student',
     phoneNumber: '+919999999999',
+    upiId: null,
     avatarUrl: null,
     audience: 'STUDENT',
     verificationStatus: VerificationStatus.VERIFIED,

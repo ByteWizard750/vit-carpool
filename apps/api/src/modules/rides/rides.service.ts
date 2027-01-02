@@ -231,10 +231,34 @@ export class RidesService {
    * Helper to format internal Ride entity to privacy-preserving PublicRideSummaryDto.
    * Excludes vehicle registration number and driver's personal contact details.
    */
+  private async getDriverCancellationCounts(driverIds: string[]): Promise<Map<string, number>> {
+    const uniqueIds = Array.from(new Set(driverIds.filter(Boolean)));
+    const map = new Map<string, number>();
+    if (uniqueIds.length === 0) return map;
+
+    const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+    const grouped = await this.prisma.ride.groupBy({
+      by: ['driverId'],
+      where: {
+        driverId: { in: uniqueIds },
+        status: RideStatus.CANCELLED,
+        updatedAt: { gte: thirtyDaysAgo },
+        bookings: { some: {} },
+      },
+      _count: { id: true },
+    });
+
+    for (const row of grouped) {
+      map.set(row.driverId, row._count.id);
+    }
+    return map;
+  }
+
   private toPublicRideDto(
     ride: Ride & { driver?: User | null; vehicle?: Vehicle | null },
     driverRating?: { average: number | null; count: number } | null,
     match?: RideMatchMetadataDto | null,
+    recentCancellationsCount = 0,
   ): PublicRideSummaryDto {
     return {
       id: ride.id,
@@ -297,6 +321,8 @@ export class RidesService {
           })()
         : null,
       driverRating: driverRating ?? undefined,
+      driverFrequentCanceller: recentCancellationsCount >= 3,
+      driverRecentCancellationsCount: recentCancellationsCount,
       match: match ?? undefined,
     };
   }
@@ -1222,11 +1248,19 @@ export class RidesService {
       const pageSlice = candidatesWithMatch.slice(skip, skip + limit);
 
       const driverIds = Array.from(new Set(pageSlice.map((c) => c.ride.driverId)));
-      const ratingMap = await this.ratingsService.getDriverRatingAggregates(driverIds);
+      const [ratingMap, cancellationMap] = await Promise.all([
+        this.ratingsService.getDriverRatingAggregates(driverIds),
+        this.getDriverCancellationCounts(driverIds),
+      ]);
 
       return {
         rides: pageSlice.map((c) =>
-          this.toPublicRideDto(c.ride, ratingMap.get(c.ride.driverId) || null, c.match),
+          this.toPublicRideDto(
+            c.ride,
+            ratingMap.get(c.ride.driverId) || null,
+            c.match,
+            cancellationMap.get(c.ride.driverId) || 0,
+          ),
         ),
         pagination: {
           total,
@@ -1356,10 +1390,20 @@ export class RidesService {
     const totalPages = Math.ceil(total / limit) || 1;
 
     const driverIds = Array.from(new Set(rides.map((r) => r.driverId)));
-    const ratingMap = await this.ratingsService.getDriverRatingAggregates(driverIds);
+    const [ratingMap, cancellationMap] = await Promise.all([
+      this.ratingsService.getDriverRatingAggregates(driverIds),
+      this.getDriverCancellationCounts(driverIds),
+    ]);
 
     return {
-      rides: rides.map((r) => this.toPublicRideDto(r, ratingMap.get(r.driverId) || null)),
+      rides: rides.map((r) =>
+        this.toPublicRideDto(
+          r,
+          ratingMap.get(r.driverId) || null,
+          null,
+          cancellationMap.get(r.driverId) || 0,
+        ),
+      ),
       pagination: {
         total,
         page,
@@ -1526,8 +1570,12 @@ export class RidesService {
       }
     }
 
-    const ratingMap = await this.ratingsService.getDriverRatingAggregates([ride.driverId]);
+    const [ratingMap, cancellationMap] = await Promise.all([
+      this.ratingsService.getDriverRatingAggregates([ride.driverId]),
+      this.getDriverCancellationCounts([ride.driverId]),
+    ]);
     const driverRating = ratingMap.get(ride.driverId) || null;
+    const recentCancellationsCount = cancellationMap.get(ride.driverId) || 0;
 
     // If caller is the ride owner, return full driver DTO
     if (ride.driverId === user.id) {
@@ -1535,7 +1583,7 @@ export class RidesService {
     }
 
     // Otherwise return privacy-preserving public summary
-    return this.toPublicRideDto(ride, driverRating);
+    return this.toPublicRideDto(ride, driverRating, null, recentCancellationsCount);
   }
 
   /**
@@ -1899,13 +1947,13 @@ export class RidesService {
       const isCabShare = rideType === RideType.CAB_SHARE;
       const notifTitle = isCabShare
         ? '❌ Shared Cab Cancelled by Organiser'
-        : '❌ Ride Cancelled by Driver';
+        : '❌ Ride Cancelled by Host';
       const cleanReason = reason?.trim();
       const notifMessage = cleanReason
         ? `The ride from ${rideOrigin} to ${rideDestination} scheduled for ${kolkataTime} was cancelled: "${cleanReason}".`
         : isCabShare
         ? `The shared cab from ${rideOrigin} to ${rideDestination} scheduled for ${kolkataTime} was cancelled by the organiser.`
-        : `The ride from ${rideOrigin} to ${rideDestination} scheduled for ${kolkataTime} was cancelled by the driver.`;
+        : `The ride from ${rideOrigin} to ${rideDestination} scheduled for ${kolkataTime} was cancelled by the host.`;
 
       for (const b of activeBookings) {
         try {
@@ -1924,6 +1972,40 @@ export class RidesService {
       }
     }
 
+    // Compute organiser's rolling 30-day cancellation count and send organiser alert
+    let recentCancellationsCount = 0;
+    try {
+      const counts = await this.getDriverCancellationCounts([user.id]);
+      recentCancellationsCount = counts.get(user.id) || 0;
+    } catch (err) {
+      this.logger.warn(`[RidesService] Failed to compute cancellation count: ${err}`);
+    }
+
+    const threshold = 3;
+    const frequentCanceller = recentCancellationsCount >= threshold;
+    const warningMessage =
+      activeBookings.length === 0
+        ? `Ride from ${rideOrigin} to ${rideDestination} cancelled. Note: cancelling rides with peer bookings counts toward the "Often Cancels Rides" badge (${recentCancellationsCount}/${threshold} in the last 30 days).`
+        : frequentCanceller
+        ? `Ride cancelled. You now have ${recentCancellationsCount} cancellations with affected riders in the last 30 days — an "Often Cancels Rides" badge is now shown on your profile and listings.`
+        : `Ride cancelled. Warning: ${recentCancellationsCount}/${threshold} recent cancellations in the last 30 days — reaching ${threshold} adds an "Often Cancels Rides" badge visible to peers.`;
+
+    try {
+      await this.notificationsService.createNotification({
+        recipientId: user.id,
+        audience: rideAudience,
+        type: NotificationType.RIDE_CANCELLED,
+        title: frequentCanceller
+          ? '🚨 Often Cancels Rides Badge Active'
+          : `⚠️ Ride Cancelled (${recentCancellationsCount}/${threshold} Warning)`,
+        message: warningMessage,
+        rideId,
+        dedupKey: `ride_cancelled_organiser:${rideId}:${user.id}`,
+      });
+    } catch (err) {
+      this.logger.error(`[RidesService] Failed to notify organiser of ride cancellation: ${err}`);
+    }
+
     // Evict any active tracking room listeners and emit access revocation
     try {
       await this.trackingGateway?.revokeRideAccess(rideId, 'RIDE_CANCELLED');
@@ -1939,7 +2021,15 @@ export class RidesService {
       this.logger.warn(`[RidesService] Real-time ride cancellation emission warning: ${err}`);
     }
 
-    return result;
+    return {
+      ...result,
+      cancellationWarning: {
+        recentCancellationsCount,
+        threshold,
+        frequentCanceller,
+        message: warningMessage,
+      },
+    };
   }
 
   /**

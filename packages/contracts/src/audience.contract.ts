@@ -78,6 +78,7 @@ export const UserProfileResponseSchema = z.object({
   email: z.string().email(),
   fullName: z.string(),
   phoneNumber: z.string().nullable(),
+  upiId: z.string().nullable().optional(),
   avatarUrl: z.string().nullable().optional(),
   audience: AudienceTypeSchema.nullable(),
   verificationStatus: VerificationStatusSchema,
@@ -96,6 +97,16 @@ export const UpdateUserProfileSchema = z
   .object({
     fullName: z.string().trim().min(2).max(100).optional(),
     phoneNumber: z.string().trim().max(32).optional().nullable(),
+    upiId: z
+      .string()
+      .trim()
+      .max(100)
+      .refine(
+        (val) => val === '' || /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+$/.test(val),
+        'Enter a valid UPI ID (e.g. name@okicici)',
+      )
+      .optional()
+      .nullable(),
     avatarUrl: z.string().trim().max(1000).optional().nullable(),
   })
   .strict();
@@ -115,6 +126,8 @@ export const PublicUserProfileSchema = z.object({
   stats: z.object({
     ridesOffered: z.number(),
     ridesCompleted: z.number(),
+    recentCancellationsCount: z.number().int().min(0).optional(),
+    frequentCanceller: z.boolean().optional(),
   }),
 });
 export type PublicUserProfileDto = z.infer<typeof PublicUserProfileSchema>;
