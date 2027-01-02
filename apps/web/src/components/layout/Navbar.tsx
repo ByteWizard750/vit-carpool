@@ -187,7 +187,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenVerification }) => {
                 How It Works
               </NavLink>
               <NavLink to="/safety" className={getNavLinkClass} id="nav-link-safety">
-                Separation & Safety
+                Safety
               </NavLink>
             </>
           )}
@@ -513,7 +513,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenVerification }) => {
                 How It Works
               </Link>
               <Link to="/safety" className="nav-link" onClick={() => setMobileMenuOpen(false)}>
-                Separation & Safety
+                Safety
               </Link>
               <button
                 type="button"

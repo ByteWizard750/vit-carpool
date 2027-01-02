@@ -1964,9 +1964,37 @@ export const OfferRidePage: React.FC = () => {
           )}
 
           {/* ========================================================================= */}
-          {/* CUSTOM RIDE WORKFLOW (Original Full Experience Completely Preserved)      */}
+          {/* CUSTOM RIDE WORKFLOW                                                      */}
           {/* ========================================================================= */}
           {(mode === 'custom' || editRideId) && (
+            !editRideId && vehicles.length === 0 ? (
+              <div
+                style={{
+                  padding: '28px 20px',
+                  backgroundColor: '#ffffff',
+                  borderRadius: '16px',
+                  border: '1px solid var(--border-light)',
+                  textAlign: 'center',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  gap: '10px',
+                }}
+              >
+                <Car size={34} style={{ color: '#2563eb' }} />
+                <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+                  Add Your Car First
+                </h3>
+                <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--text-muted)', maxWidth: '380px' }}>
+                  Register your car once to publish vehicle rides. Don&apos;t have a car? Switch to <strong>Share a Cab</strong> above.
+                </p>
+                <Link to="/vehicles" style={{ textDecoration: 'none', marginTop: '6px' }}>
+                  <Button variant="primary" size="md">
+                    Add Your Car
+                  </Button>
+                </Link>
+              </div>
+            ) : (
             <form
               onSubmit={handleCustomSubmit}
               noValidate
@@ -2273,6 +2301,7 @@ export const OfferRidePage: React.FC = () => {
                 </Button>
               </div>
             </form>
+            )
           )}
         </>
       )}

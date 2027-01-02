@@ -341,16 +341,25 @@ export class UsersService {
       },
     });
 
-    // Count impactful cancellations (rides with at least 1 booking cancelled in the last 30 days)
+    // Count impactful cancellations (rides with confirmed riders cancelled > 15m after posting in last 30 days)
     const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
-    const recentCancellationsCount = await this.prisma.ride.count({
+    const graceWindowMs = 15 * 60 * 1000;
+    const cancelledRides = await this.prisma.ride.findMany({
       where: {
         driverId: targetUserId,
         status: RideStatus.CANCELLED,
         updatedAt: { gte: thirtyDaysAgo },
-        bookings: { some: {} },
+        bookings: {
+          some: {
+            OR: [{ status: BookingStatus.CONFIRMED }, { confirmedAt: { not: null } }],
+          },
+        },
       },
+      select: { createdAt: true, updatedAt: true },
     });
+    const recentCancellationsCount = cancelledRides.filter(
+      (r) => r.updatedAt.getTime() - r.createdAt.getTime() > graceWindowMs,
+    ).length;
 
     return {
       id: target.id,

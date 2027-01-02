@@ -580,12 +580,50 @@ export const MessagesPage: React.FC = () => {
                       style={{
                         fontSize: '0.775rem',
                         color: 'var(--text-secondary)',
-                        whiteSpace: 'nowrap',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
+                        lineHeight: 1.35,
+                        wordBreak: 'break-word',
                       }}
                     >
                       {c.ride.origin} &rarr; {c.ride.destination}
+                    </div>
+
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '6px',
+                        fontSize: '0.7rem',
+                        color: 'var(--text-muted)',
+                      }}
+                    >
+                      <span>
+                        {new Date(c.ride.departureTime).toLocaleDateString('en-IN', {
+                          day: 'numeric',
+                          month: 'short',
+                        })}{' '}
+                        &bull;{' '}
+                        {new Date(c.ride.departureTime).toLocaleTimeString('en-IN', {
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}
+                      </span>
+                      {(c.bookingStatus === 'CANCELLED' ||
+                        c.bookingStatus === 'REJECTED' ||
+                        c.ride.status === 'CANCELLED') && (
+                        <span
+                          style={{
+                            fontSize: '0.625rem',
+                            fontWeight: 700,
+                            padding: '1px 5px',
+                            borderRadius: '4px',
+                            backgroundColor: '#f1f5f9',
+                            color: '#64748b',
+                          }}
+                        >
+                          {c.bookingStatus === 'REJECTED' ? 'Declined' : 'Cancelled'}
+                        </span>
+                      )}
                     </div>
 
                     <div

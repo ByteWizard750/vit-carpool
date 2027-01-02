@@ -17,8 +17,13 @@ window.fetch = async (...args) => {
         : args[0] instanceof URL
         ? args[0].href
         : (args[0] as Request)?.url || '';
-    // Exclude unauthenticated auth handshake endpoints like request-otp
-    if (!rawUrl.includes('/auth/request-otp') && !rawUrl.includes('/auth/verify-otp')) {
+    const isSameOriginApi = rawUrl.startsWith('/api/') || rawUrl.includes(`${window.location.origin}/api/`);
+    // Only treat 401 from authenticated campus API routes as campus session expiry
+    if (
+      isSameOriginApi &&
+      !rawUrl.includes('/api/auth/') &&
+      !rawUrl.includes('/api/admin/')
+    ) {
       window.dispatchEvent(new CustomEvent(AUTH_UNAUTHORIZED_EVENT));
     }
   }

@@ -48,7 +48,7 @@ export class TrackingService implements OnModuleInit, OnModuleDestroy {
     private readonly config: ConfigService,
   ) {
     this.staleThresholdMs =
-      this.config.get<number>('TRACKING_STALE_THRESHOLD_SECONDS', 30) * 1000;
+      this.config.get<number>('TRACKING_STALE_THRESHOLD_SECONDS', 150) * 1000;
     this.proximityEtaMinutes = this.config.get<number>(
       'TRACKING_PROXIMITY_ETA_MINUTES',
       5,

@@ -237,19 +237,29 @@ export class RidesService {
     if (uniqueIds.length === 0) return map;
 
     const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
-    const grouped = await this.prisma.ride.groupBy({
-      by: ['driverId'],
+    const graceWindowMs = 15 * 60 * 1000;
+    const cancelledRides = await this.prisma.ride.findMany({
       where: {
         driverId: { in: uniqueIds },
         status: RideStatus.CANCELLED,
         updatedAt: { gte: thirtyDaysAgo },
-        bookings: { some: {} },
+        bookings: {
+          some: {
+            OR: [{ status: BookingStatus.CONFIRMED }, { confirmedAt: { not: null } }],
+          },
+        },
       },
-      _count: { id: true },
+      select: {
+        driverId: true,
+        createdAt: true,
+        updatedAt: true,
+      },
     });
 
-    for (const row of grouped) {
-      map.set(row.driverId, row._count.id);
+    for (const r of cancelledRides) {
+      if (r.updatedAt.getTime() - r.createdAt.getTime() > graceWindowMs) {
+        map.set(r.driverId, (map.get(r.driverId) || 0) + 1);
+      }
     }
     return map;
   }
