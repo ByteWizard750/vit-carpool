@@ -577,7 +577,11 @@ export const BookingsPage: React.FC = () => {
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '10px' }}>
                       <div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px', flexWrap: 'wrap' }}>
-                          <StatusBadge status={b.status} domain="booking" />
+                          {b.ride.status === 'COMPLETED' && isConfirmed ? (
+                            <StatusBadge status="COMPLETED" domain="ride" />
+                          ) : (
+                            <StatusBadge status={b.status} domain="booking" />
+                          )}
 
                           {isCab && (
                             <span
@@ -873,7 +877,7 @@ export const BookingsPage: React.FC = () => {
                                 </Button>
                               </>
                             )}
-                            {isConfirmed && !isCab && (
+                            {isConfirmed && !isCab && !isCompleted && (
                               <Link to={`/rides/${b.ride.id}/track`} style={{ textDecoration: 'none' }}>
                                 <Button
                                   variant={b.ride.status === 'IN_PROGRESS' ? 'primary' : 'outline'}
@@ -886,16 +890,18 @@ export const BookingsPage: React.FC = () => {
                               </Link>
                             )}
 
-                            <Link to={`/messages?bookingId=${b.id}`}>
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                leftIcon={<MessageSquare size={13} style={{ color: '#2563eb' }} />}
-                                id={`btn-chat-driver-${b.id}`}
-                              >
-                                {isCab ? 'Chat with Organiser' : 'Chat with Host'}
-                              </Button>
-                            </Link>
+                            {!isCompleted && b.status !== 'CANCELLED' && b.status !== 'REJECTED' && (
+                              <Link to={`/messages?bookingId=${b.id}`}>
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  leftIcon={<MessageSquare size={13} style={{ color: '#2563eb' }} />}
+                                  id={`btn-chat-driver-${b.id}`}
+                                >
+                                  {isCab ? 'Chat with Organiser' : 'Chat with Host'}
+                                </Button>
+                              </Link>
+                            )}
 
                             {isConfirmed && !isCompleted && (
                               <Button
