@@ -43,6 +43,7 @@ export const NotificationsPage: React.FC = () => {
   const [refreshing, setRefreshing] = useState<boolean>(false);
   const [filter, setFilter] = useState<FilterType>('ALL');
   const [error, setError] = useState<string | null>(null);
+  const autoMarkInFlightRef = useRef<boolean>(false);
   const [actionLoadingId, setActionLoadingId] = useState<string | null>(null);
   const pendingReadsRef = useRef<Set<string>>(new Set());
 
@@ -95,6 +96,28 @@ export const NotificationsPage: React.FC = () => {
             : list.filter((n) => !n.isRead).length;
 
         setUnreadCount(calculatedUnread);
+
+        // Automatically mark updates as read once the user opens/views the Updates page
+        if (calculatedUnread > 0 && !autoMarkInFlightRef.current) {
+          autoMarkInFlightRef.current = true;
+          setUnreadCount(0);
+          fetch('/api/notifications/mark-all-read', {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${token}`,
+              Accept: 'application/json',
+            },
+          })
+            .then((markRes) => {
+              if (markRes.ok) {
+                window.dispatchEvent(new CustomEvent('app:notification_new'));
+              }
+            })
+            .catch(() => {})
+            .finally(() => {
+              autoMarkInFlightRef.current = false;
+            });
+        }
       } catch (err: any) {
         console.error('Error fetching notifications:', err);
         setError(err.message || 'Failed to load notifications.');
