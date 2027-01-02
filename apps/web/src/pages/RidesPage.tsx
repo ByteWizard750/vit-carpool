@@ -345,8 +345,8 @@ export const RidesPage: React.FC = () => {
               }
             }
 
-            // Attempt 2: Rides departing from the same origin corridor (e.g. VIT Chennai -> Tambaram when searching VIT Chennai -> Vandalur)
-            if (fetchedNearby.length === 0 && curOrigin.trim()) {
+            // Attempt 2: Only run origin-only fallback if the user did NOT enter a destination
+            if (fetchedNearby.length === 0 && curOrigin.trim() && !curDest.trim()) {
               const originOnlyParams = new URLSearchParams(nearbyParams);
               originOnlyParams.set('origin', curOrigin.trim());
               if (curOriginLoc?.latitude !== undefined) {

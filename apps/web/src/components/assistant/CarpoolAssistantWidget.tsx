@@ -74,10 +74,11 @@ export const CarpoolAssistantWidget: React.FC = () => {
     }
   }, [messages, isOpen, loading]);
 
-  // Hide on admin routes and live full-screen ride tracking map
+  // Hide on admin routes, live full-screen ride tracking map, and chat composer
   if (
     location.pathname.startsWith('/admin') ||
-    location.pathname.includes('/track')
+    location.pathname.includes('/track') ||
+    location.pathname.startsWith('/messages')
   ) {
     return null;
   }

@@ -283,18 +283,49 @@ export class BookingsService {
       );
     }
 
-    // 5. Check for existing active booking (PENDING or CONFIRMED)
-    const existingActive = await this.prisma.booking.findFirst({
-      where: {
-        rideId: dto.rideId,
-        passengerId: user.id,
-        status: { in: [BookingStatus.PENDING, BookingStatus.CONFIRMED] },
-      },
-    });
+    // 5. Enforce single active ride/booking rule (no booking while another booking or hosted ride is active)
+    const [existingSameRide, existingAnyBooking, existingActiveHostedRide] = await Promise.all([
+      this.prisma.booking.findFirst({
+        where: {
+          rideId: dto.rideId,
+          passengerId: user.id,
+          status: { in: [BookingStatus.PENDING, BookingStatus.CONFIRMED] },
+        },
+      }),
+      this.prisma.booking.findFirst({
+        where: {
+          passengerId: user.id,
+          status: { in: [BookingStatus.PENDING, BookingStatus.CONFIRMED] },
+          ride: {
+            status: { in: [RideStatus.SCHEDULED, RideStatus.IN_PROGRESS] },
+          },
+        },
+        select: { id: true },
+      }),
+      this.prisma.ride.findFirst({
+        where: {
+          driverId: user.id,
+          status: { in: [RideStatus.SCHEDULED, RideStatus.IN_PROGRESS] },
+        },
+        select: { id: true },
+      }),
+    ]);
 
-    if (existingActive) {
+    if (existingSameRide) {
       throw new ConflictException(
         'You already have an active booking request (pending or confirmed) for this ride.',
+      );
+    }
+
+    if (existingAnyBooking) {
+      throw new ConflictException(
+        'You already have an active booking (pending or confirmed). Please cancel your existing booking before requesting another ride.',
+      );
+    }
+
+    if (existingActiveHostedRide) {
+      throw new ConflictException(
+        'You are currently hosting an active ride. Please complete or cancel it before booking a seat on another ride.',
       );
     }
 

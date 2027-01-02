@@ -616,6 +616,7 @@ export class TrackingService implements OnModuleInit, OnModuleDestroy {
       if (!isDriver && b.passengerId === user.id) {
         myPickup = {
           bookingId: b.id,
+          requestedSeats: b.requestedSeats,
           pickupAddress: b.pickupAddress,
           pickupLatitude: b.pickupLatitude,
           pickupLongitude: b.pickupLongitude,
@@ -646,6 +647,13 @@ export class TrackingService implements OnModuleInit, OnModuleDestroy {
       driverId: ride.driverId,
       driverName: ride.driver.fullName,
       driverAvatarUrl: ride.driver.avatarUrl ?? null,
+      driverUpiId:
+        !isDriver &&
+        myPickup?.boardingStatus === BoardingStatus.BOARDED &&
+        ride.status !== RideStatus.COMPLETED
+          ? (ride.driver.upiId ?? null)
+          : null,
+      costPerSeat: ride.costPerSeat,
       vehicle: ride.vehicle
         ? {
             make: ride.vehicle.make,

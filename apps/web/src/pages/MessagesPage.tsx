@@ -746,7 +746,7 @@ export const MessagesPage: React.FC = () => {
                           flexShrink: 0,
                         }}
                       >
-                        {activeConv.otherParticipant.role}
+                        {activeConv.otherParticipant.role === 'DRIVER' ? 'HOST' : activeConv.otherParticipant.role}
                       </span>
                       {Boolean(activeConv.ride?.origin && activeConv.ride?.destination) && (
                         <>

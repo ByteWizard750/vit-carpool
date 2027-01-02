@@ -351,6 +351,40 @@ export class RidesService {
     return crypto.createHash('sha256').update(JSON.stringify(canonical)).digest('hex');
   }
 
+  private async ensureNoActiveRideOrBooking(userId: string): Promise<void> {
+    const [activeRide, activeBooking] = await Promise.all([
+      this.prisma.ride.findFirst({
+        where: {
+          driverId: userId,
+          status: { in: [RideStatus.SCHEDULED, RideStatus.IN_PROGRESS] },
+        },
+        select: { id: true },
+      }),
+      this.prisma.booking.findFirst({
+        where: {
+          passengerId: userId,
+          status: { in: [BookingStatus.PENDING, BookingStatus.CONFIRMED] },
+          ride: {
+            status: { in: [RideStatus.SCHEDULED, RideStatus.IN_PROGRESS] },
+          },
+        },
+        select: { id: true },
+      }),
+    ]);
+
+    if (activeRide) {
+      throw new ConflictException(
+        'You already have an active ride scheduled or in progress. Please complete or cancel it before offering another ride.',
+      );
+    }
+
+    if (activeBooking) {
+      throw new ConflictException(
+        'You already have an active booking on another ride. Please cancel your existing booking before offering a ride.',
+      );
+    }
+  }
+
   /**
    * Publish a new ride for the authenticated, verified user.
    * Supports persistent concurrency-safe publication idempotency when an idempotency key is provided.
@@ -389,7 +423,10 @@ export class RidesService {
       }
     }
 
-    // 2. Verify vehicle ownership and active status
+    // 2. Verify no overlapping active ride or booking
+    await this.ensureNoActiveRideOrBooking(user.id);
+
+    // 2b. Verify vehicle ownership and active status
     if (!dto.vehicleId) {
       throw new BadRequestException('Selected vehicle is required for private vehicle rides.');
     }
@@ -623,6 +660,8 @@ export class RidesService {
     if (dto.totalCapacity < 2 || dto.totalCapacity > 8) {
       throw new BadRequestException('Total cab capacity must be between 2 and 8.');
     }
+
+    await this.ensureNoActiveRideOrBooking(user.id);
 
     if (dto.estimatedTotalFare < 50 || dto.estimatedTotalFare > 20000) {
       throw new BadRequestException('Estimated total fare must be between ₹50 and ₹20,000.');
