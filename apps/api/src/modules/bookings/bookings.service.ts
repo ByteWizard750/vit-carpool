@@ -118,6 +118,7 @@ export class BookingsService {
         pickupDescription: isConfirmed ? booking.ride.pickupDescription : undefined,
         dropoffDescription: isConfirmed ? booking.ride.dropoffDescription : undefined,
         driverPhone: isConfirmed ? booking.ride.driver?.phoneNumber : undefined,
+        driverUpiId: isConfirmed ? (booking.ride.driver?.upiId ?? null) : undefined,
         vehicle: booking.ride.vehicle
           ? {
               id: booking.ride.vehicle.id,

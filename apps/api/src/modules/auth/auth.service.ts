@@ -499,6 +499,7 @@ export class AuthService {
         email: userRecord.email,
         fullName: userRecord.fullName,
         phoneNumber: userRecord.phoneNumber,
+        upiId: userRecord.upiId ?? null,
         audience: userRecord.audience,
         verificationStatus: userRecord.verificationStatus,
         verificationMethod: userRecord.verificationMethod,

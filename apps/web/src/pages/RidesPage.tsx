@@ -1273,9 +1273,28 @@ export const RidesPage: React.FC = () => {
                     </div>
 
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '10px', borderTop: '1px solid var(--border-light)' }}>
-                      <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-primary)' }}>
-                        {ride.driverName}
-                      </span>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', minWidth: 0 }}>
+                        <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-primary)' }}>
+                          {ride.driverName}
+                        </span>
+                        {ride.driverFrequentCanceller && (
+                          <span
+                            title={`${ride.driverRecentCancellationsCount ?? 3}+ cancellations in the last 30 days`}
+                            style={{
+                              fontSize: '0.65rem',
+                              fontWeight: 700,
+                              padding: '1px 6px',
+                              borderRadius: '999px',
+                              backgroundColor: '#fef2f2',
+                              color: '#b91c1c',
+                              border: '1px solid #fecaca',
+                              whiteSpace: 'nowrap',
+                            }}
+                          >
+                            Often Cancels Rides
+                          </span>
+                        )}
+                      </div>
                       <Button variant="primary" size="sm">
                         View &amp; Confirm Route
                       </Button>
@@ -1568,8 +1587,25 @@ export const RidesPage: React.FC = () => {
                             {ride.driverName}
                           </span>
                           <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
-                            ({ride.rideType === 'CAB_SHARE' ? 'Organiser' : 'Driver'})
+                            ({ride.rideType === 'CAB_SHARE' ? 'Organiser' : 'Host'})
                           </span>
+                          {ride.driverFrequentCanceller && (
+                            <span
+                              title={`${ride.driverRecentCancellationsCount ?? 3}+ cancellations in the last 30 days`}
+                              style={{
+                                fontSize: '0.65rem',
+                                fontWeight: 700,
+                                padding: '1px 6px',
+                                borderRadius: '999px',
+                                backgroundColor: '#fef2f2',
+                                color: '#b91c1c',
+                                border: '1px solid #fecaca',
+                                whiteSpace: 'nowrap',
+                              }}
+                            >
+                              Often Cancels Rides
+                            </span>
+                          )}
                         </div>
 
                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
@@ -1848,8 +1884,25 @@ export const RidesPage: React.FC = () => {
                           </div>
                         )}
                         <div style={{ minWidth: 0, flex: 1 }}>
-                          <div style={{ fontWeight: 600, fontSize: '0.85rem' }}>
-                            {selectedRide.driverName}
+                          <div style={{ fontWeight: 600, fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                            <span>{selectedRide.driverName}</span>
+                            {selectedRide.driverFrequentCanceller && (
+                              <span
+                                title={`${selectedRide.driverRecentCancellationsCount ?? 3}+ cancellations in the last 30 days`}
+                                style={{
+                                  fontSize: '0.65rem',
+                                  fontWeight: 700,
+                                  padding: '1px 6px',
+                                  borderRadius: '999px',
+                                  backgroundColor: '#fef2f2',
+                                  color: '#b91c1c',
+                                  border: '1px solid #fecaca',
+                                  whiteSpace: 'nowrap',
+                                }}
+                              >
+                                Often Cancels Rides
+                              </span>
+                            )}
                           </div>
                           <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '2px' }}>
                             Organiser occupies 1 seat &bull; {selectedRide.audience}
@@ -2094,7 +2147,24 @@ export const RidesPage: React.FC = () => {
                                 </span>
                               </span>
                             ) : (
-                              <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>(New Driver)</span>
+                              <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>(New Host)</span>
+                            )}
+                            {selectedRide.driverFrequentCanceller && (
+                              <span
+                                title={`${selectedRide.driverRecentCancellationsCount ?? 3}+ cancellations in the last 30 days`}
+                                style={{
+                                  fontSize: '0.65rem',
+                                  fontWeight: 700,
+                                  padding: '1px 7px',
+                                  borderRadius: '999px',
+                                  backgroundColor: '#fef2f2',
+                                  color: '#b91c1c',
+                                  border: '1px solid #fecaca',
+                                  whiteSpace: 'nowrap',
+                                }}
+                              >
+                                Often Cancels Rides
+                              </span>
                             )}
                           </div>
                           <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '2px' }}>

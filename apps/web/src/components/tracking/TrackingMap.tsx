@@ -200,7 +200,7 @@ export const TrackingMap: React.FC<TrackingMapProps> = ({
   // Framing & Navigation state
   const isUserPannedRef = useRef<boolean>(false);
   const [isExpanded, setIsExpanded] = useState<boolean>(false);
-  const [showLegend, setShowLegend] = useState<boolean>(true);
+  const [showLegend, setShowLegend] = useState<boolean>(false);
   const initialFitDoneRef = useRef<boolean>(false);
 
   // ───────────────────────────────────────────────────────────────────────────
@@ -1176,7 +1176,7 @@ export const TrackingMap: React.FC<TrackingMapProps> = ({
                   background: isStale ? '#ea580c' : '#059669',
                 }}
               />
-              <span>{isStale ? 'Driver (Signal Stale)' : 'Driver (Live Active)'}</span>
+              <span>{isStale ? 'Host (Signal Stale)' : 'Host (Live Active)'}</span>
             </div>
             {myPickup && (
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>

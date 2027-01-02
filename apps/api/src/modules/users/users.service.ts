@@ -204,6 +204,7 @@ export class UsersService {
       email: user.email,
       fullName: user.fullName,
       phoneNumber: user.phoneNumber,
+      upiId: user.upiId ?? null,
       avatarUrl: user.avatarUrl ?? null,
       audience: user.audience,
       verificationStatus: user.verificationStatus,
@@ -222,6 +223,7 @@ export class UsersService {
     const dataToUpdate: any = {};
     if (dto.fullName !== undefined) dataToUpdate.fullName = dto.fullName.trim();
     if (dto.phoneNumber !== undefined) dataToUpdate.phoneNumber = dto.phoneNumber ? dto.phoneNumber.trim() : null;
+    if (dto.upiId !== undefined) dataToUpdate.upiId = dto.upiId ? dto.upiId.trim() : null;
     if (dto.avatarUrl !== undefined) dataToUpdate.avatarUrl = dto.avatarUrl ? dto.avatarUrl.trim() : null;
 
     const updated = await this.prisma.user.update({
@@ -339,6 +341,17 @@ export class UsersService {
       },
     });
 
+    // Count impactful cancellations (rides with at least 1 booking cancelled in the last 30 days)
+    const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+    const recentCancellationsCount = await this.prisma.ride.count({
+      where: {
+        driverId: targetUserId,
+        status: RideStatus.CANCELLED,
+        updatedAt: { gte: thirtyDaysAgo },
+        bookings: { some: {} },
+      },
+    });
+
     return {
       id: target.id,
       fullName: target.fullName,
@@ -353,6 +366,8 @@ export class UsersService {
       stats: {
         ridesOffered,
         ridesCompleted,
+        recentCancellationsCount,
+        frequentCanceller: recentCancellationsCount >= 3,
       },
     };
   }

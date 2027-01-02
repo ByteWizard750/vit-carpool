@@ -110,6 +110,7 @@ export const PassengerBookingResponseSchema = z.object({
     driverAvatarUrl: z.string().nullable().optional(),
     // Strictly confidential: Only exposed if status === 'CONFIRMED'
     driverPhone: z.string().nullable().optional(),
+    driverUpiId: z.string().nullable().optional(),
     pickupDescription: z.string().nullable().optional(),
     dropoffDescription: z.string().nullable().optional(),
     vehicle: PublicVehicleSummarySchema.optional(),

@@ -306,7 +306,10 @@ export const MyRidesPage: React.FC = () => {
         throw new Error(body.message || 'Unable to cancel this ride right now. Please try again.');
       }
 
-      setActionSuccess(`Ride from "${rideToCancel.origin}" to "${rideToCancel.destination}" has been cancelled.`);
+      setActionSuccess(
+        body?.cancellationWarning?.message ||
+          `Ride from "${rideToCancel.origin}" to "${rideToCancel.destination}" has been cancelled.`,
+      );
       setRideToCancel(null);
       setDriverCustomReason('');
       setDriverAckLateCancel(false);

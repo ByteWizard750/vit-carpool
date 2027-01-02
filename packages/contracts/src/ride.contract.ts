@@ -273,6 +273,14 @@ export const DriverRideResponseSchema = z.object({
     })
     .nullable()
     .optional(),
+  cancellationWarning: z
+    .object({
+      recentCancellationsCount: z.number().int().min(0),
+      threshold: z.number().int(),
+      frequentCanceller: z.boolean(),
+      message: z.string(),
+    })
+    .optional(),
 });
 
 export type DriverRideResponseDto = z.infer<typeof DriverRideResponseSchema>;
@@ -337,6 +345,8 @@ export const PublicRideSummarySchema = z.object({
     })
     .nullable()
     .optional(),
+  driverFrequentCanceller: z.boolean().optional(),
+  driverRecentCancellationsCount: z.number().int().min(0).optional(),
   match: RideMatchMetadataSchema.optional(),
 });
 
