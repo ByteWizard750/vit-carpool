@@ -172,7 +172,7 @@ export const BookingsPage: React.FC = () => {
       );
 
       // Keep Driving tab count consistent with /my-rides (counts published rides)
-      fetch('/api/rides/my', {
+      fetch('/api/rides/mine', {
         headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
       })
         .then(async (r) => {
