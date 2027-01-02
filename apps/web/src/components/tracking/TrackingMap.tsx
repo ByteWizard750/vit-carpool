@@ -43,6 +43,7 @@ export interface TrackingMapProps {
     boardingStatus: string;
   }>;
   isStale?: boolean;
+  rideStatus?: string;
   className?: string;
   height?: string;
 }
@@ -148,6 +149,7 @@ export const TrackingMap: React.FC<TrackingMapProps> = ({
   myPickup,
   otherPickups = [],
   isStale = false,
+  rideStatus,
   className = '',
   height = '480px',
 }) => {
@@ -937,10 +939,10 @@ export const TrackingMap: React.FC<TrackingMapProps> = ({
         top: isExpanded ? 0 : 'auto',
         left: isExpanded ? 0 : 'auto',
         right: isExpanded ? 0 : 'auto',
-        bottom: isExpanded ? 0 : 'auto',
+        bottom: isExpanded ? 'calc(var(--bottom-nav-height, 0px) + env(safe-area-inset-bottom, 0px))' : 'auto',
         width: '100%',
-        height: isExpanded ? '100vh' : height,
-        zIndex: isExpanded ? 9999 : 1,
+        height: isExpanded ? 'auto' : height,
+        zIndex: isExpanded ? 40 : 1,
         borderRadius: isExpanded ? '0' : '22px',
         overflow: 'hidden',
         border: isExpanded ? 'none' : '1px solid rgba(226, 232, 240, 0.9)',
@@ -1029,11 +1031,34 @@ export const TrackingMap: React.FC<TrackingMapProps> = ({
             width: '8px',
             height: '8px',
             borderRadius: '50%',
-            backgroundColor: isStale ? '#ea580c' : '#10b981',
-            boxShadow: `0 0 0 3px ${isStale ? 'rgba(234,88,12,0.2)' : 'rgba(16,185,129,0.2)'}`,
+            backgroundColor:
+              rideStatus === 'COMPLETED'
+                ? '#16a34a'
+                : rideStatus === 'CANCELLED'
+                ? '#dc2626'
+                : isStale
+                ? '#ea580c'
+                : '#10b981',
+            boxShadow: `0 0 0 3px ${
+              rideStatus === 'COMPLETED'
+                ? 'rgba(22,163,74,0.2)'
+                : rideStatus === 'CANCELLED'
+                ? 'rgba(220,38,38,0.2)'
+                : isStale
+                ? 'rgba(234,88,12,0.2)'
+                : 'rgba(16,185,129,0.2)'
+            }`,
           }}
         />
-        <span>{isStale ? 'Signal Stale • Reconnecting' : 'Live Campus Transit Corridor'}</span>
+        <span>
+          {rideStatus === 'COMPLETED'
+            ? 'Ride Completed'
+            : rideStatus === 'CANCELLED'
+            ? 'Ride Cancelled'
+            : isStale
+            ? 'Signal Stale • Reconnecting'
+            : 'Live Campus Transit Corridor'}
+        </span>
       </div>
 
       {/* Top-Right Floating Controls */}

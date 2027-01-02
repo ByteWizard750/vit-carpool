@@ -125,12 +125,41 @@ export const RidesPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
 
   // Selected ride for detail view & booking
+  const [myBookingsByRideId, setMyBookingsByRideId] = useState<Record<string, { id: string; status: string }>>({});
   const [selectedRide, setSelectedRide] = useState<PublicRideSummaryDto | null>(null);
   const [viewProfileUserId, setViewProfileUserId] = useState<string | null>(null);
   const [requestedSeats, setRequestedSeats] = useState<number>(1);
   const [bookingLoading, setBookingLoading] = useState<boolean>(false);
   const [bookingSuccess, setBookingSuccess] = useState<string | null>(null);
   const [bookingError, setBookingError] = useState<string | null>(null);
+
+  const fetchMyActiveBookings = useCallback(async () => {
+    if (!token || user?.verificationStatus !== 'VERIFIED') {
+      setMyBookingsByRideId({});
+      return;
+    }
+    try {
+      const res = await fetch('/api/bookings/me', {
+        headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
+      });
+      if (!res.ok) return;
+      const list = await res.json();
+      if (!Array.isArray(list)) return;
+      const map: Record<string, { id: string; status: string }> = {};
+      for (const b of list) {
+        if (b?.rideId && (b.status === 'PENDING' || b.status === 'CONFIRMED')) {
+          map[b.rideId] = { id: b.id, status: b.status };
+        }
+      }
+      setMyBookingsByRideId(map);
+    } catch {
+      // ignore silent sync error
+    }
+  }, [token, user?.verificationStatus]);
+
+  useEffect(() => {
+    fetchMyActiveBookings();
+  }, [fetchMyActiveBookings]);
 
   // Reset booking state when selected ride changes
   useEffect(() => {
@@ -562,8 +591,14 @@ export const RidesPage: React.FC = () => {
       }
 
       setBookingSuccess(
-        `Seat request submitted to ${selectedRide.driverName}! Your request is pending driver confirmation. Available seats remain allocated after approval.`,
+        `Seat held once ${selectedRide.driverName} approves. We'll notify you.`,
       );
+      if (body?.id) {
+        setMyBookingsByRideId((prev) => ({
+          ...prev,
+          [selectedRide.id]: { id: body.id, status: body.status || 'PENDING' },
+        }));
+      }
       // Refresh current search results and notify active views to update
       executeSearch(currentPage);
       triggerAppSync();
@@ -1295,9 +1330,17 @@ export const RidesPage: React.FC = () => {
                           </span>
                         )}
                       </div>
-                      <Button variant="primary" size="sm">
-                        View &amp; Confirm Route
-                      </Button>
+                      {myBookingsByRideId[ride.id] ? (
+                        <Link to="/bookings?tab=passenger" onClick={(e) => e.stopPropagation()} style={{ textDecoration: 'none' }}>
+                          <Button variant="outline" size="sm">
+                            {myBookingsByRideId[ride.id].status === 'CONFIRMED' ? 'Booked • View' : 'Requested • View'}
+                          </Button>
+                        </Link>
+                      ) : (
+                        <Button variant="primary" size="sm">
+                          View &amp; Confirm Route
+                        </Button>
+                      )}
                     </div>
                   </div>
                 ))}
@@ -1339,6 +1382,7 @@ export const RidesPage: React.FC = () => {
               {rides.map((ride) => {
                 const isSelected = selectedRide?.id === ride.id;
                 const isDriver = user?.id === ride.driverId;
+                const myBooking = myBookingsByRideId[ride.id];
 
                 return (
                   <div
@@ -1621,17 +1665,39 @@ export const RidesPage: React.FC = () => {
                     </div>
 
                     <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                      <Button
-                        variant={isSelected ? 'primary' : 'outline'}
-                        size="sm"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setSelectedRide(ride);
-                        }}
-                        style={{ flex: 1 }}
-                      >
-                        {isDriver ? 'View Your Published Ride' : isSelected ? 'Viewing Details' : 'View Details & Book'}
-                      </Button>
+                      {myBooking ? (
+                        <Link
+                          to="/bookings?tab=passenger"
+                          onClick={(e) => e.stopPropagation()}
+                          style={{ flex: 1, textDecoration: 'none' }}
+                        >
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            style={{
+                              width: '100%',
+                              borderColor: myBooking.status === 'CONFIRMED' ? '#86efac' : '#fde68a',
+                              backgroundColor: myBooking.status === 'CONFIRMED' ? '#f0fdf4' : '#fffbeb',
+                              color: myBooking.status === 'CONFIRMED' ? '#166534' : '#92400e',
+                              fontWeight: 700,
+                            }}
+                          >
+                            {myBooking.status === 'CONFIRMED' ? 'Booked • View Booking' : 'Requested • View Booking'}
+                          </Button>
+                        </Link>
+                      ) : (
+                        <Button
+                          variant={isSelected ? 'primary' : 'outline'}
+                          size="sm"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setSelectedRide(ride);
+                          }}
+                          style={{ flex: 1 }}
+                        >
+                          {isDriver ? 'View Your Published Ride' : isSelected ? 'Viewing Details' : 'View Details & Book'}
+                        </Button>
+                      )}
                       <button
                         type="button"
                         onClick={(e) => handleShareWhatsApp(ride, e)}
@@ -2073,7 +2139,7 @@ export const RidesPage: React.FC = () => {
                           </div>
                           {selectedRide.vehicle && (
                             <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '2px' }}>
-                              Total Capacity: {selectedRide.vehicle.capacity} seats
+                              Offering {selectedRide.availableSeats} {selectedRide.availableSeats === 1 ? 'seat' : 'seats'} &bull; Car capacity: {selectedRide.vehicle.capacity} seats
                             </div>
                           )}
                         </div>
@@ -2205,6 +2271,46 @@ export const RidesPage: React.FC = () => {
                     >
                       Share via WhatsApp
                     </Button>
+                  </div>
+                </div>
+              ) : myBookingsByRideId[selectedRide.id] ? (
+                <div
+                  style={{
+                    padding: '16px',
+                    backgroundColor: myBookingsByRideId[selectedRide.id].status === 'CONFIRMED' ? '#f0fdf4' : '#fffbeb',
+                    borderRadius: '10px',
+                    border: myBookingsByRideId[selectedRide.id].status === 'CONFIRMED' ? '1px solid #86efac' : '1px solid #fde68a',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '8px',
+                  }}
+                >
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      color: myBookingsByRideId[selectedRide.id].status === 'CONFIRMED' ? '#166534' : '#92400e',
+                      fontWeight: 700,
+                      fontSize: '0.9rem',
+                    }}
+                  >
+                    <CheckCircle2 size={16} />
+                    {myBookingsByRideId[selectedRide.id].status === 'CONFIRMED'
+                      ? 'Booked — Your Seat Is Confirmed'
+                      : 'Request Pending Host Approval'}
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.84rem', color: '#334155' }}>
+                    {myBookingsByRideId[selectedRide.id].status === 'CONFIRMED'
+                      ? 'You already have a confirmed seat on this ride. Open your booking for Boarding OTP, chat, and live tracking.'
+                      : 'You already have a pending request for this ride. You will be notified once the host responds.'}
+                  </p>
+                  <div style={{ marginTop: '4px' }}>
+                    <Link to="/bookings?tab=passenger" style={{ textDecoration: 'none' }}>
+                      <Button variant="primary" size="sm">
+                        View Booking
+                      </Button>
+                    </Link>
                   </div>
                 </div>
               ) : isCabDeadlinePassed ? (

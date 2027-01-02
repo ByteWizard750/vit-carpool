@@ -112,16 +112,18 @@ export const RideTrackingPage: React.FC = () => {
 
   const socketRef = useRef<Socket | null>(null);
   const watchIdRef = useRef<number | null>(null);
+  const heartbeatIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const wakeLockRef = useRef<any>(null);
   const lastLocationRef = useRef<{ lat: number; lng: number; time: number } | null>(null);
 
   const isDriver = trackingState && user ? trackingState.driverId === user.id : false;
 
-  // Periodic tick to evaluate client-side staleness (location > 30s old)
+  // Periodic tick to evaluate client-side staleness ONLY while ride is IN_PROGRESS
   useEffect(() => {
+    if (trackingState?.status !== 'IN_PROGRESS') return;
     const timer = setInterval(() => setNow(Date.now()), 4000);
     return () => clearInterval(timer);
-  }, []);
+  }, [trackingState?.status]);
 
   // Check Wake Lock support on mount
   useEffect(() => {
@@ -168,9 +170,17 @@ export const RideTrackingPage: React.FC = () => {
     fetchState();
   }, [rideId, token]);
 
-  // 2. WebSocket Connection and Event Handling
+  // 2. WebSocket Connection and Event Handling (stopped when COMPLETED or CANCELLED)
   useEffect(() => {
     if (!rideId || !token) return;
+    if (trackingState?.status === 'COMPLETED' || trackingState?.status === 'CANCELLED') {
+      if (socketRef.current) {
+        socketRef.current.disconnect();
+        socketRef.current = null;
+      }
+      setConnectionStatus('connected');
+      return;
+    }
 
     const socketUrl = window.location.origin;
     const socket = io(`${socketUrl}/tracking`, {
@@ -226,6 +236,8 @@ export const RideTrackingPage: React.FC = () => {
 
         return {
           ...prev,
+          status: prev.status === 'SCHEDULED' ? 'IN_PROGRESS' : prev.status,
+          isTrackingActive: prev.status === 'COMPLETED' || prev.status === 'CANCELLED' ? false : true,
           currentLocation: data.location,
           isStale: false,
           passengers: updatedPassengers,
@@ -293,11 +305,19 @@ export const RideTrackingPage: React.FC = () => {
 
     socket.on('access_revoked', (data: { rideId: string; reason: string }) => {
       if (data.reason === 'RIDE_COMPLETED') {
-        setTrackingState((prev) => (prev ? { ...prev, status: 'COMPLETED' } : null));
+        setTrackingState((prev) =>
+          prev ? { ...prev, status: 'COMPLETED', isStale: false, isTrackingActive: false } : null,
+        );
+        setConnectionStatus('connected');
         stopDriverTracking();
+        socket.disconnect();
       } else if (data.reason === 'RIDE_CANCELLED') {
-        setTrackingState((prev) => (prev ? { ...prev, status: 'CANCELLED' } : null));
+        setTrackingState((prev) =>
+          prev ? { ...prev, status: 'CANCELLED', isStale: false, isTrackingActive: false } : null,
+        );
+        setConnectionStatus('connected');
         stopDriverTracking();
+        socket.disconnect();
       }
     });
 
@@ -319,7 +339,7 @@ export const RideTrackingPage: React.FC = () => {
       socket.emit('leave_tracking', { rideId });
       socket.disconnect();
     };
-  }, [rideId, token, user?.id]);
+  }, [rideId, token, user?.id, trackingState?.status]);
 
   // 3. Screen Wake Lock Helper
   const requestWakeLock = async () => {
@@ -480,12 +500,29 @@ export const RideTrackingPage: React.FC = () => {
     );
 
     watchIdRef.current = watchId;
+
+    if (heartbeatIntervalRef.current) {
+      clearInterval(heartbeatIntervalRef.current);
+    }
+    // Keep stationary GPS alive with a 30-second heartbeat
+    heartbeatIntervalRef.current = setInterval(() => {
+      const last = lastLocationRef.current;
+      if (last && Date.now() - last.time >= 28000) {
+        sendLocationUpdate(last.lat, last.lng, 25, 0, null);
+        lastLocationRef.current = { ...last, time: Date.now() };
+        setLastSuccessfulUpdate(new Date());
+      }
+    }, 30000);
   };
 
   const stopDriverTracking = () => {
     if (watchIdRef.current !== null) {
       navigator.geolocation.clearWatch(watchIdRef.current);
       watchIdRef.current = null;
+    }
+    if (heartbeatIntervalRef.current !== null) {
+      clearInterval(heartbeatIntervalRef.current);
+      heartbeatIntervalRef.current = null;
     }
     releaseWakeLock();
     setIsGpsActive(false);
@@ -838,10 +875,12 @@ export const RideTrackingPage: React.FC = () => {
     return `${hours} hour${hours !== 1 ? 's' : ''} ago`;
   };
 
-  const isLocationStale = Boolean(
-    trackingState?.isStale ||
-      (lastSuccessfulUpdate && now - lastSuccessfulUpdate.getTime() > 30000)
-  );
+  const isLocationStale =
+    trackingState?.status === 'IN_PROGRESS' &&
+    Boolean(
+      trackingState?.isStale ||
+        (lastSuccessfulUpdate && now - lastSuccessfulUpdate.getTime() > 150000)
+    );
 
   // Determine overall tracking status text and theme
   const getOverallTrackingStatus = () => {
@@ -904,11 +943,16 @@ export const RideTrackingPage: React.FC = () => {
       ? 'Live Tracking Active'
       : 'Scheduled Departure';
 
-  const formattedTimeBadge = lastSuccessfulUpdate
-    ? lastSuccessfulUpdate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-    : status === 'IN_PROGRESS'
-    ? 'Live GPS'
-    : 'Standby';
+  const formattedTimeBadge =
+    status === 'IN_PROGRESS' && trackingState.startedAt
+      ? `Started ${new Date(trackingState.startedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
+      : status === 'IN_PROGRESS'
+      ? 'Live GPS'
+      : status === 'COMPLETED'
+      ? 'Completed'
+      : status === 'CANCELLED'
+      ? 'Cancelled'
+      : 'Standby';
 
   return (
     <div
@@ -1039,6 +1083,7 @@ export const RideTrackingPage: React.FC = () => {
               : []
           }
           isStale={isLocationStale}
+          rideStatus={status}
         />
       </div>
 
@@ -2242,10 +2287,10 @@ export const RideTrackingPage: React.FC = () => {
 
           <div style={{ marginTop: '20px', padding: '12px', background: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
             <span style={{ fontSize: '12px', fontWeight: 600, color: '#334155', display: 'block', marginBottom: '4px' }}>
-              Campus Security Helpline
+              Campus &amp; Emergency Helplines
             </span>
-            <span style={{ fontSize: '13px', color: '#2563eb', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <Phone size={14} /> 044-3993-1555 (VIT Chennai Control Room)
+            <span style={{ fontSize: '13px', color: '#2563eb', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+              <Phone size={14} /> 044-3993-1555 (VIT Chennai Campus Line) &bull; 112 (Emergency)
             </span>
           </div>
         </div>

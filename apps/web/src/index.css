@@ -24,6 +24,19 @@ html {
   overflow-x: clip;
 }
 
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin {
+  animation: spin 0.9s linear infinite;
+}
+
 body {
   font-family: var(--font-sans);
   background-color: var(--bg-page, #f8f9fb);

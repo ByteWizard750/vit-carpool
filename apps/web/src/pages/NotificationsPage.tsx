@@ -296,8 +296,8 @@ export const NotificationsPage: React.FC = () => {
           border: '#fde68a',
           badgeText: 'Booking Request',
           badgeColor: '#92400e',
-          primaryActionText: 'Review in Dashboard',
-          primaryActionHref: '/dashboard',
+          primaryActionText: 'Review Request',
+          primaryActionHref: notif.rideId ? `/my-rides?rideId=${notif.rideId}&openRequests=1` : '/my-rides',
           primaryActionIcon: <ArrowRight size={13} />,
         };
       case 'BOOKING_APPROVED':

@@ -72,6 +72,7 @@ export const BookingsPage: React.FC = () => {
 
   // Cab fare revision acknowledgement state
   const [acknowledgingBookingId, setAcknowledgingBookingId] = useState<string | null>(null);
+  const [publishedRidesCount, setPublishedRidesCount] = useState<number>(0);
 
   const handleShareTripSafety = (b: PassengerBookingResponseDto) => {
     const dep = new Date(b.ride.departureTime);
@@ -168,6 +169,18 @@ export const BookingsPage: React.FC = () => {
       setDriverBookings((prev) =>
         silent && JSON.stringify(prev) === JSON.stringify(next) ? prev : next,
       );
+
+      // Keep Driving tab count consistent with /my-rides (counts published rides)
+      fetch('/api/rides/my', {
+        headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((myRides) => {
+          if (Array.isArray(myRides)) {
+            setPublishedRidesCount(myRides.length);
+          }
+        })
+        .catch(() => {});
     } catch (err: any) {
       if (!silent) {
         setDriverError(err.message || 'Unable to retrieve booking requests.');
@@ -395,7 +408,7 @@ export const BookingsPage: React.FC = () => {
           <MyTripsTabs
             counts={{
               bookings: passengerBookings.length,
-              driving: driverBookings.length,
+              driving: publishedRidesCount,
             }}
           />
         }
@@ -822,6 +835,24 @@ export const BookingsPage: React.FC = () => {
                         {new Date(b.ride.departureTime).getTime() <= Date.now()
                           ? `This ride has departed without ${isCab ? 'organiser' : 'host'} confirmation. The request has lapsed.`
                           : `Waiting for ${isCab ? 'organiser' : 'host'} ${b.ride.driverName} to confirm your seat request.`}
+                      </div>
+                    )}
+
+                    {/* Declined reason notice */}
+                    {b.status === 'REJECTED' && (
+                      <div
+                        id={`declined-reason-${b.id}`}
+                        style={{
+                          fontSize: '0.8rem',
+                          color: '#991b1b',
+                          backgroundColor: '#fef2f2',
+                          padding: '8px 12px',
+                          borderRadius: '6px',
+                          border: '1px solid #fecaca',
+                        }}
+                      >
+                        <strong>Declined{b.cancellationReason ? ':' : ''}</strong>{' '}
+                        {b.cancellationReason || `Request declined by ${isCab ? 'organiser' : 'host'}.`}
                       </div>
                     )}
 

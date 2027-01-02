@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   Calendar,
   Clock,
@@ -42,6 +42,9 @@ type RideTab = 'UPCOMING' | 'COMPLETED' | 'CANCELLED';
 
 export const MyRidesPage: React.FC = () => {
   const { user, token } = useAuth();
+  const [searchParams] = useSearchParams();
+  const deepLinkRideId = searchParams.get('rideId');
+  const openRequestsParam = searchParams.get('openRequests');
 
   // Tab State
   const [activeTab, setActiveTab] = useState<RideTab>('UPCOMING');
@@ -189,6 +192,15 @@ export const MyRidesPage: React.FC = () => {
       setRejectReason('');
     }
   }, [selectedRideForRequests, fetchRideRequests]);
+
+  // Deep-link from "Review Request" notification directly into the ride's Requests modal
+  useEffect(() => {
+    if (!deepLinkRideId || openRequestsParam !== '1' || rides.length === 0) return;
+    const target = rides.find((r) => r.id === deepLinkRideId);
+    if (target) {
+      setSelectedRideForRequests(target);
+    }
+  }, [deepLinkRideId, openRequestsParam, rides]);
 
   // Handle Driver Decision: Approve Request
   const handleApproveRequest = async (bookingId: string) => {
@@ -1043,13 +1055,16 @@ export const MyRidesPage: React.FC = () => {
                         }}
                       >
                         <Button
-                          variant="ghost"
+                          variant="outline"
                           size="sm"
                           disabled={!editable}
                           title={editable ? 'Edit ride schedule/seats' : 'Editing disabled within 15 minutes of departure'}
                           leftIcon={<Edit2 size={13} />}
                           id={`btn-edit-${ride.id}`}
-                        />
+                          style={{ minHeight: '44px' }}
+                        >
+                          Edit
+                        </Button>
                       </Link>
                     )}
 
@@ -1101,7 +1116,7 @@ export const MyRidesPage: React.FC = () => {
                     {/* Cancel Ride Button */}
                     {ride.status === 'SCHEDULED' && activeTab === 'UPCOMING' && (
                       <Button
-                        variant="ghost"
+                        variant="outline"
                         size="sm"
                         title="Cancel this published ride"
                         onClick={() => {
@@ -1110,7 +1125,10 @@ export const MyRidesPage: React.FC = () => {
                         }}
                         leftIcon={<Trash2 size={13} style={{ color: '#dc2626' }} />}
                         id={`btn-cancel-${ride.id}`}
-                      />
+                        style={{ minHeight: '44px', borderColor: '#fecaca', color: '#dc2626' }}
+                      >
+                        Cancel
+                      </Button>
                     )}
                   </div>
                 </div>
