@@ -588,7 +588,7 @@ export const OfferRidePage: React.FC = () => {
       const effDestLoc = destLocation;
 
       const payload: any = {
-        vehicleId: selectedVehicleId,
+        ...(editRideId ? {} : { vehicleId: selectedVehicleId }),
         origin: origin.trim(),
         destination: destination.trim(),
         departureTime: depDate.toISOString(),
@@ -1999,14 +1999,14 @@ export const OfferRidePage: React.FC = () => {
                     }
                   }}
                   required
-                  disabled={vehicles.length === 0 || loadingRide}
+                  disabled={vehicles.length === 0 || loadingRide || Boolean(editRideId)}
                   style={{
                     width: '100%',
                     padding: '10px 12px',
                     fontSize: '0.875rem',
                     borderRadius: '8px',
                     border: '1px solid var(--border-medium)',
-                    backgroundColor: vehicles.length === 0 ? 'var(--bg-subtle)' : '#ffffff',
+                    backgroundColor: vehicles.length === 0 || editRideId ? 'var(--bg-subtle)' : '#ffffff',
                     outline: 'none',
                   }}
                   id="offer-ride-vehicle-select"
